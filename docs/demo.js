@@ -251,7 +251,7 @@ function out(err = null) {
     round: G.round, phase: CTX.phase, err, events: ev, winner: G.winner, first: order()[0],
     boss: { kind, info: BOSSES[kind] || null, up: !!nb, hp: nb ? nb.hp : null, atk: nb ? nb.atk : null, ready: G.boss_ready },
     you: { god: G.gods[HUMAN], hp: G.godhp[HUMAN], dev: G.dev[HUMAN], faith: G.faith[HUMAN], maxfaith: G.maxfaith[HUMAN],
-      deck: G.deck[HUMAN].length, asc: G.asc[HUMAN], shrine: G.shrine[HUMAN], played: CTX.played,
+      deck: G.deck[HUMAN].length, decklist: G.deck[HUMAN].map(c => c.name).sort(), asc: G.asc[HUMAN], shrine: G.shrine[HUMAN], played: CTX.played,
       hand: G.hand[HUMAN].map(c => Object.assign({}, c, { cost: cost(c), targets: targets(c) })),
       fd: G.fd[HUMAN].map(f => f ? f.card.name : null),
       bl: G.bl[HUMAN].map((b, i) => ({ name: b.name, effect: b.effect || '', cost: bcost(i), divine: b.divine, ok: G.dev[HUMAN] >= bcost(i) && (!b.divine || G.round >= 5) })),

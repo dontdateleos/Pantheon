@@ -259,6 +259,10 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .herald h4{margin:10px 0 6px;font-family:Anton,sans-serif;font-weight:400;font-size:34px;line-height:1.05;letter-spacing:1px}
 .herald p{margin:0;font-family:'Libre Baskerville',Georgia,serif;font-size:19px;line-height:1.5;column-count:2;column-gap:26px}
 .herald .facts{margin-top:10px;padding-top:6px;border-top:1px solid #17141b;font-size:15px;font-weight:700;letter-spacing:1px;color:#3a3442}
+#deckb{position:absolute;top:186px;right:16px;width:50px;height:64px;background:rgba(15,13,18,.9);border:2px solid var(--yc);color:var(--cream);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#deckb i{font-style:normal;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1.5px;color:var(--yc)}
+#deckb b{font-family:Anton,sans-serif;font-weight:400;font-size:26px}
+.dkc.out{opacity:.28;filter:grayscale(1)}
 #noteb{position:absolute;top:70px;right:16px;width:50px;height:50px;background:rgba(15,13,18,.9);border:2px solid var(--gold);color:var(--gold);font-size:22px}
 .tagc{min-height:44px;padding:0 14px;font-size:16px;letter-spacing:2px;background:none;border:2px solid #1a1620;color:#1a1620}.tagc.on{background:#1a1620;color:var(--cream)}
 #notetxt{width:100%;height:150px;margin-top:12px;font:600 19px 'Barlow Condensed',sans-serif;padding:10px;border:2px solid #1a1620;background:#fff9ec;color:#1a1620;resize:none;-webkit-user-select:text;user-select:text}
@@ -391,6 +395,7 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 <div id="banner"></div>
 <button id="pauseb" onclick="pause()" aria-label="Menu">☰</button>
 <button id="logb" onclick="openLog()" aria-label="The night so far" title="The night so far">❝</button>
+<button id="deckb" onclick="openDeck(YOU,true)" aria-label="Cards left in your deck"><i>DECK</i><b id="deckn">0</b></button>
 <button id="noteb" onclick="openNote()" aria-label="Playtest note" title="Playtest note">✎</button>
 <div id="ticker"></div>
 <div id="toast"></div>
@@ -549,12 +554,14 @@ function drawSelect(){
 }
 let DECK=null;
 function blessUsed(g){const b=g.blessings.slice();return b.length===4?b.filter((x,i)=>i!==2):b}
-function openDeck(name){
+function openDeck(name,left){
   const g=PANTHEON.GODS[name],col=G_(name).c; DECK={name,cards:g.cards.map(c=>Object.assign({},c,{cost:c.faith}))};
+  const LEFT={};if(left&&S&&S.you.decklist)for(const n of S.you.decklist)LEFT[n]=(LEFT[n]||0)+1;
+  if(left)DECK.cards.sort((a,b)=>(LEFT[b.name]?1:0)-(LEFT[a.name]?1:0));
   const [pn,pt]=(g.passive||'').split(/:(.*)/s);
   const bl=blessUsed(g).map(b=>`<div class="dkb"><span class="dd" style="border-color:${b.divine?GOLD:col};background:${b.divine?GOLD:col}"><i>${ABIL.icon(b.name,'#0f0d12',24,b.divine?GOLD:col)}</i></span><b class="dkc2" style="color:${b.divine?GOLD:col}">${b.cost}</b><div><b style="color:${b.divine?GOLD:col}">${esc(b.name.toUpperCase())}${b.divine?' · DIVINE':''}</b><br>${esc(b.effect||'')}</div></div>`).join('');
   const asc=g.ascension?`<div class="dkb"><span class="dd" style="border-color:${CREAM};background:${CREAM}"><i>${ABIL.icon(g.ascension.name,'#0f0d12',24,CREAM)}</i></span><b class="dkc2" style="color:${CREAM}">${g.ascension.cost}</b><div><b>ASCENSION OPTION · ${esc(g.ascension.name.toUpperCase())}</b><br>${esc(g.ascension.effect||'')}</div></div>`:'';
-  const cards=DECK.cards.map((c,i)=>`<div class="dkc" onclick="deckCard(${i})"><div>${cardHTML(c,col)}</div>${(c.copies??2)>1?`<span class="cp" style="background:${col}">×${c.copies??2}</span>`:''}</div>`).join('');
+  const cards=DECK.cards.map((c,i)=>{const n=left?(LEFT[c.name]||0):(c.copies??2);return `<div class="dkc${left&&!n?' out':''}" onclick="deckCard(${i})"><div>${cardHTML(c,col)}</div>${left||n>1?`<span class="cp" style="background:${n?col:'#555'}">${left?n+' left':'×'+n}</span>`:''}</div>`}).join('');
   $('deckov').innerHTML=`<div style="position:absolute;inset:0;overflow:hidden">
   <div style="position:absolute;left:0;top:0;bottom:0;width:560px;background:#16121c;border-right:5px solid ${col}">
    <img src="${gimg(name)}" style="position:absolute;left:0;top:0;width:100%;height:330px;object-fit:cover;object-position:50% 12%;opacity:.85" alt="">
@@ -564,7 +571,7 @@ function openDeck(name){
     <div class="dkp" style="display:flex;gap:14px;align-items:flex-start">${ABIL.icon(pn,col,40)}<div><b style="color:${col}">PASSIVE · ${esc((pn||'').toUpperCase())}</b><br>${esc(pt||'')}</div></div>
     <div style="margin:14px 0 6px;font-size:16px;font-weight:700;letter-spacing:3px;color:var(--mute)">BLESSINGS · PAID WITH DEVOTION</div>${bl}${asc}</div></div>
   <div style="position:absolute;left:600px;right:30px;top:22px;display:flex;justify-content:space-between;align-items:center">
-   <div style="font-family:Anton,sans-serif;font-size:34px;letter-spacing:4px;color:${GOLD}">THE DECK · TAP A CARD TO READ IT</div>
+   <div style="font-family:Anton,sans-serif;font-size:34px;letter-spacing:4px;color:${GOLD}">${left?`${S.you.deck} CARDS LEFT TO DRAW`:'THE DECK'} · TAP A CARD TO READ IT</div>
    <button class="cta alt" style="min-height:56px;font-size:20px" onclick="hide('deckov')">CLOSE</button></div>
   <div class="dkg">${cards}</div></div>`;
   show('deckov');
@@ -679,6 +686,7 @@ function render(){
   renderBoard({board:S.board,fd:[S.you.fd.map(Boolean),S.bot.fd],shrine:[S.you.shrine,S.bot.shrine],god:[S.you.hp,S.bot.hp],boss:S.boss.up?S.boss.hp:null});
   const y=S.you,b=S.bot, mine=S.phase==='human'&&!busy;
   let ui=plate('left:0;top:16px',gimg(FOE),FOE.toUpperCase(),FC,b.hp,b.dev,null,0,`HAND ${b.handn} · DECK ${b.deck}`,'god:1');
+  $('deckn').textContent=y.deck;
   ui+=plate('left:0;bottom:18px',gimg(YOU),YOU.toUpperCase(),YC,y.hp,y.dev,y.faith,Math.max(y.maxfaith,y.faith),`${y.asc?'ASCENDED · ':''}DECK ${y.deck}`,'god:0');
   ui+=`<div class="bless" style="left:372px;top:16px">${b.bl.map((x,i)=>`<div class="bl small" data-hold="bl:1:${i}"><div class="d" style="border-color:${FC};background:${b.dev>=x.cost?FC:'rgba(15,13,18,.92)'}"><span>${ABIL.icon(x.name,b.dev>=x.cost?INK:FC,20,b.dev>=x.cost?FC:'#0f0d12')}</span></div><b class="c" style="border-color:${FC};color:${FC}">${x.cost}</b><div class="n">${esc(x.name.toUpperCase())}</div></div>`).join('')}</div>`;
   ui+=`<div class="bless" style="left:372px;bottom:18px">${y.bl.map((x,i)=>`<button class="bl${x.ok&&mine?' glow':''}${blSel===i?' bsel':''}" id="bl${i}" data-hold="bl:0:${i}" onclick="bless(${i})"><div class="d" style="border-color:${x.ok?YC:'#4a4352'};background:${x.ok?YC:'rgba(15,13,18,.92)'}"><span>${ABIL.icon(x.name,x.ok?INK:'#8a8494',30,x.ok?YC:'#0f0d12')}</span></div><b class="c" style="border-color:${x.ok?YC:'#4a4352'};color:${x.ok?YC:'#8a8494'}">${x.cost}</b><div class="n" style="color:${x.ok?CREAM:'#8a8494'}">${esc(x.name.toUpperCase())}</div><div class="x" style="color:${YC}">${x.divine?(S.round<5?'DIVINE · ROUND 5+':'DIVINE'):''}${y.tax?' · CURSED +1':''}</div></button>`).join('')}</div>`;
@@ -857,12 +865,11 @@ async function runEvents(evs){
         const broke=(L.shrine||[]).filter(s=>L.view&&L.view.shrine[s.p][L.lane]===0), big=L.died.length||broke.length||L.god.length;
         if(big&&!skipping){const fy=L.lane===0?560:L.lane===1?520:560,fx=[560,900,1240][L.lane];camera(fx,fy,1.14);await sleep(260)}
         if(any){document.querySelectorAll(`.tok[id^=t0${L.lane}],.tok[id^=t1${L.lane}]`).forEach(q=>{q.classList.remove('charge');void q.offsetWidth;q.classList.add('charge')});await sleep(380);setTimeout(flicker,60);sfx(L.god.length?'deep':L.shrine.length?'stone':'hit');if(L.died.length)setTimeout(()=>sfx('crumple'),250)}
-        {const pr=laneProse(L);if(pr)narr(pr);}
+        {const pr=laneProse(L);if(pr)RL.push(pr);}
         for(const d of L.died||[])EVENTS.push({t:'kill',p:1-d.p,r:S.round});
         if(L.god.length)buzz([60,40,90]);else if(L.shrine.length)buzz([30,40,30]);else if(L.died.length)buzz(45);else if(any)buzz(15);
         popDiff(L);
         for(const s of broke){const [x,y]=SHR[s.p][L.lane];stamp('STATUE BROKEN',x,y+(s.p?60:80));sfx('stone');say(1-s.p,'brk');EVENTS.push({t:'break',p:s.p,lane:LANE[L.lane],r:S.round});if(s.p===1)voice(0,2)}
-        if(L.died.some(d=>d.p===1)&&!broke.length&&Math.random()<.5)voice(0,2);
         if(L.boss&&!L.boss.after)EVENTS.push({t:'boss',p:L.hits.some(h=>h.p===1)?1:0,r:S.round});
         if(L.god.length){shake();const f=document.createElement('div');f.className='redflash';$('fx').appendChild(f);setTimeout(()=>f.remove(),520)}
         if(L.died.some(d=>d.p===1))say(0,'kill'); if(L.died.some(d=>d.p===0))say(1,'kill');
@@ -871,12 +878,13 @@ async function runEvents(evs){
       clearLight();camera(0,0,1);
       for(const x of e.extra||[]) if(x.t==='bless'&&x.p===1)ticker(`${FOE} casts ${esc(x.name)}`);
     }
-    else if(e.t==='boss_end'){const i=S.boss.info;narr(`${i.name}: ${i.act.split(':')[0]}. ${(e.died||[]).map(d=>(d.p?FOE+"'s ":'Your ')+d.name+' does not survive it.').join(' ')}${(e.god||[]).map(g=>(g.p?FOE:YOU)+' pays '+(-g.d)+'.').join(' ')}${(e.hits||[]).filter(h=>h.d<0).map(h=>(h.p?FOE+"'s ":'your ')+h.name+' takes '+(-h.d)+'.').join(' ')}`);ticker(`${esc(i.name)}: ${esc(i.act.split(':')[0])}`,BOSS[e.kind].col);renderBoard(e.view);popDiff(e);await sleep(1200)}
+    else if(e.t==='boss_end'){const i=S.boss.info;RL.push(`${i.name}: ${i.act.split(':')[0]}. ${(e.died||[]).map(d=>(d.p?FOE+"'s ":'Your ')+d.name+' does not survive it.').join(' ')}${(e.god||[]).map(g=>(g.p?FOE:YOU)+' pays '+(-g.d)+'.').join(' ')}${(e.hits||[]).filter(h=>h.d<0).map(h=>(h.p?FOE+"'s ":'your ')+h.name+' takes '+(-h.d)+'.').join(' ')}`);ticker(`${esc(i.name)}: ${esc(i.act.split(':')[0])}`,BOSS[e.kind].col);renderBoard(e.view);popDiff(e);await sleep(1200)}
     else if(e.t==='boss_arrives'){sfx('swell');narr(`${S.boss.info.name} steps out of the dark and into the Centre.`);const i=S.boss.info;ticker(`<b style="color:${BOSS[e.kind].col}">${esc(i.name.toUpperCase())}</b> arrives at the Crossroads`,BOSS[e.kind].col);await sleep(1400)}
     else if(e.t==='boss_act'){if(e.kind==='teller'&&e.tax[0])ticker('Madame Moira curses you: your Blessings cost +1 this round',BOSS.teller.col);
       else if(e.kind==='teller'&&e.tax[1])ticker(`Madame Moira curses ${FOE}: Blessings cost +1 this round`,BOSS.teller.col);
       else if(e.kind==='mayor')ticker('The Night Mayor collects his Curfew',BOSS.mayor.col); await sleep(900)}
   }
+  if(RL.length)feedAdd(`<b style="color:#d8b36a">THE CLASH</b><br>`+RL.map(esc).join('<br>'),'narr');
   skipping=false;$('skip').style.display='none';$('endturn').style.display='block';$('ticker').style.display='none';
   busy=false;render();
   if(S.phase==='ascend')showAscend();
@@ -1045,7 +1053,7 @@ function feedAdd(html,cls){
   if(!VOICES)return;
   const f=$('feed'),d=document.createElement('div');d.className='fe '+(cls||'');d.innerHTML=html;f.appendChild(d);
   while(f.children.length>3)f.firstChild.remove();
-  setTimeout(()=>{d.classList.add('gone');setTimeout(()=>d.remove(),820)},skipping?2500:9000);
+  setTimeout(()=>{d.classList.add('gone');setTimeout(()=>d.remove(),820)},skipping?2500:(cls==='narr'?14000:9000));
 }
 function voice(p,i,ctx){const a=(ASPECT[p?FOE:YOU]||[])[i];if(!a)return;
   let line=pick(a[2]).replace('{lane}',ctx&&ctx.lane?ctx.lane:'lane');feedAdd(`<b style="color:${a[1]}">${a[0]}</b> — ${esc(line)}`)}
@@ -1059,11 +1067,11 @@ function turnVoices(){
     if(ok){const bits=[];if(worst.x.mystatue)bits.push(`your statue there takes ${worst.x.mystatue}`);if(worst.x.mygod)bits.push(`${YOU} takes ${worst.x.mygod}`);if(worst.x.losses.length)bits.push(`you lose ${worst.x.losses.join(' and ')}`);
       check(diff,true,`The ${L} lane is where it hurts${bits.length?': '+bits.join(', '):''}.${hard?` And ${FOE} hasn't even moved yet.`:''}`)}
     else check(diff,false,`Something is wrong in the ${L} lane. You can't say what. That's worse.`);
-    if(Math.random()<.6)voice(0,1,{lane:L+' lane'});
+    if(!ok&&Math.random()<.35)voice(0,1,{lane:L+' lane'});
   } else {
     const best=f.lanes.map((x,l)=>[x?x.dealt:0,l]).sort((a,b)=>b[0]-a[0])[0];
     if(best[0]>0)check(diff,ok,ok?`The ${LANE[best[1]]} lane is open. ${best[0]} damage, if nothing changes.`:`It feels quiet. Too quiet to trust.`);
-    else if(Math.random()<.7)voice(0,0);
+    else if(Math.random()<.4)voice(0,0);
   }
 }
 const KILLED=["goes down face-first into the gutter water.","folds like a wet newspaper.","is gone. The rain doesn't even pause.","hits the cobbles and doesn't get up.","is torn clean through, paper and all."];
