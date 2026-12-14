@@ -41,3 +41,7 @@ Win rate when a card gets played, compared with its god's overall rate. This is 
 
 ## Worst matchups
 Amaterasu vs Hecate 11–89, Hecate vs Quetzalcoatl 86–14, Baron vs Māui 17–83, Hecate vs Wukong 80–20, Dionysus vs Hecate 20–80.
+
+## Applied (15 Dec 2026)
+- Hecate: passive no longer gives Smites +1 damage (echo and Devotion stay).
+- Amaterasu: Mirror Ward 1, Sacred Regalia 2, Return from the Cave 6.

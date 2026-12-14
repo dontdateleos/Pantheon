@@ -1149,7 +1149,7 @@
    "pantheon": "Greek",
    "cls": "Mystic",
    "status": "v0.2 tuned",
-   "passive": "Queen of the Crossroads: Your Smites deal +1 damage. The first Smite you flip each round echoes into an adjacent lane at half strength (rounded down). The first Smite you resolve each round grants +1 Devotion.",
+   "passive": "Queen of the Crossroads: The first Smite you flip each round echoes into an adjacent lane at half strength (rounded down). The first Smite you resolve each round grants +1 Devotion.",
    "blessings": [
     {
      "name": "Triple Moon",
@@ -3026,19 +3026,19 @@
    "blessings": [
     {
      "name": "Mirror Ward",
-     "cost": 2,
+     "cost": 1,
      "effect": "Give an allied Follower Shield.",
      "divine": false
     },
     {
      "name": "Sacred Regalia",
-     "cost": 3,
+     "cost": 2,
      "effect": "Your Followers in one lane gain +1/+2 and Shield.",
      "divine": false
     },
     {
      "name": "Return from the Cave",
-     "cost": 7,
+     "cost": 6,
      "effect": "Fully heal all your Followers and heal each Shrine by 3. Your Followers gain Shield and +1/+1 this round; enemy Smites are cancelled.",
      "divine": true
     }
