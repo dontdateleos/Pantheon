@@ -4,11 +4,17 @@ The card game, as an iPhone and iPad app. It is the same page as the web demo, b
 inside a Capacitor shell — the same set-up as Rooms — so it opens offline with no download
 wait, plays in landscape, and uses the phone's real haptics.
 
-- `web/` — the game itself (exactly what the web demo serves). Edit the game here.
-- `tools/build-www.mjs` — copies `web/` into `www/`, adds Capacitor's runtime, and swaps the
+- `docs/` — the game itself. GitHub Pages serves this folder at `dontdateleos.github.io/pantheon`, and the iPhone app bundles the same files. Edit the game here.
+- `tools/build-www.mjs` — copies `docs/` into `www/`, adds Capacitor's runtime, and swaps the
   Google Fonts link for fonts bundled in the app (the app never touches the internet).
 - `ios/` — the Xcode project. Bundle ID `com.touringgroup.pantheon`, landscape only, no status
   bar, home bar fades during play (`ios/App/App/PantheonViewController.swift`).
+
+## Play it now: Home Screen app
+
+GitHub → this repo → **Settings → Pages** → Source **Deploy from a branch**, branch **main**,
+folder **/docs** → Save. A minute later the game is at `https://dontdateleos.github.io/pantheon/`.
+Open that in Safari → **Share → Add to Home Screen**. Every push updates it.
 
 ## On your Mac: run it on your phone
 
@@ -37,7 +43,7 @@ and you can send it to friends to playtest before release.
 
 ## Changing the game later
 
-Edit `web/` (or copy the latest web demo into it), then `npm run sync` and archive again.
+Edit `docs/`, then `npm run sync` and archive again.
 Bump **Version** or **Build** in Xcode (App → General) before each upload.
 
 ## Before release, worth deciding

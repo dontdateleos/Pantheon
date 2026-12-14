@@ -5,7 +5,7 @@
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), SRC = join(ROOT, "web"), OUT = join(ROOT, "www");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), SRC = join(ROOT, "docs"), OUT = join(ROOT, "www");
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);
 cpSync(SRC, OUT, { recursive: true });
 // Capacitor's runtime goes in ahead of the game, so the haptics and status-bar plugins are there when it asks.
