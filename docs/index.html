@@ -1171,7 +1171,7 @@ const LOOM={'Shango':'shango','Týr':'tyr','Sekhmet':'sekhmet','Amaterasu':'amat
 function drawGhosts(){   // the rival god looms over the far end of the street; yours watches from over your shoulder
   const f=LOOM[FOE];
   $('ghosts').innerHTML=`<div class="side" style="background:linear-gradient(180deg,${FC} 0%,transparent 42%,transparent 58%,${YC} 100%);opacity:.55"></div>
-  ${f?`<img class="loom" src="img/loom/f_${f}.webp" alt="" style="left:660px;top:-20px;width:960px">`:`<img class="gh" src="${gimg(FOE)}" alt="" style="right:-40px;top:-30px;width:560px;height:430px">`}
+  <img class="gh" src="${gimg(FOE)}" alt="" style="right:-40px;top:-30px;width:560px;height:430px;-webkit-mask-image:radial-gradient(ellipse at 55% 40%,#000 30%,transparent 70%);mask-image:radial-gradient(ellipse at 55% 40%,#000 30%,transparent 70%)">
   `;   // rear views (img/loom/b_*) kept for a later screen: under the hand and panels they can't be seen
 }
 // ---------------------------------------------------------------- shrines: each god's own statues
