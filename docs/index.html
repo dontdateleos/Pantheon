@@ -21,6 +21,9 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .cta:disabled{opacity:.35}
 /* panels */
 .plate{position:absolute;display:flex;align-items:center;gap:12px;background:rgba(15,13,18,.92);padding:10px 22px 10px 10px;clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
+.ab{flex:none}
+.plate .pv{position:absolute;left:62px;top:58px;width:34px;height:34px;background:#0f0d12;border:2px solid;display:flex;align-items:center;justify-content:center;transform:rotate(45deg)}
+.plate .pv>*{transform:rotate(-45deg)}
 .plate img{width:74px;height:74px;object-fit:cover;object-position:50% 12%;clip-path:polygon(0 0,100% 0,100% 82%,82% 100%,0 100%)}
 .pname{font-family:Anton,sans-serif;font-size:24px;line-height:1;letter-spacing:1px}
 .row{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mute)}
@@ -28,12 +31,14 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .dia{width:11px;height:11px;transform:rotate(45deg);border:2px solid}
 .coin{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold)}
 .bless{position:absolute;display:flex;gap:6px;align-items:flex-start;background:linear-gradient(90deg,rgba(15,13,18,.85),rgba(15,13,18,.55));padding:8px 10px;clip-path:polygon(0 0,100% 0,95% 100%,0 100%)}
-.bl{display:flex;flex-direction:column;align-items:center;gap:7px;width:76px;background:none;padding:0}
-.bl .d{width:46px;height:46px;margin-top:9px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border:2px solid}
-.bl .d span{transform:rotate(-45deg);font-family:Anton,sans-serif;font-size:22px}
+.bl{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;width:84px;background:none;padding:0}
+.bl .c{position:absolute;left:50%;top:44px;margin-left:14px;min-width:24px;height:24px;padding:0 4px;background:#0f0d12;border:2px solid;font-family:Anton,sans-serif;font-size:16px;line-height:20px;text-align:center;z-index:2}
+.bl.small .c{top:30px;margin-left:9px;min-width:18px;height:18px;font-size:12px;line-height:15px;border-width:1.5px}
+.bl .d{width:50px;height:50px;margin-top:9px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border:2px solid}
+.bl .d span{transform:rotate(-45deg);display:flex}
 .bl .n{margin-top:6px;font-family:Anton,sans-serif;font-size:12px;letter-spacing:1px;line-height:1.1;text-align:center;text-shadow:0 1px 3px #000}
 .bl .x{font-size:10px;font-weight:700;letter-spacing:1px;text-align:center}
-.bl.small{width:62px}.bl.small .d{width:36px;height:36px}.bl.small .d span{font-size:16px}.bl.small .n{font-size:10px}
+.bl.small{width:66px}.bl.small .d{width:36px;height:36px}.bl.small .n{font-size:10px}
 .bl.bsel .d{box-shadow:0 0 0 4px var(--gold),0 0 22px var(--gold)}
 .bl.glow .d{animation:glowp 1.2s ease-in-out infinite}
 @keyframes glowp{50%{box-shadow:0 0 26px var(--yc)}}
@@ -89,8 +94,9 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .dkc .cp{position:absolute;right:-4px;top:-6px;font-family:Anton,sans-serif;font-size:18px;color:#0f0d12;padding:1px 8px;z-index:2}
 .dkp{font-size:20px;font-weight:600;line-height:1.3;background:rgba(239,231,214,.07);padding:10px 14px;border-left:4px solid var(--gold)}
 .dkb{display:flex;gap:14px;align-items:flex-start;margin-top:10px;font-size:18px;font-weight:600;line-height:1.28}
-.dkb .dd{flex:none;width:40px;height:40px;margin:8px 4px 0;border:3px solid;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:19px}
-.dkb .dd i{font-style:normal;transform:rotate(-45deg)}
+.dkb .dd{flex:none;width:44px;height:44px;margin:8px 4px 0;border:3px solid;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:19px}
+.dkb .dd i{font-style:normal;transform:rotate(-45deg);display:flex}
+.dkb .dkc2{flex:none;width:22px;margin:13px 0 0 -6px;font-family:Anton,sans-serif;font-size:20px}
 #recap{z-index:57}
 #recap .slip{width:860px;max-width:92%}
 #recap .row{display:flex;gap:16px;align-items:baseline;padding:10px 0;border-top:1px dashed #b9ae98;font-size:23px;font-weight:600;line-height:1.3;color:#1a1620}
@@ -379,7 +385,7 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 <div style="margin-top:20px;display:flex;gap:14px"><a class="cta" style="display:flex;align-items:center;text-decoration:none;font-family:Anton,sans-serif" href="./" target="_blank" rel="noopener">OPEN IN ITS OWN TAB</a><button class="cta alt" style="color:#1a1620;border-color:#1a1620" onclick="hide('fsov')">CLOSE</button></div></div></div>
 </div></div>
 
-<script src="engine.js"></script><script src="demo.js"></script>
+<script src="icons.js"></script><script src="engine.js"></script><script src="demo.js"></script>
 <script>
 const $=id=>document.getElementById(id), stage=$('stage');
 function fit(){const s=Math.min(innerWidth/1672,innerHeight/941);stage.style.transform='scale('+s+')'}
@@ -467,8 +473,8 @@ function blessUsed(g){const b=g.blessings.slice();return b.length===4?b.filter((
 function openDeck(name){
   const g=PANTHEON.GODS[name],col=G_(name).c; DECK={name,cards:g.cards.map(c=>Object.assign({},c,{cost:c.faith}))};
   const [pn,pt]=(g.passive||'').split(/:(.*)/s);
-  const bl=blessUsed(g).map(b=>`<div class="dkb"><span class="dd" style="border-color:${b.divine?GOLD:col};color:${b.divine?GOLD:col}"><i>${b.cost}</i></span><div><b style="color:${b.divine?GOLD:col}">${esc(b.name.toUpperCase())}${b.divine?' · DIVINE':''}</b><br>${esc(b.effect||'')}</div></div>`).join('');
-  const asc=g.ascension?`<div class="dkb"><span class="dd" style="border-color:${CREAM};color:${CREAM}"><i>${g.ascension.cost}</i></span><div><b>ASCENSION OPTION · ${esc(g.ascension.name.toUpperCase())}</b><br>${esc(g.ascension.effect||'')}</div></div>`:'';
+  const bl=blessUsed(g).map(b=>`<div class="dkb"><span class="dd" style="border-color:${b.divine?GOLD:col};background:${b.divine?GOLD:col}"><i>${ABIL.icon(b.name,'#0f0d12',24,b.divine?GOLD:col)}</i></span><b class="dkc2" style="color:${b.divine?GOLD:col}">${b.cost}</b><div><b style="color:${b.divine?GOLD:col}">${esc(b.name.toUpperCase())}${b.divine?' · DIVINE':''}</b><br>${esc(b.effect||'')}</div></div>`).join('');
+  const asc=g.ascension?`<div class="dkb"><span class="dd" style="border-color:${CREAM};background:${CREAM}"><i>${ABIL.icon(g.ascension.name,'#0f0d12',24,CREAM)}</i></span><b class="dkc2" style="color:${CREAM}">${g.ascension.cost}</b><div><b>ASCENSION OPTION · ${esc(g.ascension.name.toUpperCase())}</b><br>${esc(g.ascension.effect||'')}</div></div>`:'';
   const cards=DECK.cards.map((c,i)=>`<div class="dkc" onclick="deckCard(${i})"><div>${cardHTML(c,col)}</div>${(c.copies??2)>1?`<span class="cp" style="background:${col}">×${c.copies??2}</span>`:''}</div>`).join('');
   $('deckov').innerHTML=`<div style="position:absolute;inset:0;overflow:hidden">
   <div style="position:absolute;left:0;top:0;bottom:0;width:560px;background:#16121c;border-right:5px solid ${col}">
@@ -476,7 +482,7 @@ function openDeck(name){
    <div style="position:absolute;left:0;top:200px;width:100%;height:130px;background:linear-gradient(transparent,#16121c)"></div>
    <div style="position:absolute;left:30px;top:250px;font-family:Anton,sans-serif;font-size:56px;letter-spacing:2px;color:${col};text-shadow:0 4px 0 #000">${esc(name.toUpperCase())}</div>
    <div style="position:absolute;left:30px;right:24px;top:336px;bottom:20px;overflow-y:auto">
-    <div class="dkp"><b style="color:${col}">PASSIVE · ${esc((pn||'').toUpperCase())}</b><br>${esc(pt||'')}</div>
+    <div class="dkp" style="display:flex;gap:14px;align-items:flex-start">${ABIL.icon(pn,col,40)}<div><b style="color:${col}">PASSIVE · ${esc((pn||'').toUpperCase())}</b><br>${esc(pt||'')}</div></div>
     <div style="margin:14px 0 6px;font-size:16px;font-weight:700;letter-spacing:3px;color:var(--mute)">BLESSINGS · PAID WITH DEVOTION</div>${bl}${asc}</div></div>
   <div style="position:absolute;left:600px;right:30px;top:22px;display:flex;justify-content:space-between;align-items:center">
    <div style="font-family:Anton,sans-serif;font-size:34px;letter-spacing:4px;color:${GOLD}">THE DECK · TAP A CARD TO READ IT</div>
@@ -581,7 +587,8 @@ function renderBoard(v){
   if(activeLane!==null)document.querySelectorAll('.tok').forEach(t=>t.classList.toggle('shade',+t.id[2]!==activeLane));
 }
 function plate(pos,img,name,acc,hp,dev,faith,maxf,extra,hold){
-  return `<div class="plate" data-hold="${hold}" style="${pos};border-left:5px solid ${acc}"><img src="${img}" alt="${name}"><div style="display:flex;flex-direction:column;gap:5px">
+  const pn=((hold==='god:0'?S.you.passive:S.bot.passive)||'').split(':')[0];
+  return `<div class="plate" data-hold="${hold}" style="${pos};border-left:5px solid ${acc}"><img src="${img}" alt="${name}"><div class="pv" style="border-color:${acc}">${ABIL.icon(pn,acc,19)}</div><div style="display:flex;flex-direction:column;gap:5px">
   <div style="display:flex;align-items:baseline;gap:10px"><span class="pname" style="color:${acc}">${name}</span><span class="row">${extra}</span></div>
   <div class="row" style="color:var(--cream);font-size:14px"><div class="hpbar"><div style="width:${hp*10}%"></div></div>${hp}/10</div>
   <div class="row">DEVOTION <div style="display:flex;gap:6px;margin-left:3px">${[...Array(7)].map((_,i)=>`<div class="dia" style="border-color:${acc};background:${i<dev?acc:'transparent'}"></div>`).join('')}</div></div>
@@ -593,8 +600,8 @@ function render(){
   const y=S.you,b=S.bot, mine=S.phase==='human'&&!busy;
   let ui=plate('left:0;top:16px',gimg(FOE),FOE.toUpperCase(),FC,b.hp,b.dev,null,0,`HAND ${b.handn} · DECK ${b.deck}`,'god:1');
   ui+=plate('left:0;bottom:18px',gimg(YOU),YOU.toUpperCase(),YC,y.hp,y.dev,y.faith,Math.max(y.maxfaith,y.faith),`${y.asc?'ASCENDED · ':''}DECK ${y.deck}`,'god:0');
-  ui+=`<div class="bless" style="left:372px;top:16px">${b.bl.map((x,i)=>`<div class="bl small" data-hold="bl:1:${i}"><div class="d" style="border-color:${FC};background:${b.dev>=x.cost?FC:'rgba(15,13,18,.92)'}"><span style="color:${b.dev>=x.cost?INK:FC}">${x.cost}</span></div><div class="n">${esc(x.name.toUpperCase())}</div></div>`).join('')}</div>`;
-  ui+=`<div class="bless" style="left:372px;bottom:18px">${y.bl.map((x,i)=>`<button class="bl${x.ok&&mine?' glow':''}${blSel===i?' bsel':''}" id="bl${i}" data-hold="bl:0:${i}" onclick="bless(${i})"><div class="d" style="border-color:${x.ok?YC:'#4a4352'};background:${x.ok?YC:'rgba(15,13,18,.92)'}"><span style="color:${x.ok?INK:'#6b6577'}">${x.cost}</span></div><div class="n" style="color:${x.ok?CREAM:'#8a8494'}">${esc(x.name.toUpperCase())}</div><div class="x" style="color:${YC}">${x.divine?(S.round<5?'DIVINE · ROUND 5+':'DIVINE'):''}${y.tax?' · CURSED +1':''}</div></button>`).join('')}</div>`;
+  ui+=`<div class="bless" style="left:372px;top:16px">${b.bl.map((x,i)=>`<div class="bl small" data-hold="bl:1:${i}"><div class="d" style="border-color:${FC};background:${b.dev>=x.cost?FC:'rgba(15,13,18,.92)'}"><span>${ABIL.icon(x.name,b.dev>=x.cost?INK:FC,20,b.dev>=x.cost?FC:'#0f0d12')}</span></div><b class="c" style="border-color:${FC};color:${FC}">${x.cost}</b><div class="n">${esc(x.name.toUpperCase())}</div></div>`).join('')}</div>`;
+  ui+=`<div class="bless" style="left:372px;bottom:18px">${y.bl.map((x,i)=>`<button class="bl${x.ok&&mine?' glow':''}${blSel===i?' bsel':''}" id="bl${i}" data-hold="bl:0:${i}" onclick="bless(${i})"><div class="d" style="border-color:${x.ok?YC:'#4a4352'};background:${x.ok?YC:'rgba(15,13,18,.92)'}"><span>${ABIL.icon(x.name,x.ok?INK:'#8a8494',30,x.ok?YC:'#0f0d12')}</span></div><b class="c" style="border-color:${x.ok?YC:'#4a4352'};color:${x.ok?YC:'#8a8494'}">${x.cost}</b><div class="n" style="color:${x.ok?CREAM:'#8a8494'}">${esc(x.name.toUpperCase())}</div><div class="x" style="color:${YC}">${x.divine?(S.round<5?'DIVINE · ROUND 5+':'DIVINE'):''}${y.tax?' · CURSED +1':''}</div></button>`).join('')}</div>`;
   $('ui').innerHTML=ui;
   $('banner').textContent=`ROUND ${S.round} · ${S.phase==='human'?'YOUR TURN':S.phase==='over'?'MATCH OVER':'…'}`;
   const anyPlay=y.hand.some(c=>c.targets!==null)||y.bl.some(x=>x.ok);
@@ -649,7 +656,7 @@ function blessPanel(){
   const ins=$('inspect'),x=S.you.bl[blSel],col=x.divine?GOLD:YC;
   const why=x.ok?'Tap CAST, or tap the Blessing again.':(x.divine&&S.round<5?'Divine Blessings unlock in Round 5.':`Not enough Devotion yet (you have ${S.you.dev}).`);
   ins.style.borderLeftColor=col;
-  ins.innerHTML=`<div class="mini" style="display:flex;align-items:center;justify-content:center"><div style="position:relative;width:96px;height:96px;transform:rotate(45deg);border:4px solid ${col};background:${x.ok?col:'rgba(15,13,18,.9)'};display:flex;align-items:center;justify-content:center"><span style="transform:rotate(-45deg);font-family:Anton,sans-serif;font-size:46px;color:${x.ok?INK:col}">${x.cost}</span></div></div>
+  ins.innerHTML=`<div class="mini" style="display:flex;align-items:center;justify-content:center"><div style="position:relative;width:96px;height:96px;transform:rotate(45deg);border:4px solid ${col};background:${x.ok?col:'rgba(15,13,18,.9)'};display:flex;align-items:center;justify-content:center"><span style="transform:rotate(-45deg)">${ABIL.icon(x.name,x.ok?INK:col,60,x.ok?col:'#0f0d12')}</span></div></div>
   <div class="body"><h2 style="color:${col}">${esc(x.name.toUpperCase())}</h2><div class="meta" style="color:${col}">${x.divine?'DIVINE BLESSING':'BLESSING'} · ${x.cost} DEVOTION${S.you.tax?' · CURSED +1':''}</div>
   <div class="fx">${esc(x.effect)}</div>${!x.divine?'<div class="kwl">Each small Blessing you cast makes your Divine 1 cheaper (down to 5).</div>':''}<div class="how">${why}</div></div>
   <div class="acts">${x.ok?`<button class="go" onclick="bless(${blSel})">CAST</button>`:''}<button class="no" onclick="blSel=null;render()">CANCEL</button></div>`;
@@ -679,9 +686,9 @@ function showInfo(key){
     txt=`<h3 style="color:${+a?FC:YC}">${esc(u.name.toUpperCase())}</h3><div>${+a?FOE:'Your'} Follower · ${LANE[+b]} lane, ${+c?'back':'front'} square.<br>Attack ${u.a} · Health ${u.hp} of ${u.max}${u.shield?' · Shield up':''}${u.stun?' · Stunned this clash':''}</div>${card.effect?`<div class="kw" style="border-left-color:${+a?FC:YC}">${esc(card.effect)}</div>`:''}${u.kw.filter(x=>KW[x]).map(x=>`<div class="kw"><b>${x}</b> · ${KW[x]}</div>`).join('')}`}
   else if(k==='shr'){const hp=v.shrine?v.shrine[+a][+b]:'';txt=`<h3 style="color:${+a?FC:YC}">${+a?FOE.toUpperCase()+"'S":'YOUR'} STATUE · ${LANE[+b].toUpperCase()}</h3><div>${hp?`${hp} of 5 health.`:'Broken.'} Damage that gets past the Followers in this lane hits the statue. Once it's broken, that lane's damage hits ${+a?FOE:YOU} directly.</div>`}
   else if(k==='boss'){const i=S.boss.info,col=BOSS[S.boss.kind].col;left=`<div style="width:300px;height:280px;border:4px solid ${GOLD};overflow:hidden">${BOSS[S.boss.kind].svg}</div>`;txt=`<h3 style="color:${col}">${esc(i.name.toUpperCase())}</h3><div>Neutral boss in the Centre lane. Both front Followers there fight it.</div><div class="kw"><b>Every round</b> · ${esc(i.act)}</div><div class="kw"><b>Kill it</b> · ${esc(i.reward)} It returns 4 rounds later.</div>`}
-  else if(k==='bl'){const x=+a?S.bot.bl[+b]:S.you.bl[+b];txt=`<h3 style="color:${+a?FC:YC}">${esc(x.name.toUpperCase())}</h3><div>${+a?FOE+"'s":'Your'} ${x.divine?'Divine ':''}Blessing · costs ${x.cost} Devotion${x.divine?' · Round 5 and later':''}.</div><div class="kw">${esc(x.effect)}</div>${!+a&&!x.divine?'<div style="margin-top:8px;color:var(--mute)">Each small Blessing you cast makes your Divine 1 cheaper (down to 5).</div>':''}`}
+  else if(k==='bl'){const x=+a?S.bot.bl[+b]:S.you.bl[+b];const bc=x.divine?GOLD:(+a?FC:YC);left=`<div style="width:170px;height:170px;margin:30px;transform:rotate(45deg);border:5px solid ${bc};background:${bc};display:flex;align-items:center;justify-content:center"><div style="transform:rotate(-45deg)">${ABIL.icon(x.name,'#0f0d12',96,bc)}</div></div>`;txt=`<h3 style="color:${+a?FC:YC}">${esc(x.name.toUpperCase())}</h3><div>${+a?FOE+"'s":'Your'} ${x.divine?'Divine ':''}Blessing · costs ${x.cost} Devotion${x.divine?' · Round 5 and later':''}.</div><div class="kw">${esc(x.effect)}</div>${!+a&&!x.divine?'<div style="margin-top:8px;color:var(--mute)">Each small Blessing you cast makes your Divine 1 cheaper (down to 5).</div>':''}`}
   else if(k==='god'){const me=a==='0';const p=me?S.you.passive:S.bot.passive;const [pn,pt]=p.split(/:(.*)/s);left=`<img src="${gimg(me?YOU:FOE)}" style="width:300px;height:400px;object-fit:cover;object-position:50% 10%;border:4px solid ${me?YC:FC}">`;
-    txt=`<h3 style="color:${me?YC:FC}">${(me?YOU:FOE).toUpperCase()}</h3><div>${me?'You':'The bot'} · ${me?S.you.hp:S.bot.hp} of 10 health · ${me?S.you.dev:S.bot.dev} Devotion.</div><div class="kw"><b>Passive · ${esc(pn)}</b><br>${esc(pt)}</div>`}
+    txt=`<h3 style="color:${me?YC:FC}">${(me?YOU:FOE).toUpperCase()}</h3><div>${me?'You':'The bot'} · ${me?S.you.hp:S.bot.hp} of 10 health · ${me?S.you.dev:S.bot.dev} Devotion.</div><div class="kw" style="display:flex;gap:14px;align-items:flex-start">${ABIL.icon(pn,me?YC:FC,44)}<div><b>Passive · ${esc(pn)}</b><br>${esc(pt)}</div></div>`}
   else if(k==='fd'){txt=+a?`<h3 style="color:${FC}">FACE-DOWN CARD</h3><div>${FOE} set a Smite or Boon in the ${LANE[+b]} lane. It flips in this round's clash, or sits waiting. The forecast can't see it.</div>`:`<h3 style="color:${YC}">${esc((S.you.fd[+b]||'').toUpperCase())}</h3><div>Your face-down card in the ${LANE[+b]} lane. It flips during the clash.</div>`;
     if(!+a&&CARDS[S.you.fd[+b]])left=`<div style="position:relative;width:240px;height:336px;transform:scale(1.3);transform-origin:100% 50%">${cardHTML(CARDS[S.you.fd[+b]],YC)}</div>`}
   $('info').innerHTML=`<div class="ibox">${left}<div class="txt">${txt}<div style="margin-top:16px;font-size:14px;color:var(--mute);letter-spacing:2px">TAP ANYWHERE TO CLOSE</div></div></div>`;show('info');
@@ -783,8 +790,8 @@ async function runEvents(evs){
 }
 function showAscend(){
   const [a,b]=S.you.asc_options;
-  $('ascend').innerHTML=`<div class="split" style="left:0;background:#1d1430" onclick="pickAsc('core')"><img src="${gimg(YOU)}" alt=""><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,13,18,.1),rgba(15,13,18,.88))"></div><div class="t" style="left:50px"><span style="font-size:15px;font-weight:700;letter-spacing:4px;color:${YC}">THE USUAL PATH · TAP TO CHOOSE</span><b>${esc(a.name.toUpperCase())}</b>${esc(a.effect)}</div></div>
-  <div class="split" style="right:0;background:#2a2112" onclick="pickAsc('alt')"><img src="${gimg(YOU)}" alt="" style="filter:sepia(.9) saturate(1.6) hue-rotate(-10deg);transform:scaleX(-1)"><div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,13,18,.1),rgba(15,13,18,.88))"></div><div class="t" style="right:50px;text-align:right"><span style="font-size:15px;font-weight:700;letter-spacing:4px;color:${GOLD}">ASCENSION PATH · TAP TO CHOOSE</span><b>${esc(b.name.toUpperCase())}</b>${esc(b.effect)}</div></div>
+  $('ascend').innerHTML=`<div class="split" style="left:0;background:#1d1430" onclick="pickAsc('core')"><img src="${gimg(YOU)}" alt=""><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,13,18,.1),rgba(15,13,18,.88))"></div><div class="t" style="left:50px"><div style="margin-bottom:14px">${ABIL.icon(a.name,YC,96)}</div><span style="font-size:15px;font-weight:700;letter-spacing:4px;color:${YC}">THE USUAL PATH · TAP TO CHOOSE</span><b>${esc(a.name.toUpperCase())}</b>${esc(a.effect)}</div></div>
+  <div class="split" style="right:0;background:#2a2112" onclick="pickAsc('alt')"><img src="${gimg(YOU)}" alt="" style="filter:sepia(.9) saturate(1.6) hue-rotate(-10deg);transform:scaleX(-1)"><div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,13,18,.1),rgba(15,13,18,.88))"></div><div class="t" style="right:50px;text-align:right"><div style="margin-bottom:14px;display:flex;justify-content:flex-end">${ABIL.icon(b.name,GOLD,96)}</div><span style="font-size:15px;font-weight:700;letter-spacing:4px;color:${GOLD}">ASCENSION PATH · TAP TO CHOOSE</span><b>${esc(b.name.toUpperCase())}</b>${esc(b.effect)}</div></div>
   <div style="position:absolute;left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%) skewX(-6deg);background:${CREAM}"></div>
   <div style="position:absolute;left:50%;top:50px;transform:translateX(-50%) rotate(-3deg);background:${CREAM};color:${INK};padding:6px 40px" class="big"><span style="font-size:50px">ASCENSION</span></div>
   <div style="position:absolute;left:50%;top:130px;transform:translateX(-50%);font-size:17px;font-weight:700;letter-spacing:1px;background:rgba(15,13,18,.85);padding:4px 14px;white-space:nowrap">3 Devotion reached. Pick your 3-Devotion Blessing for the game; it casts once, free, now.</div>`;
