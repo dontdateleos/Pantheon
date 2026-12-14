@@ -73,6 +73,7 @@ function new_game(o) {
   G = new Game(o.you || 'Hecate', o.foe || 'Týr', seed, { first: o.first || 0 });
   G._ev = []; G._quiet = false;
   Object.assign(CTX, { played: false, phase: 'human', smart: SB.SMART[BOT], msg: [], seed });
+  G.persona = { [BOT]: o.persona === undefined ? true : !!o.persona };
   UNDO.length = 0;
   begin_round();
   return out();

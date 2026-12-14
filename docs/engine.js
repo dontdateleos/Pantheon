@@ -961,8 +961,23 @@ function score(g, p, w) {
   s += w.dev * (g.dev[p] - g.dev[e]);
   s += w.hand * (g.hand[p].length - g.hand[e].length);
   s += w.divready * ((g.dev[p] >= divine_cost(g, p) ? 1 : 0) - (g.dev[e] >= divine_cost(g, e) ? 1 : 0));
+  if (w.tilt) {   // a personality: lean towards hurting them (tilt > 0) or protecting yourself (tilt < 0)
+    const t = w.tilt;
+    if (t > 0) s += t * (w.god * (10 - g.godhp[e]) + w.shrine * sum(g.shrine[e], x => x <= 0 ? 3 : 0) - w.god * (10 - g.godhp[p]) * 0.5);
+    else s += -t * (w.god * g.godhp[p] + w.shrine * sum(g.shrine[p], x => Math.max(0, x)));
+  }
   return s;
 }
+// ---------------------------------------------------------------- how each god's bot likes to play (the demo turns these on)
+const STYLE = {
+  wall:    { label: 'plays it safe', w: { shrine: 3.6, broken: 6.5, board: 0.6, tilt: -0.35 }, bias: { gambit: -4 } },
+  brawler: { label: 'comes straight at you', w: { board: 0.6, dev: 0.5, tilt: 0.45 }, bias: { gambit: -1 } },
+  schemer: { label: 'hoards cards and waits for a big turn', w: { hand: 1.8, dev: 1.0, divready: 3.4 }, bias: { followers: -0.6 } },
+  sniper:  { label: 'goes after your statues', w: { broken: 8.0, shrine: 3.0, tilt: 0.15 }, bias: {} },
+  gambler: { label: 'takes wild risks', w: { dev: 1.0, tilt: 0.3 }, bias: { gambit: 3 } } };
+const PERSONA = { 'Týr': 'wall', 'Amaterasu': 'wall', 'Quetzalcoatl': 'wall', 'Shango': 'brawler', 'Sekhmet': 'brawler', 'Sun Wukong': 'brawler',
+  'Dionysus': 'gambler', 'Māui': 'gambler', 'Anansi': 'schemer', 'Hecate': 'schemer', 'Baba Yaga': 'schemer', 'Baron Samedi': 'schemer',
+  'Hou Yi': 'sniper', 'Hermes': 'sniper' };
 function _cast_blessing(g, p, i) {
   const b = g.bl[p][i]; const cost = b.divine ? divine_cost(g, p) : b.cost;
   if (g.dev[p] < cost || (b.divine && g.round < 5)) return false;
@@ -1030,10 +1045,13 @@ function rollout(g, p, plan, order, acted, rng, w) {
 }
 function smart_turn(g, p) {
   const rng = new PyRandom(seedMix([g.round, p, g.godhp[0], g.godhp[1], g.deck[0].length, g.deck[1].length]));
-  const order = g._order, acted = g._acted.slice(); const w = W;
+  const order = g._order, acted = g._acted.slice();
+  const st = g.persona && g.persona[p] ? STYLE[PERSONA[g.god(p)]] : null;
+  const w = st ? Object.assign({}, W, st.w) : W;
   let best = null, bv = -1e9;
   for (const pl of plans(g, p)) {
     let v = 0; for (let i = 0; i < SAMPLES; i++) v += rollout(g, p, pl, order, acted, rng, w); v /= SAMPLES;
+    if (st) { const m = pl[2]; v += (m === 'gambit' ? st.bias.gambit || 0 : 0) + (m === 'followers' ? st.bias.followers || 0 : 0); }
     if (v > bv) { best = pl; bv = v; }
   }
   exec_plan(g, p, best);
@@ -1048,6 +1066,6 @@ function init(data) {
 }
 
 const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; },
-  smart: { score, divine_cost, cast_blessing, do_ascend, exec_plan, plans, determinize, rollout, smart_turn, W }, util: { maxBy, minBy, sortBy, sum, truthy, cmp } };
+  STYLE, PERSONA, smart: { score, divine_cost, cast_blessing, do_ascend, exec_plan, plans, determinize, rollout, smart_turn, W }, util: { maxBy, minBy, sortBy, sum, truthy, cmp } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PANTHEON = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -231,6 +231,17 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 
 /* ---------- the Disco Elysium layer: painterly grade, grain, the voice column */
 #bg{filter:saturate(.74) contrast(1.1) sepia(.16) hue-rotate(-6deg) brightness(.96)}
+body.look0 #bg{filter:none} body.look0 #grade{display:none}
+body.look2 #bg{filter:saturate(.55) contrast(1.18) sepia(.3) hue-rotate(-8deg) brightness(.92)}
+body.look2 #grade{background:radial-gradient(ellipse 70% 64% at 50% 46%,transparent 45%,rgba(12,9,14,.75) 100%),linear-gradient(180deg,rgba(30,80,90,.24),rgba(150,75,30,.2))}
+body.look2 #grade:after{opacity:.2}
+body.look3 #bg{filter:saturate(.38) contrast(1.28) sepia(.42) hue-rotate(-10deg) brightness(.86) blur(.6px)}
+body.look3 #grade{background:radial-gradient(ellipse 64% 58% at 50% 48%,transparent 38%,rgba(10,7,12,.88) 100%),linear-gradient(180deg,rgba(25,85,95,.32),rgba(160,80,30,.28))}
+body.look3 #grade:after{opacity:.3}
+body.look3 #layer,body.look3 #statues{filter:saturate(.8) sepia(.12)}
+body.bigtext #feed{width:500px} body.bigtext .fe{font-size:27px} body.bigtext .fe b{font-size:21px} body.bigtext .fe .ck{font-size:20px}
+body.bigtext #inspect .fx{font-size:34px} body.bigtext #inspect .kwl{font-size:24px} body.bigtext #inspect .meta{font-size:22px}
+body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px} body.bigtext #logpanel .fe{font-size:26px}
 #grade{position:absolute;inset:0;pointer-events:none;z-index:1;
   background:radial-gradient(ellipse 75% 70% at 50% 46%,transparent 55%,rgba(12,9,14,.55) 100%),linear-gradient(180deg,rgba(30,70,80,.14),rgba(140,70,30,.12));mix-blend-mode:multiply}
 #grade:after{content:'';position:absolute;inset:-50%;opacity:.13;mix-blend-mode:overlay;animation:grain .9s steps(4) infinite;
@@ -412,7 +423,7 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 <button class="mbtn" onclick="show('rules')">HOW TO PLAY <small>the rules on one page</small></button>
 <button class="mbtn" onclick="fullscreen()">FULL SCREEN</button>
 <button class="mbtn" onclick="openNotes()">PLAYTEST NOTES <small id="ncount1"></small></button>
-<div class="snd" style="margin-top:6px"><button id="mus1" onclick="toggleSnd('music')">♪ MUSIC</button><button id="sfx1" onclick="toggleSnd('sfx')">♫ SOUND</button><button id="rc1" onclick="toggleRecap()">RECAP</button><button id="hp1" onclick="toggleHaptic()">VIBRATE</button></div>
+<div class="snd" style="margin-top:6px"><button id="mus1" onclick="toggleSnd('music')">♪ MUSIC</button><button id="sfx1" onclick="toggleSnd('sfx')">♫ SOUND</button><button id="rc1" onclick="toggleRecap()">RECAP</button><button id="tx1" onclick="toggleText()">TEXT</button><button id="lk1" onclick="cycleLook()">LOOK</button><button id="hp1" onclick="toggleHaptic()">VIBRATE</button></div>
 <div style="margin-top:14px;font-size:14px;font-weight:600;color:var(--mute)">Demo · all 14 gods are playable (some spells and legendaries still use stand-in art) · 1940s New York, after midnight</div></div></div>
 
 <div class="ov" id="select"></div>
@@ -438,7 +449,7 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 <div class="ov" id="over" style="background:#000"></div>
 <div class="ov" id="pause"><div style="display:flex;flex-direction:column;gap:12px;width:460px"><div class="big" style="font-size:44px;text-align:center">PAUSED</div>
 <button class="mbtn main" onclick="hide('pause')">RESUME</button><button class="mbtn" onclick="hide('pause');show('rules')">HOW TO PLAY</button>
-<button class="mbtn" onclick="hide('pause');openNote()">✎ ADD A PLAYTEST NOTE</button><button class="mbtn" onclick="hide('pause');openNotes()">PLAYTEST NOTES <small id="ncount2"></small></button><div class="snd"><button id="mus2" onclick="toggleSnd('music')">♪ MUSIC</button><button id="sfx2" onclick="toggleSnd('sfx')">♫ SOUND</button><button onclick="fullscreen()">⛶ FULL SCREEN</button></div><div class="snd"><button id="rc2" onclick="toggleRecap()">RECAP</button><button id="hp2" onclick="toggleHaptic()">VIBRATE</button></div><button class="mbtn" onclick="hide('pause');restartMatch()">RESTART MATCH</button><button class="mbtn" onclick="hide('pause');toMenu()">MAIN MENU</button></div></div>
+<button class="mbtn" onclick="hide('pause');openNote()">✎ ADD A PLAYTEST NOTE</button><button class="mbtn" onclick="hide('pause');openNotes()">PLAYTEST NOTES <small id="ncount2"></small></button><div class="snd"><button id="mus2" onclick="toggleSnd('music')">♪ MUSIC</button><button id="sfx2" onclick="toggleSnd('sfx')">♫ SOUND</button><button onclick="fullscreen()">⛶ FULL SCREEN</button></div><div class="snd"><button id="rc2" onclick="toggleRecap()">RECAP</button><button id="tx2" onclick="toggleText()">TEXT</button><button id="lk2" onclick="cycleLook()">LOOK</button><button id="hp2" onclick="toggleHaptic()">VIBRATE</button></div><button class="mbtn" onclick="hide('pause');restartMatch()">RESTART MATCH</button><button class="mbtn" onclick="hide('pause');toMenu()">MAIN MENU</button></div></div>
 <div class="ov" id="deckov" style="z-index:55;background:#0f0d12;align-items:stretch;justify-content:stretch"></div>
 <div class="ov" id="recap"></div>
 <div class="ov" id="info" onclick="hide('info')"></div>
@@ -592,7 +603,7 @@ function startMatch(you,foe,smart,seed,boss){if(seed===undefined)TUTMATCH=false;
   }
   opts.boss=boss||PANTHEON.KINDS[Math.floor(Math.random()*PANTHEON.KINDS.length)];
   runToss(opts.boss,you,foe).then(first=>{
-    opts.first=first; S=call(`demo.new_game(${JSON.stringify(opts)})`);FEEDLOG=[];EVENTS=[];$('feed').innerHTML='';drawWorld();SAID={};STAND={0:false,1:false};drawGhosts();setTimeout(()=>{narr(`Fourth and Nowhere, after midnight. ${YOU} on one side of the street, ${FOE} on the other. The rain keeps score.`);say(1,'toss')},700);
+    opts.first=first; S=call(`demo.new_game(${JSON.stringify(opts)})`);FEEDLOG=[];EVENTS=[];$('feed').innerHTML='';drawWorld();SAID={};STAND={0:false,1:false};drawGhosts();setTimeout(()=>{narr(`Fourth and Nowhere, after midnight. ${YOU} on one side of the street, ${FOE} on the other. The rain keeps score.`);const ST=PANTHEON.STYLE[PANTHEON.PERSONA[FOE]];if(ST&&lastArgs&&lastArgs[2])check('Easy',true,`You've heard about ${FOE}. ${FOE} ${ST.label}.`);say(1,'toss')},700);
     $('game').style.display='block';hide('toss');busy=false;render();runEvents(S.events);
   });
 }
@@ -831,7 +842,12 @@ function buzz(p){if(!HAPTIC||skipping||REPLAYING)return;
     HAPT.impact({style});let t=0;for(let i=2;i<a.length;i+=2){t+=a[i-1]+a[i-2];setTimeout(()=>{try{HAPT.impact({style:a[i]<=35?'MEDIUM':'HEAVY'})}catch(e){}},t)}}catch(e){}return}
   if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 if(NATIVE){document.documentElement.classList.add('native');try{window.Capacitor.Plugins.StatusBar&&window.Capacitor.Plugins.StatusBar.hide()}catch(e){}}
-function setBtns(){['rc1','rc2'].forEach(i=>{const e=$(i);if(e){e.classList.toggle('on',RECAP);e.textContent=RECAP?'VOICES ON':'VOICES OFF'}});['hp1','hp2'].forEach(i=>{const e=$(i);if(e){e.classList.toggle('on',HAPTIC);e.textContent=HAPTIC?'VIBRATE ON':'VIBRATE OFF'}})}
+let BIGTEXT=ls('pantheon_bigtext')===true, LOOK=(()=>{const v=ls('pantheon_look');return typeof v==='number'?v:1})();
+const LOOKN=['LOOK OFF','LOOK SUBTLE','LOOK STRONG','LOOK HEAVY'];
+function applyLook(){document.body.classList.remove('look0','look1','look2','look3');document.body.classList.add('look'+LOOK);document.body.classList.toggle('bigtext',BIGTEXT)}
+function toggleText(){BIGTEXT=!BIGTEXT;ls('pantheon_bigtext',BIGTEXT);applyLook();setBtns()}
+function cycleLook(){LOOK=(LOOK+1)%4;ls('pantheon_look',LOOK);applyLook();setBtns()}
+function setBtns(){applyLook();['tx1','tx2'].forEach(i=>{const e=$(i);if(e){e.classList.toggle('on',BIGTEXT);e.textContent=BIGTEXT?'TEXT LARGE':'TEXT NORMAL'}});['lk1','lk2'].forEach(i=>{const e=$(i);if(e){e.classList.toggle('on',LOOK>0);e.textContent=LOOKN[LOOK]}});['rc1','rc2'].forEach(i=>{const e=$(i);if(e){e.classList.toggle('on',RECAP);e.textContent=RECAP?'VOICES ON':'VOICES OFF'}});['hp1','hp2'].forEach(i=>{const e=$(i);if(e){e.classList.toggle('on',HAPTIC);e.textContent=HAPTIC?'VIBRATE ON':'VIBRATE OFF'}})}
 function toggleRecap(){RECAP=!RECAP;VOICES=RECAP;ls('pantheon_recap',RECAP);setBtns();$('feed').style.display=VOICES?'':'none'}
 function toggleHaptic(){HAPTIC=!HAPTIC;ls('pantheon_haptic',HAPTIC);setBtns();buzz(30)}
 function laneLine(L){const w=[],nm=a=>a.map(x=>x.name).join(', ');
