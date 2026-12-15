@@ -23,16 +23,26 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .cta.alt{background:rgba(15,13,18,.7);border:2px solid var(--cream);color:var(--cream);clip-path:none}
 .cta:disabled{opacity:.35}
 /* panels */
-.plate{position:absolute;display:flex;align-items:center;gap:12px;background:rgba(15,13,18,.92);padding:10px 22px 10px 10px;clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
+.plate{position:absolute;display:flex;align-items:center;gap:22px;background:rgba(15,13,18,.92);padding:10px 22px 10px 10px;clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
 .ab{flex:none}
-.plate .pv{position:absolute;left:62px;top:58px;width:34px;height:34px;background:#0f0d12;border:2px solid;display:flex;align-items:center;justify-content:center;transform:rotate(45deg)}
+.plate .pv{position:absolute;left:56px;top:62px;width:34px;height:34px;background:#0f0d12;border:2px solid;display:flex;align-items:center;justify-content:center;transform:rotate(45deg)}
 .plate .pv>*{transform:rotate(-45deg)}
 .plate img{width:74px;height:74px;object-fit:cover;object-position:50% 12%;clip-path:polygon(0 0,100% 0,100% 82%,82% 100%,0 100%)}
 .pname{font-family:Anton,sans-serif;font-size:24px;line-height:1;letter-spacing:1px}
-.row{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mute)}
-.hpbar{width:150px;height:10px;background:#2a2530}.hpbar div{height:100%;background:var(--red);transition:width .4s}
-.dia{width:11px;height:11px;transform:rotate(45deg);border:2px solid}
-.coin{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold)}
+.row{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--mute)}
+.plate .row .lab{width:96px;flex:none;color:#b9b0c2}
+.plate .row .num{font-family:Anton,sans-serif;font-size:18px;letter-spacing:0;margin-left:2px}
+.ghp{display:flex;align-items:center;gap:8px}
+.ghp .hi{width:22px;height:22px;color:var(--red)}.ghp .hi svg{width:100%;height:100%}
+.ghp b{font-family:Anton,sans-serif;font-weight:400;font-size:30px;line-height:1;color:var(--cream);min-width:30px}
+.ghp .hpbar{display:flex;gap:3px;width:auto;height:auto;background:none}
+.ghp .hpbar i{display:block;width:15px;height:14px;background:#2a2530;transform:skewX(-12deg)}
+.ghp .hpbar i.on{background:var(--red)}
+.ghp.low b{color:#ff6b72;animation:lowp 1s ease-in-out infinite}
+@keyframes lowp{50%{opacity:.45}}
+.hpbar{width:150px;height:10px;background:#2a2530}
+.dia{width:13px;height:13px;transform:rotate(45deg);border:2px solid}
+.coin{width:15px;height:15px;border-radius:50%;border:2px solid var(--gold)}
 .bless{position:absolute;display:flex;gap:6px;align-items:flex-start;background:linear-gradient(90deg,rgba(15,13,18,.85),rgba(15,13,18,.55));padding:8px 10px;clip-path:polygon(0 0,100% 0,95% 100%,0 100%)}
 .bl{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;width:84px;background:none;padding:0}
 .bl .c{position:absolute;left:50%;top:44px;margin-left:14px;min-width:24px;height:24px;padding:0 4px;background:#0f0d12;border:2px solid;font-family:Anton,sans-serif;font-size:16px;line-height:20px;text-align:center;z-index:2}
@@ -64,9 +74,10 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .fdm:before{content:"";position:absolute;left:50%;top:7px;width:17px;height:17px;margin-left:-8px;border-radius:50%;background:var(--cream)}
 .fdm:after{content:"";position:absolute;left:-5px;right:-5px;top:28px;height:9px;background:var(--red);transform:rotate(-5deg)}
 .fdl{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:1px;background:rgba(15,13,18,.9);padding:0 4px}
-.shr{position:absolute;transform:translateX(-50%);background:rgba(15,13,18,.9);padding:4px 10px 5px;display:flex;align-items:center;gap:8px;clip-path:polygon(0 0,100% 0,95% 100%,5% 100%)}
-.shr i{width:10px;height:10px;transform:rotate(45deg);border:2px solid;display:block}
-.shr span{font-family:Anton,sans-serif;font-size:15px}
+.shr{position:absolute;transform:translateX(-50%);background:rgba(15,13,18,.92);padding:5px 12px 6px;display:flex;align-items:center;gap:7px;clip-path:polygon(0 0,100% 0,95% 100%,5% 100%)}
+.shr i{width:13px;height:12px;display:block}
+.shr .ti{width:18px;height:18px;display:block}.shr .ti svg{width:100%;height:100%;display:block}
+.shr span{font-family:Anton,sans-serif;font-size:21px;line-height:1}
 #boss{position:absolute;left:875px;top:418px;display:none}
 #boss .dd{position:absolute;left:-28px;top:0;width:56px;height:56px;transform:rotate(45deg);background:var(--ink);border:3px solid;display:flex;align-items:center;justify-content:center}
 #boss .dd span{transform:rotate(-45deg);font-family:Anton,sans-serif;font-size:19px}
@@ -334,6 +345,12 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 .flag{position:absolute;display:flex;flex-direction:column;align-items:flex-start}
 .flag .pole{position:absolute;left:0;top:0;width:3px;background:#2a2530;border-right:1px solid #0b0910}
 .flag .cloth{position:absolute;left:3px;top:2px;min-width:30px;height:26px;padding:0 6px;color:#0f0d12;font-family:Anton,sans-serif;font-size:18px;line-height:26px;clip-path:polygon(0 0,100% 0,82% 50%,100% 100%,0 100%)}
+.utag{position:absolute;left:8px;transform:translateX(-50%);display:flex;gap:3px;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.utag span{display:flex;align-items:center;gap:2px;height:28px;padding:0 7px 0 5px;font-family:Anton,sans-serif;font-size:22px;line-height:1}
+.utag svg{width:14px;height:14px}
+.utag .ua{background:#e8c25a;color:#0f0d12;clip-path:polygon(0 4%,100% 0,95% 100%,3% 96%)}
+.utag .uh{background:#c8323c;color:#efe7d6;clip-path:polygon(4% 0,100% 5%,98% 96%,0 100%)}
+.utag .uh.hurt{color:#ffd23a}
 .hbar{position:absolute;display:flex;gap:2px;padding:2px;background:rgba(15,13,18,.9);transform:translateX(-50%)}
 .hbar i{display:block;width:9px;height:7px}
 .hbar b{font-family:Anton,sans-serif;font-weight:400;font-size:12px;line-height:7px;margin-left:3px;color:#efe7d6}
@@ -696,9 +713,9 @@ function tokHTML(u,p,l,s){
   return `<div class="tok sqd${u.stun?' stunned':''}" id="t${p}${l}${s}" data-hold="unit:${p}:${l}:${s}" style="left:${x}px;top:${y}px;--dx:${dx}px;--dy:${dy}px">
   <div style="position:absolute;left:-60px;top:-${H+30}px;width:120px;height:${H+50}px"></div>
   ${figs}
-  <div class="flag" style="left:${far?-48:-54}px;top:${-H-26}px"><div class="pole" style="height:${H+40}px"></div><div class="cloth" style="background:${acc}">${u.a}</div>
+  <div class="flag" style="left:${far?-48:-54}px;top:${-H-26}px"><div class="pole" style="height:${H+40}px"></div><div class="cloth" style="background:${acc};width:8px;min-width:0;padding:0"></div>
   ${k?`<div class="kwb" style="position:absolute;left:44px;top:0;border-color:${acc}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${acc}" stroke-width="2.6">${ICON[k]}</svg></div>`:''}</div>
-  <div class="hbar" style="left:6px;top:${-H-28}px">${segs}<b>${u.hp}</b></div></div>`;
+  <div class="utag" style="top:${-H-34}px"><span class="ua"><svg viewBox="0 0 24 24"><path d="M12 1 15 4V14H18V16H13V21H11V16H6V14H9V4Z" fill="currentColor"/></svg>${u.a}</span><span class="uh${u.hp<u.max?' hurt':''}"><svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z" fill="currentColor"/></svg>${u.hp}</span></div></div>`;
 }
 let VIEW=null;
 function renderBoard(v){
@@ -708,7 +725,7 @@ function renderBoard(v){
   for(const p of [0,1]) for(const l of [0,1,2]) if(v.fd[p][l]){const [x,y]=FD[p][l];const name=p===0&&S.you.fd[l]?S.you.fd[l]:'';
     h+=`<div class="fdm" data-hold="fd:${p}:${l}" style="left:${x-22}px;top:${y-62}px;border-color:${p?FC:YC};transform:rotate(${p?8:-8}deg)"></div><div class="fdl" style="left:${x}px;top:${y+4}px;color:${p?FC:YC}">${p?'FACE-DOWN ?':esc((name||'YOURS').toUpperCase())}</div>`}
   for(const p of [0,1]) for(const l of [0,1,2]){const [x,y]=SHR[p][l],hp=v.shrine[p][l],c=p?FC:YC;
-    h+=`<div class="shr" data-hold="shr:${p}:${l}" style="left:${x}px;top:${y}px"><span style="color:${hp?c:RED}">${hp?hp:'BROKEN'}</span><div style="display:flex;gap:7px">${[0,1,2,3,4].map(i=>`<i style="border-color:${c};background:${i<hp?c:'transparent'}"></i>`).join('')}</div></div>`}
+    h+=`<div class="shr" data-hold="shr:${p}:${l}" style="left:${x}px;top:${y}px">${hp?`<span class="ti" style="color:${c}"><svg viewBox="0 0 24 24"><path d="M5 22V9l2-2V3h2v2h2V3h2v2h2V3h2v4l2 2v13z" fill="currentColor"/></svg></span><span style="color:var(--cream)">${hp}</span><div style="display:flex;gap:3px">${[0,1,2,3,4].map(i=>`<i style="background:${i<hp?c:'#2a2530'}"></i>`).join('')}</div>`:`<span style="color:${RED}">BROKEN</span>`}</div>`}
   for(const l of [0,1,2]) for(const s of [0,1]){const [x,y]=SQ[l][s];h+=`<div class="sq" id="q${l}${s}" style="left:${x}px;top:${y}px" onclick="tapSquare(${l},${s})"></div>`}
   for(const l of [0,1,2]){const [x,y]=LANEBTN[l];h+=`<button class="lanebtn" id="lb${l}" style="left:${x}px;top:${y}px" onclick="tapLane(${l})">${LANE[l].toUpperCase()} LANE</button>`}
   $('layer').innerHTML=h;
@@ -723,9 +740,9 @@ function plate(pos,img,name,acc,hp,dev,faith,maxf,extra,hold){
   const pn=((hold==='god:0'?S.you.passive:S.bot.passive)||'').split(':')[0];
   return `<div class="plate" data-hold="${hold}" style="${pos};border-left:5px solid ${acc}"><img src="${img}" alt="${name}"><div class="pv" style="border-color:${acc}">${ABIL.icon(pn,acc,19)}</div><div style="display:flex;flex-direction:column;gap:5px">
   <div style="display:flex;align-items:baseline;gap:10px"><span class="pname" style="color:${acc}">${name}</span><span class="row">${extra}</span></div>
-  <div class="row" style="color:var(--cream);font-size:14px"><div class="hpbar"><div style="width:${hp*10}%"></div></div>${hp}/10</div>
-  <div class="row">DEVOTION <div style="display:flex;gap:6px;margin-left:3px">${[...Array(7)].map((_,i)=>`<div class="dia" style="border-color:${acc};background:${i<dev?acc:'transparent'}"></div>`).join('')}</div></div>
-  ${faith!==null?`<div class="row">FAITH ${[...Array(maxf)].map((_,i)=>`<div class="coin" style="background:${i<faith?GOLD:'transparent'}"></div>`).join('')}<span style="color:${GOLD};margin-left:3px">${faith}/${maxf}</span></div>`:''}</div></div>`;
+  <div class="ghp${hp<=3?' low':''}"><span class="hi"><svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.5 2 5.5 4.3 3 7.2 3c2 0 3.6 1.1 4.8 2.8C13.2 4.1 14.8 3 16.8 3 19.7 3 22 5.5 22 8.5c0 4-3 7.5-10 12.5z" fill="currentColor"/></svg></span><b>${hp}</b><div class="hpbar">${[...Array(10)].map((_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</div></div>
+  <div class="row"><span class="lab">DEVOTION</span><div style="display:flex;gap:7px">${[...Array(7)].map((_,i)=>`<div class="dia" style="border-color:${acc};background:${i<dev?acc:'transparent'}"></div>`).join('')}</div><span class="num" style="color:${acc}">${dev}</span></div>
+  ${faith!==null?`<div class="row"><span class="lab">FAITH</span><div style="display:flex;gap:6px">${[...Array(maxf)].map((_,i)=>`<div class="coin" style="background:${i<faith?GOLD:'transparent'}"></div>`).join('')}</div><span class="num" style="color:${GOLD}">${faith}/${maxf}</span></div>`:''}</div></div>`;
 }
 function render(){
   if(!S)return;
@@ -865,7 +882,7 @@ function pop(txt,x,y,col,cls){const d=document.createElement('div');d.className=
 function unitPos(p,l,s){const [x,y]=sq(p,l,s);return [x,y-(p===0?110:98)]}
 function popDiff(e){
   (e.hits||[]).forEach(h=>{const [x,y]=unitPos(h.p,h.l,h.s);pop((h.d>0?'+':'')+h.d,x,y,h.d>0?'#7ee08a':RED);if(h.d<0){const t=$(`t${h.p}${h.l}${h.s}`);if(t){const fs=[...t.querySelectorAll('.fig')].sort((a,b)=>(+a.dataset.i)-(+b.dataset.i));fs.slice(0,-h.d).forEach(f=>f.classList.add('fall'))}}});
-  (e.died||[]).forEach(h=>{const t=$(`t${h.p}${h.l}${h.s}`);if(t){t.querySelectorAll('.fig,.hero').forEach(f=>f.classList.add('fall'));t.querySelectorAll('.flag,.hbar').forEach(f=>f.style.opacity=0)}});
+  (e.died||[]).forEach(h=>{const t=$(`t${h.p}${h.l}${h.s}`);if(t){t.querySelectorAll('.fig,.hero').forEach(f=>f.classList.add('fall'));t.querySelectorAll('.flag,.hbar,.utag').forEach(f=>f.style.opacity=0)}});
   (e.shrine||[]).forEach(h=>{const [x,y]=SHR[h.p][h.l];pop(h.d,x,y+30,RED)});
   (e.god||[]).forEach(h=>{pop(`${(h.p?FOE:YOU).toUpperCase()} ${h.d}`,200,h.p?150:740,RED)});
   if(e.boss&&e.boss.after!==e.boss.before){pop(e.boss.after===null?'BOSS DOWN':(e.boss.after-e.boss.before),880,400,GOLD)}
