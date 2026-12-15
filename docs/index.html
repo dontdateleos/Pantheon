@@ -1172,12 +1172,11 @@ function say(p,key,force){
   feedAdd(`<b style="color:${p?FC:YC}">${esc(god.toUpperCase())}</b> — <i>"${esc(v[key])}"</i>`);sfx('murmur');
 }
 // ---------------------------------------------------------------- the gods' presence on the street
-const LOOM={'Shango':'shango','Amaterasu':'amaterasu',   // Týr, Sekhmet, Dionysus wait for clean renders
-  'Hecate':'hecate','Baron Samedi':'baron','Hermes':'hermes','Hou Yi':'hou','Quetzalcoatl':'quetz','Baba Yaga':'baba','Anansi':'anansi','Māui':'maui','Sun Wukong':'wukong'};
+const LOOM={'Shango':'shango','Týr':'tyr','Sekhmet':'sekhmet','Amaterasu':'amaterasu','Dionysus':'dionysus','Hecate':'hecate','Baron Samedi':'baron','Hermes':'hermes','Hou Yi':'hou','Quetzalcoatl':'quetz','Baba Yaga':'baba','Anansi':'anansi','Māui':'maui','Sun Wukong':'wukong'};
 function drawGhosts(){   // the rival god looms over the far end of the street; yours watches from over your shoulder
   const f=LOOM[FOE];
   $('ghosts').innerHTML=`<div class="side" style="background:linear-gradient(180deg,${FC} 0%,transparent 42%,transparent 58%,${YC} 100%);opacity:.55"></div>
-  ${f?`<div class="gglow" style="left:820px;top:-40px;width:600px;height:300px;background:radial-gradient(closest-side,${FC},transparent)"></div><img class="giant" src="img/loom/g_${f}.webp" alt="" style="left:850px;top:-4px;width:540px"><img class="clouds" src="img/loom/clouds.webp" alt="" style="left:660px;top:118px;width:920px"><img class="clouds c2" src="img/loom/clouds.webp" alt="" style="left:700px;top:150px;width:860px">`:""}
+  ${f?`<div class="gglow" style="left:820px;top:-40px;width:600px;height:300px;background:radial-gradient(closest-side,${FC},transparent)"></div><img class="giant" src="img/loom/g_${f}.webp" alt="" style="left:${f==='tyr'?900:850}px;top:-4px;width:${f==='tyr'?440:540}px"><img class="clouds" src="img/loom/clouds.webp" alt="" style="left:660px;top:118px;width:920px"><img class="clouds c2" src="img/loom/clouds.webp" alt="" style="left:700px;top:150px;width:860px">`:""}
   `;   // rear views (img/loom/b_*) kept for a later screen: under the hand and panels they can't be seen
 }
 // ---------------------------------------------------------------- shrines: each god's own statues
