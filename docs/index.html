@@ -193,6 +193,36 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .shr .pin{position:absolute;left:50%;top:100%;width:2px;margin-left:-1px;pointer-events:none}
 .shr.brk{background:#7a1018}
 .shrine svg.cr{transform:translate(-50%,0) scale(var(--crs,1.9))}
+
+/* ---------- paper-theatre puppets: each painted figure is its own cut-out */
+.grp.pcs{transform:translateX(-50%)}
+.grp.pcs .pc{position:absolute;bottom:0;height:100%;overflow:hidden;transform-origin:50% 96%;animation:sway var(--sd,2.6s) ease-in-out var(--dl,0s) infinite alternate}
+.grp.pcs .pc img{position:absolute;top:0;height:100%;width:auto;max-width:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
+@keyframes sway{from{transform:rotate(-1.1deg) translateY(0)}to{transform:rotate(1.3deg) translateY(-2px)}}
+.hero{animation:breath 3.2s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes breath{from{transform:translateX(-50%) scale(1,1)}to{transform:translateX(-50%) scale(1.015,1.03)}}
+/* deploy: figures pop up like a pop-up book, one after another */
+.tok.born .pc{animation:popup .55s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*70ms) both,sway var(--sd,2.6s) ease-in-out calc(.6s + var(--dl,0s)) infinite alternate}
+.tok.born .hero,.tok.born .grp:not(.pcs){animation:popup1 .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes popup{0%{transform:perspective(420px) rotateX(88deg);opacity:0}35%{opacity:1}100%{transform:none}}
+@keyframes popup1{0%{transform:translateX(-50%) perspective(420px) rotateX(88deg);opacity:0}100%{transform:translateX(-50%)}}
+.ring2{position:absolute;width:150px;height:46px;margin:-23px 0 0 -75px;border-radius:50%;border:3px solid rgba(239,231,214,.7);pointer-events:none;z-index:7;animation:ring2 .6s ease-out forwards}
+@keyframes ring2{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.4);opacity:0}}
+/* attack: squads charge figure by figure; ranged squads hold and loose */
+.tok.pcs.charge{animation:none}
+.tok.pcs.charge .pc{animation:pclunge .75s cubic-bezier(.5,0,.3,1) calc(var(--i)*55ms) both}
+@keyframes pclunge{0%,100%{transform:none}20%{transform:translate(calc(var(--dx)*-.2),calc(var(--dy)*-.2)) rotate(calc(var(--tl)*-4deg))}46%{transform:translate(calc(var(--dx)*1.45),calc(var(--dy)*1.45)) rotate(calc(var(--tl)*7deg))}62%{transform:translate(calc(var(--dx)*1.1),calc(var(--dy)*1.1))}}
+.tok.pcs.charge.rng .pc{animation:recoil .6s ease-out calc(var(--i)*70ms) both}
+@keyframes recoil{0%,100%{transform:none}25%{transform:translate(calc(var(--dx)*-.12),calc(var(--dy)*-.12)) rotate(calc(var(--tl)*-5deg))}}
+.arrow{position:absolute;width:34px;height:3px;margin:-1px 0 0 -17px;background:linear-gradient(90deg,transparent,#efe7d6 40%,#fff);border-radius:2px;pointer-events:none;z-index:9;box-shadow:0 0 8px rgba(255,240,200,.8)}
+/* hit: each figure is knocked back */
+.tok.pcs.hitfx .pc{animation:knock .45s ease-out calc(var(--i)*40ms) both}
+@keyframes knock{0%,100%{transform:none}30%{transform:translate(calc(var(--dx)*-.28),calc(var(--dy)*-.28)) rotate(calc(var(--tl)*-11deg))}}
+/* death: figures fold flat, then smoulder away */
+.tok.pcs .pc.fall{animation:pcfall .75s ease-in calc(var(--i)*90ms) forwards}
+@keyframes pcfall{0%{transform:none}30%{transform:translateY(-8px) rotate(calc(var(--tl)*-12deg))}100%{transform:perspective(300px) rotateX(86deg) translateY(6px);opacity:.15;filter:brightness(.3) sepia(1)}}
+.ember{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px #ff7a1a;pointer-events:none;z-index:9;animation:ember 1.3s ease-out forwards}
+@keyframes ember{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--ex),-90px);opacity:0}}
 #endturn.pulse{animation:etp 1.1s ease-in-out infinite}
 @keyframes etp{50%{filter:brightness(1.35) drop-shadow(0 0 12px var(--gold));transform:scale(1.04)}}
 #gambitb{position:absolute;right:16px;bottom:94px;width:250px;height:46px;background:rgba(15,13,18,.9);color:var(--red);border:2px solid var(--red);font-size:18px;letter-spacing:2px}
@@ -490,8 +520,6 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 .hbar b{font-family:Anton,sans-serif;font-weight:400;font-size:12px;line-height:7px;margin-left:3px;color:#efe7d6}
 .hero{position:absolute;transform:translateX(-50%);border:3px solid #d8b36a;background:#0f0d12;box-shadow:0 0 18px rgba(216,179,106,.6)}
 .sqd .hero img{position:static;width:100%;height:100%;clip-path:none;object-fit:cover;object-position:50% 15%}
-.charge{animation:charge .9s ease-in-out}
-@keyframes charge{0%,100%{transform:none}45%{transform:translate(var(--dx),var(--dy))}60%{transform:translate(calc(var(--dx)*.8),calc(var(--dy)*.8))}}
 /* overlays */
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(8,6,10,.88);z-index:50}
 .ov.show{display:flex}
@@ -864,8 +892,12 @@ function tokHTML(u,p,l,s){
     const n=Math.max(1,Math.min(u.hp,6)), pos=FORM.slice(0,n).map((q,i)=>[q[0]*.85,q[1]*.85+16,i]).sort((a,b)=>a[1]-b[1]);
     for(const [fx,fy,i] of pos) figs+=`<div class="fig mini" data-i="${i}" style="left:${fx-14}px;top:${fy-40}px;width:28px;height:40px;border-color:${acc};background:linear-gradient(#232a3a,#4a2230);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;color:${acc}">?</div>`;
   } else if(FIGS2[u.name]){   // painted squad: yours seen from behind, theirs from the front
-    const G=FIGS2[u.name], GH=card.legendary?(far?92:112):(far?80:98);
-    figs=`<div class="fig grp" data-i="0" style="left:0;top:${16-GH}px;height:${GH}px;transform:translateX(-50%)"><div class="gsh"></div><img src="${far?G.f:G.b}" alt="${esc(u.name)}"></div>`;
+    const G=FIGS2[u.name], GH=card.legendary?(far?92:112):(far?80:98), src=far?G.f:G.b, cuts=far?G.sf:G.sb, ar=far?G.arf:G.arb;
+    if(cuts&&ar&&cuts.length>1&&!card.legendary&&ANIM){
+      const W=Math.round(GH*ar), tl=(p===0?1:-1)*(l===2?1:l===0?-1:.4);
+      figs=`<div class="fig grp pcs" data-i="0" style="left:0;top:${16-GH}px;height:${GH}px;width:${W}px;--tl:${tl}"><div class="gsh"></div>`+cuts.map(([a,b],i)=>{const h=(u.name.length*7+i*13)%10;
+        return `<div class="pc" style="left:${(a*W).toFixed(1)}px;width:${((b-a)*W).toFixed(1)}px;--i:${i};--sd:${(2.2+h*.13).toFixed(2)}s;--dl:${(-h*.31).toFixed(2)}s"><img src="${src}" alt="" style="left:${(-a*W).toFixed(1)}px"></div>`}).join('')+`</div>`;
+    } else figs=`<div class="fig grp" data-i="0" style="left:0;top:${16-GH}px;height:${GH}px;transform:translateX(-50%)"><div class="gsh"></div><img src="${src}" alt="${esc(u.name)}"></div>`;
   } else if(card.legendary){
     const w=far?62:72,h=Math.round(w*1.45);
     figs=`<div class="hero" style="left:0;top:${-h+16}px;width:${w}px;height:${h}px"><img src="${ART[u.name]||''}" alt="${esc(u.name)}"></div>`;
@@ -877,7 +909,8 @@ function tokHTML(u,p,l,s){
     }
   }
   const segs=[...Array(Math.min(u.max,10))].map((_,i)=>`<i style="background:${i<u.hp?(u.hp<u.max?RED:'#8ee38f'):'#2a2530'}"></i>`).join('');
-  return `<div class="tok sqd${u.stun?' stunned':''}" id="t${p}${l}${s}" data-hold="unit:${p}:${l}:${s}" style="left:${x}px;top:${y}px;--dx:${dx}px;--dy:${dy}px">
+  const pcs=FIGS2[u.name]&&!u.hidden&&!card.legendary&&ANIM&&((far?FIGS2[u.name].sf:FIGS2[u.name].sb)||[]).length>1;
+  return `<div class="tok sqd${u.stun?' stunned':''}${pcs?' pcs':''}${u.kw.includes('Ranged')?' rng':''}" id="t${p}${l}${s}" data-hold="unit:${p}:${l}:${s}" style="left:${x}px;top:${y}px;--dx:${dx}px;--dy:${dy}px">
   <div style="position:absolute;left:-60px;top:-${H+30}px;width:120px;height:${H+50}px"></div>
   ${figs}
   <div class="flag" style="left:${far?-48:-54}px;top:${-H-26}px"><div class="pole" style="height:${H+40}px"></div><div class="cloth" style="background:${acc};width:8px;min-width:0;padding:0"></div>
@@ -955,6 +988,7 @@ function drawForecast(){
     return `<div class="fc" style="left:${px}px;top:${py}px"><div class="b">${bits.join('<span class="z">·</span>')}</div>${sub.length?`<small style="background:rgba(15,13,18,.8);padding:0 6px">${esc(sub.join(' · '))}</small>`:''}</div>`}).join('');
   const n=$('fcnote');n.style.display=S.round<=2?'block':'none';n.textContent=f.bot_to_act?`▲ YOU DEAL · ▼ YOU TAKE · IF THE CLASH HAPPENED NOW · ${FOE.toUpperCase()} STILL TO PLAY`:'▲ YOU DEAL · ▼ YOU TAKE · FORECAST FOR THIS ROUND\'S CLASH';
 }
+let ANIM=ls('pantheon_anim')!==false;
 let blSel=null, TGT=null, PEEK=null, PEEKED=false;
 function peekStart(i){clearTimeout(PEEK);PEEKED=false;PEEK=setTimeout(()=>{const c=S&&S.you.hand[i];if(!c)return;$('peek').innerHTML=cardHTML(c,YC);$('peek').classList.add('on');PEEKED=true;buzz(10)},260)}
 function peekEnd(){clearTimeout(PEEK);$('peek').classList.remove('on')}
@@ -1030,7 +1064,7 @@ function tapCard(i){if(PEEKED){PEEKED=false;return}if(busy||S.phase!=='human')re
   if(sel===i){const c=S.you.hand[i];if(c.targets==='now'){act(`demo.play(${i})`);return}sel=null}else sel=i;render()}
 async function tapSquare(l,s){if(sel===null||busy)return;const c=S.you.hand[sel],i=sel;
   if(c.type==='Follower'&&Array.isArray(c.targets)&&c.targets.some(t=>t[0]===l&&t[1]===s)){busy=true;$('inspect').style.display='none';document.querySelectorAll('.sq').forEach(e=>e.classList.remove('on','comb'));
-    const [x,y]=SQ[l][s];await flyCard(i,x,y,false);busy=false;act(`demo.play(${i},${l},${s})`)}
+    const [x,y]=SQ[l][s];await flyCard(i,x,y,false);busy=false;await act(`demo.play(${i},${l},${s})`);landed(0,l,s)}
   else if(c.type!=='Follower'&&Array.isArray(c.targets)&&c.targets.includes(l)){tapLane(l)}}
 async function tapLane(l){if(sel===null||busy)return;const i=sel,c=S.you.hand[i];
   if(!(Array.isArray(c.targets)&&c.targets.includes(l)))return;
@@ -1072,8 +1106,8 @@ async function act(code){
 function pop(txt,x,y,col,cls){const d=document.createElement('div');d.className=cls||'pop';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';if(col&&!cls)d.style.color=col;$('fx').appendChild(d);setTimeout(()=>d.remove(),1700)}
 function unitPos(p,l,s){const [x,y]=sq(p,l,s);return [x,y-(p===0?110:98)]}
 function popDiff(e){
-  (e.hits||[]).forEach(h=>{const [x,y]=unitPos(h.p,h.l,h.s);if(h.d<0)pop(h.d,x,y,null,'pop dmg');else pop('+'+h.d,x,y,'#7ee08a');if(h.d<0){const t=$(`t${h.p}${h.l}${h.s}`);if(t){const fs=[...t.querySelectorAll('.fig')].sort((a,b)=>(+a.dataset.i)-(+b.dataset.i));fs.slice(0,-h.d).forEach(f=>f.classList.add('fall'))}}});
-  (e.died||[]).forEach(h=>{const t=$(`t${h.p}${h.l}${h.s}`);if(t){t.querySelectorAll('.fig,.hero').forEach(f=>f.classList.add('fall'));t.querySelectorAll('.flag,.hbar,.utag').forEach(f=>f.style.opacity=0)}});
+  (e.hits||[]).forEach(h=>{const [x,y]=unitPos(h.p,h.l,h.s);if(h.d<0)pop(h.d,x,y,null,'pop dmg');else pop('+'+h.d,x,y,'#7ee08a');if(h.d<0){const t=$(`t${h.p}${h.l}${h.s}`);if(t&&!t.querySelector('.grp,.hero')){const fs=[...t.querySelectorAll('.fig')].sort((a,b)=>(+a.dataset.i)-(+b.dataset.i));fs.slice(0,-h.d).forEach(f=>f.classList.add('fall'))}}});
+  (e.died||[]).forEach(h=>{const t=$(`t${h.p}${h.l}${h.s}`);if(t){if(t.classList.contains('pcs'))t.querySelectorAll('.pc').forEach(f=>f.classList.add('fall'));else t.querySelectorAll('.fig,.hero').forEach(f=>f.classList.add('fall'));embers(...unitPos(h.p,h.l,h.s));t.querySelectorAll('.flag,.hbar,.utag').forEach(f=>f.style.opacity=0)}});
   (e.shrine||[]).forEach(h=>{const [x,y]=SHRS[h.p][h.l];pop(h.d,x,y-20,null,'pop dmg')});
   (e.god||[]).forEach(h=>{pop(`${(h.p?FOE:YOU).toUpperCase()} ${h.d}`,200,h.p?150:740,RED)});
   if(e.boss&&e.boss.after!==e.boss.before){pop(e.boss.after===null?'BOSS DOWN':(e.boss.after-e.boss.before),880,400,GOLD)}
@@ -1120,7 +1154,7 @@ async function runEvents(evs){
     else if(e.t==='you_bless'){ticker(`${e.ascend?'Ascension! ':''}${YOU} casts <b style="color:${YC}">${esc(e.name)}</b>${e.divine?' (Divine)':''}`,YC);await sleep(380);const hit=await blessHits(e,true);popDiff(e);await sleep(hit?650:300);renderBoard(e.view);await sleep(350)}
     else if(e.t==='bot'){narr(`${FOE} ${e.acts.join(', ')}.`);let cast=false;for(const a of e.acts)if(/^(cast|answered with) /.test(a)){blessFlash(a.replace(/^(cast|answered with) /,''),FC,true);cast=true;await sleep(380)}
       if(cast&&await blessHits(e,false)){popDiff(e);await sleep(500)}$('banner').textContent=`ROUND ${S.round} · ${FOE.toUpperCase()}'S TURN`;ticker(`${FOE} ${e.acts.map(esc).join(', ')}`);logLine(`${FOE} ${e.acts.join(', ')}`);sfx((e.born||[]).length?'place':'snap');renderBoard(e.view);
-      (e.born||[]).forEach(b=>{const t=$(`t${b.p}${b.l}${b.s}`);if(t)t.classList.add('born')});popDiff(e);await sleep(1500)}
+      (e.born||[]).forEach(b=>landed(b.p,b.l,b.s));popDiff(e);await sleep(1500)}
     else if(e.t==='clash'){ticker('<b>THE CLASH</b>',GOLD);$('banner').textContent='THE CLASH';await sleep(700);
       for(const L of e.lanes){lightLane(L.lane);sfx('buzz');ticker(`${LANE[L.lane].toUpperCase()} LANE`,GOLD);await sleep(450);
         for(const f of L.flips){const [x,y]=FD[f.p][L.lane];pop(`${(f.p?FOE:'YOU').toUpperCase()}: ${f.name.toUpperCase()}`,x,y-90,null,'tag')}
@@ -1128,7 +1162,7 @@ async function runEvents(evs){
         const any=L.hits.length||L.died.length||L.shrine.length||L.god.length||L.boss;
         const broke=(L.shrine||[]).filter(s=>L.view&&L.view.shrine[s.p][L.lane]===0), big=L.died.length||broke.length||L.god.length;
         if(big&&!skipping){const fy=L.lane===0?560:L.lane===1?520:560,fx=[560,900,1240][L.lane];camera(fx,fy,1.14);await sleep(260)}
-        if(any){document.querySelectorAll(`.tok[id^=t0${L.lane}],.tok[id^=t1${L.lane}]`).forEach(q=>{q.classList.remove('charge');void q.offsetWidth;q.classList.add('charge')});await sleep(360);setTimeout(flicker,60);
+        if(any){document.querySelectorAll(`.tok[id^=t0${L.lane}],.tok[id^=t1${L.lane}]`).forEach(q=>{q.classList.remove('charge');void q.offsetWidth;q.classList.add('charge');if(q.classList.contains('rng'))volley(+q.id[1],+q.id[2],+q.id[3])});await sleep(360);setTimeout(flicker,60);
           laneImpact(L);sfx(L.god.length?'deep':L.shrine.length?'stone':'hit');if(L.died.length)setTimeout(()=>sfx('crumple'),250)}
         {const pr=laneProse(L);if(pr)RL.push(pr);}
         for(const d of L.died||[])EVENTS.push({t:'kill',p:1-d.p,r:S.round});
@@ -1563,6 +1597,11 @@ function laneImpact(L){   // where the two front lines meet, sized by how much d
   for(const h of L.hits||[])if(h.d<0)hitTok(h.p,h.l,h.s);
   for(const s of L.shrine||[])hitShrine(s.p,l,-s.d);
 }
+function embers(x,y){if(skipping)return;for(let i=0;i<9;i++){const e=document.createElement('div');e.className='ember';e.style.left=(x-30+Math.random()*60)+'px';e.style.top=(y+10+Math.random()*30)+'px';e.style.setProperty('--ex',(Math.random()*40-20)+'px');e.style.animationDelay=(.25+Math.random()*.4)+'s';$('fx').appendChild(e);setTimeout(()=>e.remove(),1900)}}
+function landed(p,l,s){const t=$(`t${p}${l}${s}`);if(!t)return;t.classList.remove('born');void t.offsetWidth;t.classList.add('born');if(skipping)return;const [x,y]=sq(p,l,s);const r=document.createElement('div');r.className='ring2';r.style.left=x+'px';r.style.top=(y+14)+'px';$('fx').appendChild(r);setTimeout(()=>r.remove(),650)}
+function volley(p,l,s){if(skipping)return;const [x0,y0]=unitPos(p,l,s);const tgt=p===0?SQE[l][0]:SQ[l][0];const [x1,y1]=[tgt[0],tgt[1]-60];
+  for(let i=0;i<3;i++)setTimeout(()=>{const a=document.createElement('div');a.className='arrow';const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;a.style.left=(x0+(i-1)*14)+'px';a.style.top=(y0-20)+'px';a.style.transform=`rotate(${ang}deg)`;a.style.transition='left .32s linear,top .32s cubic-bezier(.3,-.5,.7,1)';$('fx').appendChild(a);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.left=(x1+(i-1)*10)+'px';a.style.top=y1+'px'}));setTimeout(()=>a.remove(),360)},120+i*70)}
 function zapTo(x0,y0,x1,y1,col){return new Promise(r=>{if(skipping){r();return}const z=document.createElement('div');z.className='zap';z.style.setProperty('--zc',col);z.style.left=x0+'px';z.style.top=y0+'px';$('fx').appendChild(z);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{z.style.left=x1+'px';z.style.top=y1+'px'}));setTimeout(()=>{z.remove();r()},360)})}
 async function blessHits(e,mine){   // the Blessing's effect travels to each thing it touched
