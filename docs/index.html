@@ -928,21 +928,30 @@ function tokHTML(u,p,l,s){
   <div class="utag" style="top:${-H-34}px"><span class="ua"><svg viewBox="0 0 24 24"><path d="M12 1 15 4V14H18V16H13V21H11V16H6V14H9V4Z" fill="currentColor"/></svg>${u.a}</span><span class="uh${u.hp<u.max?' hurt':''}"><svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z" fill="currentColor"/></svg>${u.hp}</span></div></div>`;
 }
 let VIEW=null;
+// keyed board update: only pieces whose markup changed are rebuilt, so animations on untouched units keep running
+const LAYER=new Map();
+function patchLayer(P){const root=$('layer'),seen=new Set();let prev=null;
+  if(root.dataset.keyed!=='1'){root.innerHTML='';LAYER.clear();root.dataset.keyed='1'}
+  for(const [k,html] of P){seen.add(k);let r=LAYER.get(k);
+    if(!r||r.html!==html){const w=document.createElement('div');w.style.display='contents';w.innerHTML=html;if(r)r.node.replaceWith(w);r={html,node:w};LAYER.set(k,r)}
+    const want=prev?prev.nextSibling:root.firstChild; if(r.node!==want)root.insertBefore(r.node,want); prev=r.node}
+  for(const [k,r] of [...LAYER])if(!seen.has(k)){r.node.remove();LAYER.delete(k)}
+  root.querySelectorAll('.sq.on,.sq.comb,.lanebtn.on').forEach(x=>x.classList.remove('on','comb'))}
 function renderBoard(v){
-  VIEW=v; let h='';
-  for(const p of [0,1]) for(const l of [0,1,2]) h+=shrineHTML(p,l,v.shrine[p][l],p?FOE:YOU,p?FC:YC);
-  for(const p of [1,0]) for(const l of [0,1,2]) for(const s of [1,0]){const u=v.board[p][l][s]; if(u) h+=tokHTML(u,p,l,s)}
+  VIEW=v; const P=[]; let h=''; const put=k=>{if(h){P.push([k,h]);h=''}};
+  for(const p of [0,1]) for(const l of [0,1,2]) {h+=shrineHTML(p,l,v.shrine[p][l],p?FOE:YOU,p?FC:YC);put('s'+p+l)}
+  for(const p of [1,0]) for(const l of [0,1,2]) for(const s of [1,0]){const u=v.board[p][l][s]; if(u){h+=tokHTML(u,p,l,s);put('t'+p+l+s)}}
   for(const p of [0,1]) for(const l of [0,1,2]) if(v.fd[p][l]){const [x,y]=FD[p][l];const name=p===0&&S.you.fd[l]?S.you.fd[l]:'';
-    h+=`<div class="fdm" data-hold="fd:${p}:${l}" style="left:${x-22}px;top:${y-62}px;border-color:${p?FC:YC};transform:rotate(${p?8:-8}deg)"></div><div class="fdl" style="left:${x}px;top:${y+4}px;color:${p?FC:YC}">${p?(S.bot.reveal&&S.bot.reveal[l]?esc(S.bot.reveal[l].toUpperCase()):'FACE-DOWN ?'):esc((name||'YOURS').toUpperCase())}</div>`}
+    h+=`<div class="fdm" data-hold="fd:${p}:${l}" style="left:${x-22}px;top:${y-62}px;border-color:${p?FC:YC};transform:rotate(${p?8:-8}deg)"></div><div class="fdl" style="left:${x}px;top:${y+4}px;color:${p?FC:YC}">${p?(S.bot.reveal&&S.bot.reveal[l]?esc(S.bot.reveal[l].toUpperCase()):'FACE-DOWN ?'):esc((name||'YOURS').toUpperCase())}</div>`;put('f'+p+l)}
   for(const p of [0,1]) for(const l of [0,1,2]){const [x,y0]=SHR[p][l],hp=v.shrine[p][l],c=p?FC:YC, y=y0-(p===0&&l===1?62:0);
     if(p===1)h+=`<div class="shr pin" style="position:absolute;left:${x}px;top:${y+40}px;width:2px;height:${150}px;margin-left:-1px;transform:none;padding:0;clip-path:none;pointer-events:none;background:linear-gradient(${hp?c:RED},rgba(0,0,0,0))"></div>`;
-    h+=`<div class="shr${hp?'':' brk'}" data-hold="shr:${p}:${l}" style="left:${x}px;top:${y}px">${hp?`<span class="ti" style="color:${c}"><svg viewBox="0 0 24 24"><path d="M5 22V9l2-2V3h2v2h2V3h2v2h2V3h2v4l2 2v13z" fill="currentColor"/></svg></span><span style="color:var(--cream)">${hp}</span><div style="display:flex;gap:3px">${[0,1,2,3,4].map(i=>`<i style="background:${i<hp?c:'#2a2530'}"></i>`).join('')}</div>`:`<span style="color:var(--cream)">✕ BROKEN</span>`}</div>`}
-  for(const l of [0,1,2]) for(const s of [0,1]){const [x,y]=SQ[l][s];h+=`<div class="sq" id="q${l}${s}" style="left:${x}px;top:${y}px" onclick="tapSquare(${l},${s})"></div>`}
-  for(const l of [0,1,2]){const [x,y]=LANEBTN[l];h+=`<button class="lanebtn" id="lb${l}" style="left:${x}px;top:${y}px" onclick="tapLane(${l})">${LANE[l].toUpperCase()} LANE</button>`}
+    h+=`<div class="shr${hp?'':' brk'}" data-hold="shr:${p}:${l}" style="left:${x}px;top:${y}px">${hp?`<span class="ti" style="color:${c}"><svg viewBox="0 0 24 24"><path d="M5 22V9l2-2V3h2v2h2V3h2v2h2V3h2v4l2 2v13z" fill="currentColor"/></svg></span><span style="color:var(--cream)">${hp}</span><div style="display:flex;gap:3px">${[0,1,2,3,4].map(i=>`<i style="background:${i<hp?c:'#2a2530'}"></i>`).join('')}</div>`:`<span style="color:var(--cream)">✕ BROKEN</span>`}</div>`;put('h'+p+l)}
+  for(const l of [0,1,2]) for(const s of [0,1]){const [x,y]=SQ[l][s];h+=`<div class="sq" id="q${l}${s}" style="left:${x}px;top:${y}px" onclick="tapSquare(${l},${s})"></div>`;put('q'+l+s)}
+  for(const l of [0,1,2]){const [x,y]=LANEBTN[l];h+=`<button class="lanebtn" id="lb${l}" style="left:${x}px;top:${y}px" onclick="tapLane(${l})">${LANE[l].toUpperCase()} LANE</button>`;put('b'+l)}
   if(TGT){const foe=TGT.need==='unit';
     if(TGT.need==='unit')for(const [p,l,s] of TGT.units){const [x,y]=unitPos(p,l,s);h+=`<div class="tgt${p?' foe':''}" style="left:${x}px;top:${y+30}px" onclick="tapTgt('u',${p},${l},${s})"></div>`}
     else for(const l of TGT.lanes2||TGT.lanes){const [x,y]=LANEBTN[l];h+=`<button class="tgtl${TGT.picked.includes(l)?' got':''}" style="left:${x}px;top:${y}px" onclick="tapTgt('l',${l})">${LANE[l].toUpperCase()} LANE</button>`}}
-  $('layer').innerHTML=h;
+  put('tg'); patchLayer(P);
   const b=S.boss, bx=$('boss');
   if(v.boss!==null&&v.boss!==undefined){const a=BOSS[b.kind];bx.style.display='block';bx.setAttribute('data-hold','boss');const dd=bx.querySelector('.dd');dd.style.borderColor=a.col;dd.style.boxShadow=`0 0 26px ${a.col}`;
     dd.querySelector('span').textContent=`${b.atk||b.info.atk}/${v.boss}`;dd.querySelector('span').style.color=a.col;
