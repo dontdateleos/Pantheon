@@ -535,7 +535,7 @@ async function boot(){
     const bar=$('lbar');
     const data=await (await fetch('pantheon-v1.1-cards.json')).json(); bar.style.width='60%';
     PANTHEON.init(data);
-    ART=await (await fetch('art.json')).json(); FIGS=await (await fetch('figs.json')).json(); BOSS=await (await fetch('bossart.json')).json();
+    ART=await (await fetch('art.json')).json(); FIGS=await (await fetch('figs.json')).json(); try{FIGS2=await (await fetch('figs2.json')).json()}catch(e){FIGS2={}} BOSS=await (await fetch('bossart.json')).json();
     ART['Hair Clone']=ART['Hair Clone']||ART['Hair-Pluck Clone']; ART['Reef Guardian']=ART['Reef Guardian']||ART['Taniwha Vanguard']; ART['Shade']=ART['Shade']||ART['Gatekeeper of the Crossroads'];
     CARDS=JSON.parse(demo.cards()); bar.style.width='100%';
     hide('loading'); show('menu'); noteCount(); sndButtons(); refreshMenu(); setBtns();
@@ -656,6 +656,7 @@ function cardHTML(c,acc,live){
   ${t==='F'?`<div class="tg a"><svg viewBox="0 0 24 24"><path d="M12 1 15 4V14H18V16H13V21H11V16H6V14H9V4Z" fill="currentColor"/></svg>${a}</div><div class="tg h${live&&live.hp<live.max?' hurt':''}"><svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z" fill="currentColor"/></svg>${h}</div>`:''}</div>`;
 }
 const ICON={Shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',Quick:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',Ranged:'<path d="M4 20 20 4M20 4h-8M20 4v8"/>',Overwhelm:'<path d="m5 6 7 6-7 6M12 6l7 6-7 6"/>',Devout:'<circle cx="12" cy="12" r="4"/>',Veiled:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/>'};
+let FIGS2={};
 const FORM=[[-4,9],[28,5],[-34,3],[12,-11],[-20,-13],[42,-11]];   // squad formation, front ranks first
 function tokHTML(u,p,l,s){
   const [x,y]=sq(p,l,s), acc=p===0?YC:FC, card=CARDS[u.name]||{}, fig=FIGS[u.name], far=p===1, H=far?64:76;
@@ -666,6 +667,9 @@ function tokHTML(u,p,l,s){
   if(u.hidden){
     const n=Math.max(1,Math.min(u.hp,6)), pos=FORM.slice(0,n).map((q,i)=>[q[0]*.85,q[1]*.85+16,i]).sort((a,b)=>a[1]-b[1]);
     for(const [fx,fy,i] of pos) figs+=`<div class="fig mini" data-i="${i}" style="left:${fx-14}px;top:${fy-40}px;width:28px;height:40px;border-color:${acc};background:linear-gradient(#232a3a,#4a2230);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;color:${acc}">?</div>`;
+  } else if(FIGS2[u.name]){   // painted squad: yours seen from behind, theirs from the front
+    const G=FIGS2[u.name], GH=card.legendary?(far?92:112):(far?80:98);
+    figs=`<div class="fig grp" data-i="0" style="left:0;top:${16-GH}px;height:${GH}px;transform:translateX(-50%)"><div class="gsh"></div><img src="${far?G.f:G.b}" alt="${esc(u.name)}"></div>`;
   } else if(card.legendary){
     const w=far?62:72,h=Math.round(w*1.45);
     figs=`<div class="hero" style="left:0;top:${-h+16}px;width:${w}px;height:${h}px"><img src="${ART[u.name]||''}" alt="${esc(u.name)}"></div>`;
