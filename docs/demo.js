@@ -69,7 +69,7 @@ function new_game(o) {
   const seed = o.seed !== undefined && o.seed !== null ? o.seed : Math.floor(Math.random() * (1 << 30));
   BK.FORCE = o.boss || null;
   SB.SMART = { [HUMAN]: false, [BOT]: o.smart === undefined ? true : !!o.smart };
-  K.BANK = false;
+  K.BANK = false; if (K.LAST_WORD === undefined) K.LAST_WORD = true; CTX.free = false;
   G = new Game(o.you || 'Hecate', o.foe || 'Týr', seed, { first: o.first || 0, alts: o.alts || null, swap: o.swap || null, noalt: o.noalt || null });
   G._ev = []; G._quiet = false;
   Object.assign(CTX, { played: false, phase: 'human', smart: SB.SMART[BOT], msg: [], seed });
@@ -156,34 +156,70 @@ function _play(i, lane, slot) {
     if (cst > G.faith[HUMAN]) return out('Not enough Faith.');
     if (c.untargeted) { G.hand[HUMAN].splice(G.hand[HUMAN].indexOf(c), 1); G.faith[HUMAN] -= cst; const n0 = G._ev.length; G.cast(HUMAN, null, c); G._ev.splice(n0); }
     else {
-      if (lane === null || G.fd[HUMAN][lane] !== null) return out('One face-down card per lane.');
-      G.hand[HUMAN].splice(G.hand[HUMAN].indexOf(c), 1); G.faith[HUMAN] -= cst; G.fd[HUMAN][lane] = { card: c, age: 0 };
+      if (lane === null) return out('Pick a lane.');
+      if (c.type === 'Boon' && K.INSTANT_BOONS) {   // Boons resolve the moment they land
+        G.hand[HUMAN].splice(G.hand[HUMAN].indexOf(c), 1); G.faith[HUMAN] -= cst;
+        const a = snap(G), n0 = G._ev.length; G.cast(HUMAN, lane, c); G._ev.splice(n0);
+        G._ev.push(Object.assign({ t: 'you_boon', name: c.name, lane, view: view(G) }, diff(a, snap(G))));
+      } else {
+        if (G.fd[HUMAN][lane] !== null) return out('One face-down Smite per lane.');
+        G.hand[HUMAN].splice(G.hand[HUMAN].indexOf(c), 1); G.faith[HUMAN] -= cst; G.fd[HUMAN][lane] = { card: c, age: 0 };
+      }
     }
   }
   CTX.played = true; G.check(); if (G.winner !== null) CTX.phase = 'over';
   return out();
 }
-function bcost(i) { const b = G.bl[HUMAN][i]; const c = b.divine ? S.divine_cost(G, HUMAN) : b.cost; return c + G.bless_tax[HUMAN]; }
-function bless(i) {
-  if (CTX.phase !== 'human') return out('Not your turn.');
+function bcost(i) { const b = G.bl[HUMAN][i]; if (i === 1 && CTX.free) return 0; const c = b.divine ? S.divine_cost(G, HUMAN) : b.cost; return c + G.bless_tax[HUMAN]; }
+// where a Blessing can be aimed: units and/or lanes the player may pick (tried on a copy of the game)
+function resolvePick(g, pick) {
+  if (!pick) return null;
+  if (pick.u) { const u = g.board[pick.u[0]][pick.u[1]][pick.u[2]]; return u ? { units: [u], used: 0 } : null; }
+  if (pick.l) return { lanes: pick.l.slice(), used: 0, li: 0 };
+  return null;
+}
+const truthy = x => x !== false && x !== null && x !== undefined && x !== 0;
+function probe(i, pick) {
+  const c = quietCopy(G), b = c.bl[HUMAN][i], pk = resolvePick(c, pick);
+  P.setPick(pk); let ok = false; try { ok = truthy(BLESS[b.name](c, HUMAN)); } catch (e) { ok = false; } finally { P.setPick(null); }
+  return { ok, used: pk ? pk.used : 0 };
+}
+function bless_targets(i) {
+  const b = G.bl[HUMAN][i]; if (!b) return JSON.stringify({ need: 'none' });
+  const auto = probe(i, null);
+  const units = [], lanes = [];
+  for (const p of [0, 1]) for (const l of LANES) for (const s of [0, 1]) if (G.board[p][l][s]) { const r = probe(i, { u: [p, l, s] }); if (r.ok && r.used) units.push([p, l, s]); }
+  for (const l of LANES) { const r = probe(i, { l: [l] }); if (r.ok && r.used) lanes.push(l); }
+  let two = false;
+  if (lanes.length) for (const l2 of LANES) if (l2 !== lanes[0]) { const r = probe(i, { l: [lanes[0], l2] }); if (r.used >= 2) { two = true; break; } }
+  const need = units.length ? 'unit' : lanes.length ? 'lane' : 'none';
+  return JSON.stringify({ need, units, lanes, two, ok: auto.ok || units.length > 0 || lanes.length > 0 });
+}
+function bless(i, pick) {
+  if (CTX.phase !== 'human' && CTX.phase !== 'respond') return out('Not your turn.');
   const b = G.bl[HUMAN][i], c = bcost(i);
   if (G.dev[HUMAN] < c) return out('Not enough Devotion.');
   save();
   if (b.divine && G.round < 5) return out('Divine Blessings unlock in Round 5.');
   const n0 = G._ev.length, a = snap(G);
-  const ok = BLESS[b.name](G, HUMAN);
+  if (K.ONCE_PER_ROUND && G.blr && G.blr[HUMAN][b.name] === G.round) { UNDO.pop(); return out('Each Blessing once per round.'); }
+  const pk = resolvePick(G, pick); P.setPick(pk);
+  let ok; try { ok = BLESS[b.name](G, HUMAN); } finally { P.setPick(null); }
   G._ev.splice(n0);
-  if (ok === false) return out('No target for that Blessing right now.');
+  if (ok === false) { UNDO.pop(); return out('No target for that Blessing right now.'); }
+  if (i === 1 && CTX.free) CTX.free = false;
   G.dev[HUMAN] -= c; G.stats.blessings[HUMAN] += 1;
   if (b.divine) G.stats.divine[HUMAN] += 1; else if (K.DIV_CHARGE) G.charges[HUMAN] += 1;
   G._ev.push(Object.assign({ t: 'you_bless', name: b.name, divine: b.divine, view: view(G) }, diff(a, snap(G))));
-  G.check(); if (G.winner !== null) CTX.phase = 'over';
+  G.check(); if (G.winner !== null) { CTX.phase = 'over'; return out(); }
+  if (CTX.phase === 'respond') { UNDO.length = 0; CTX.phase = 'human'; finish_round(); }   // your Last Word is spent: on to the clash
   return out();
 }
 function ascend(choice) {
   if (CTX.phase !== 'ascend') return out('No Ascension pending.');
   const a = snap(G), n0 = G._ev.length; UNDO.length = 0;
-  S.do_ascend(G, HUMAN, choice);
+  const fc = K.ASC_FREE_CAST; K.ASC_FREE_CAST = false; try { S.do_ascend(G, HUMAN, choice); } finally { K.ASC_FREE_CAST = fc; }
+  if (fc) CTX.free = true;
   G._ev.splice(n0);
   G._ev.push(Object.assign({ t: 'you_bless', name: G.bl[HUMAN][1].name, divine: false, ascend: true, view: view(G) }, diff(a, snap(G))));
   CTX.phase = 'human'; G.check(); if (G.winner !== null) CTX.phase = 'over';
@@ -205,9 +241,27 @@ function end_turn(offer = true) {
     if (g) { G.gain_dev(HUMAN, g); G._ev.push({ t: 'you', msg: `Offering: 2 spare Faith became +${g} Devotion` }); } }
   G.faith[HUMAN] = 0; G._acted.push(HUMAN);
   if (!G._acted.includes(BOT)) bot_turn();
-  if (G.winner === null) finish_round(); else CTX.phase = 'over';
+  if (G.winner !== null) { CTX.phase = 'over'; return out(); }
+  last_word();
   return out();
 }
+function can_respond() { return G.bl[HUMAN].some((b, i) => G.dev[HUMAN] >= bcost(i) && (!b.divine || G.round >= 5) && !(G.blr && G.blr[HUMAN][b.name] === G.round) && JSON.parse(bless_targets(i)).ok); }
+function bot_last_word() {   // the bot spends one Blessing if it has Devotion to spare
+  const small = G.bl[BOT].filter(b => !b.divine).sort((a, b) => b.cost - a.cost);
+  for (const b of small) if (G.dev[BOT] - b.cost >= 2) {
+    const a = snap(G), n0 = G._ev.length; const ok = BLESS[b.name](G, BOT); G._ev.splice(n0);
+    if (truthy(ok)) { G.dev[BOT] -= b.cost; G.stats.blessings[BOT] += 1; G._ev.push(Object.assign({ t: 'bot', acts: ['answered with ' + b.name], view: view(G) }, diff(a, snap(G)))); return; }
+  }
+}
+function last_word() {
+  const revealed = G.fd[BOT].map(f => f ? f.card.name : null);
+  if (K.LAST_WORD && can_respond()) {
+    bot_last_word(); G.check(); if (G.winner !== null) { CTX.phase = 'over'; return; }
+    CTX.phase = 'respond'; G._ev.push({ t: 'reveal', fd: revealed, view: view(G) }); return;
+  }
+  finish_round(); if (G.winner !== null) CTX.phase = 'over';
+}
+function pass() { if (CTX.phase !== 'respond') return out('Nothing to pass.'); CTX.phase = 'human'; UNDO.length = 0; finish_round(); return out(); }
 function forecast() {
   if (CTX.phase !== 'human') return null;
   const c = quietCopy(G); for (const l of LANES) c.fd[BOT][l] = null;
@@ -242,6 +296,7 @@ function targets(c) {
     return t;
   }
   if (c.untargeted) return 'now';
+  if (c.type === 'Boon' && K.INSTANT_BOONS) return LANES.filter(l => G.units(HUMAN, l).length > 0);
   return LANES.filter(l => G.fd[HUMAN][l] === null);
 }
 function out(err = null) {
@@ -255,10 +310,10 @@ function out(err = null) {
       deck: G.deck[HUMAN].length, decklist: G.deck[HUMAN].map(c => c.name).sort(), asc: G.asc[HUMAN], shrine: G.shrine[HUMAN], played: CTX.played,
       hand: G.hand[HUMAN].map(c => Object.assign({}, c, { cost: cost(c), targets: targets(c) })),
       fd: G.fd[HUMAN].map(f => f ? f.card.name : null),
-      bl: G.bl[HUMAN].map((b, i) => ({ name: b.name, effect: b.effect || '', cost: bcost(i), divine: b.divine, ok: G.dev[HUMAN] >= bcost(i) && (!b.divine || G.round >= 5) })),
-      tax: G.bless_tax[HUMAN], passive: GD[G.gods[HUMAN]].passive,
+      bl: G.bl[HUMAN].map((b, i) => ({ name: b.name, effect: b.effect || '', cost: bcost(i), divine: b.divine, ok: G.dev[HUMAN] >= bcost(i) && (!b.divine || G.round >= 5) && !(G.blr && G.blr[HUMAN][b.name] === G.round), used: !!(G.blr && G.blr[HUMAN][b.name] === G.round) })),
+      free: !!CTX.free, tax: G.bless_tax[HUMAN], passive: GD[G.gods[HUMAN]].passive,
       asc_options: [GD[G.gods[HUMAN]].blessings[1], GD[G.gods[HUMAN]].ascension || null] },
-    bot: { god: G.gods[BOT], hp: G.godhp[BOT], dev: G.dev[BOT], deck: G.deck[BOT].length, handn: G.hand[BOT].length, shrine: G.shrine[BOT],
+    bot: { reveal: CTX.phase === 'respond' ? G.fd[BOT].map(f => f ? f.card.name : null) : null, god: G.gods[BOT], hp: G.godhp[BOT], dev: G.dev[BOT], deck: G.deck[BOT].length, handn: G.hand[BOT].length, shrine: G.shrine[BOT],
       fd: G.fd[BOT].map(f => !!f), bl: G.bl[BOT].map(b => ({ name: b.name, effect: b.effect || '', cost: b.divine ? S.divine_cost(G, BOT) : b.cost, divine: b.divine })),
       passive: GD[G.gods[BOT]].passive },
     board: [0, 1].map(p => LANES.map(l => G.board[p][l].map(u => u ? unitOut(u) : null))),
@@ -267,6 +322,6 @@ function out(err = null) {
   return JSON.stringify(s);
 }
 
-const api = { new_game, play, undo, bless, ascend, gambit, end_turn, cards, get G() { return G; } };
+const api = { new_game, play, undo, bless, bless_targets, pass, ascend, gambit, end_turn, cards, get G() { return G; } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.demo = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -44,9 +44,24 @@ class PyRandom {
 // ================================================================ Python-style helpers
 const cmp = (a, b) => { if (Array.isArray(a)) { for (let i = 0; i < a.length; i++) { const c = cmp(a[i], b[i]); if (c) return c; } return 0; }
   a = +a; b = +b; return a < b ? -1 : a > b ? 1 : 0; };
-const maxBy = (arr, k) => { let best, bk, f = false; for (const x of arr) { const v = k(x); if (!f || cmp(v, bk) > 0) { best = x; bk = v; f = true; } } if (!f) throw new Error('max of empty'); return best; };
-const minBy = (arr, k) => { let best, bk, f = false; for (const x of arr) { const v = k(x); if (!f || cmp(v, bk) < 0) { best = x; bk = v; f = true; } } if (!f) throw new Error('min of empty'); return best; };
-const sortBy = (arr, k) => arr.map((x, i) => [k(x), i, x]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map(x => x[2]);
+let PICK = null;   // {units:[Unit], lanes:[lane], used:0} while a player aims a Blessing
+const isLanes = arr => arr.length > 0 && arr.every(x => x === 0 || x === 1 || x === 2);
+function pickOf(arr) {
+  if (!PICK) return undefined;
+  if (PICK.units) for (const u of PICK.units) if (arr.includes(u)) { PICK.used += 1; return u; }
+  if (PICK.lanes && isLanes(arr)) { const l = PICK.lanes[Math.min(PICK.li || 0, PICK.lanes.length - 1)]; if (arr.includes(l)) { PICK.li = (PICK.li || 0) + 1; PICK.used += 1; return l; } }
+  return undefined;
+}
+const maxBy = (arr, k) => { const pk = pickOf(arr); if (pk !== undefined) return pk; return maxBy0(arr, k); };
+const maxBy0 = (arr, k) => { let best, bk, f = false; for (const x of arr) { const v = k(x); if (!f || cmp(v, bk) > 0) { best = x; bk = v; f = true; } } if (!f) throw new Error('max of empty'); return best; };
+const minBy = (arr, k) => { const pk = pickOf(arr); if (pk !== undefined) return pk; return minBy0(arr, k); };
+const minBy0 = (arr, k) => { let best, bk, f = false; for (const x of arr) { const v = k(x); if (!f || cmp(v, bk) < 0) { best = x; bk = v; f = true; } } if (!f) throw new Error('min of empty'); return best; };
+const sortBy = (arr, k) => { const s = sortBy0(arr, k); if (!PICK) return s;
+  const front = [];
+  if (PICK.units) for (const u of PICK.units) if (s.includes(u)) front.push(u);
+  if (PICK.lanes && isLanes(s)) for (const l of PICK.lanes) if (s.includes(l) && !front.includes(l)) front.push(l);
+  if (!front.length) return s; PICK.used += front.length; PICK.li = (PICK.li || 0) + front.length; return front.concat(s.filter(x => !front.includes(x))); };
+const sortBy0 = (arr, k) => arr.map((x, i) => [k(x), i, x]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map(x => x[2]);
 const sum = (arr, f) => { let s = 0; for (const x of arr) s += f ? f(x) : x; return s; };
 const remove1 = (arr, x) => { const i = arr.indexOf(x); if (i < 0) throw new Error('remove: not in list'); arr.splice(i, 1); };
 const countPrefix = (set, pre) => { let n = 0; for (const f of set) if (f.startsWith(pre)) n++; return n; };
@@ -56,7 +71,7 @@ const truthy = x => !(x === false || x === null || x === undefined || x === 0 ||
 
 // ================================================================ knobs (sim.py v1.1)
 const K = {
-  SHRINE_HP: 5, GOD_HP: 10, FAITH_START_BONUS: 1, OFFER_AUTO: true, OFFERING: false, BANK: false, CREEPS: false, WIN_SHRINES: null,
+  SHRINE_HP: 5, GOD_HP: 10, ONCE_PER_ROUND: true, INSTANT_BOONS: true, CATCHUP: true, CATCHUP_AT: 1, FAITH_START_BONUS: 1, OFFER_AUTO: true, OFFERING: false, BANK: false, CREEPS: false, WIN_SHRINES: null,
   OFFER_CAP: 1, GAMBIT_RATE: 2, GAMBIT_COST: 2, BANK_SIDES: [0, 1], QUETZ_HP: 1, QUETZ_DEV_FROM: 1,
   HERMES_ATK: 0, HOU_RANGED_HP: 0, HECATE_SMITE_DMG: 0, TYR_ATK: 0, HECATE_GATE: false, HOU_SHRINE: 2, DIGGER_DEV: false,
   START_DEV: [0, 0], ASCENSION: true, ASC_FREE_CAST: true, ASC_POLICY: 'auto', ASC_AT: 3,
@@ -143,7 +158,7 @@ class Game {
     g.board = this.board.map(side => side.map(lane => lane.map(U)));
     g.shrine = this.shrine.map(x => x.slice()); g.godhp = this.godhp.slice(); g.faith = this.faith.slice(); g.maxfaith = this.maxfaith.slice();
     g.faith_next = this.faith_next.slice(); g.dev = this.dev.slice(); g.asc = this.asc.slice(); g.bl = this.bl.map(x => x.slice());
-    g.charges = this.charges.slice(); g.deck = this.deck.map(x => x.slice()); g.hand = this.hand.map(x => x.slice());
+    g.charges = this.charges.slice(); g.blr = this.blr ? this.blr.map(o => Object.assign({}, o)) : [{}, {}]; g.deck = this.deck.map(x => x.slice()); g.hand = this.hand.map(x => x.slice());
     g.fd = this.fd.map(x => x.map(f => f ? { card: f.card, age: f.age } : null)); g.fallen = this.fallen.map(x => x.map(U));
     g.neutral = this.neutral.map(n => n ? Object.assign({}, n) : null); g.lane_flags = this.lane_flags.map(x => x.map(s => new Set(s)));
     g.brand = this.brand.map(x => x.slice()); g.fenrir = this.fenrir.map(x => x.slice()); g.flags = this.flags.map(s => new Set(s));
@@ -332,6 +347,7 @@ class Game {
       this.lane_flags[p] = LANES.map(() => new Set());
       this.maxfaith[p] = Math.min(8, this.round + K.FAITH_START_BONUS);
       this.faith[p] = Math.max(0, this.maxfaith[p] + this.faith_next[p]); this.faith_next[p] = 0;
+      if (K.CATCHUP && this.hand[p].length <= K.CATCHUP_AT && this.deck[p].length > 1) this.hand[p].push(this.deck[p].pop());   // 2 or fewer cards: draw an extra one
       if (this.hand[p].length < 5) {
         if (this.deck[p].length) this.hand[p].push(this.deck[p].pop());
         else { this.fatigue[p] += 1; this.god_damage(p, this.fatigue[p]); }
@@ -409,7 +425,7 @@ class Game {
         if (c.type === 'Follower') { if (this.deploy(p, c)) { progress = true; break; } }
         else if (c.untargeted) { remove1(this.hand[p], c); this.faith[p] -= this.cost(p, c); this.cast(p, null, c); progress = true; break; }
         else { const l = this.spell_lane(p, c);
-          if (l !== null) { remove1(this.hand[p], c); this.faith[p] -= this.cost(p, c); this.fd[p][l] = { card: c, age: 0 }; progress = true; break; } }
+          if (l !== null) { remove1(this.hand[p], c); this.faith[p] -= this.cost(p, c); if (c.type === 'Boon' && K.INSTANT_BOONS) this.cast(p, l, c); else this.fd[p][l] = { card: c, age: 0 }; progress = true; break; } }
       }
     }
   }
@@ -454,7 +470,7 @@ class Game {
     const f = this._focus;
     if (f && f[0] === p && (c.type === 'Boon' || c.type === 'Smite')) {
       const l = f[1];
-      if (!this.fd[p][l] && ((c.type === 'Smite' && this.units(E(p), l).length) || (c.type === 'Boon' && this.units(p, l).length))) return l;
+      if (((c.type === 'Smite' && !this.fd[p][l] && this.units(E(p), l).length) || (c.type === 'Boon' && (K.INSTANT_BOONS || !this.fd[p][l]) && this.units(p, l).length))) return l;
     }
     const free = LANES.filter(l => this.fd[p][l] === null);
     if (!free.length) return null;
@@ -802,7 +818,10 @@ sp('Heaven-Splitting Swing', (g, p, l) => { const c = g.units(E(p), l); if (!c.l
   if (!g.units(E(p), l).length) g.hit_shrine(E(p), l, 2, p); return true; });
 
 // --- Blessings
-const bl = (name, f) => { BLESS[name] = f; };
+const bl = (name, f) => { BLESS[name] = (g, p) => {
+  if (!g.blr) g.blr = [{}, {}];
+  if (K.ONCE_PER_ROUND && g.blr[p][name] === g.round) return false;
+  const r = f(g, p); if (truthy(r)) g.blr[p][name] = g.round; return r; }; };
 const dmg_best = (g, p, n, lanes = LANES) => { const u = g.pick_enemy(p, n, lanes); if (!u) return false; g.damage(u, n, 'effect', p); return u; };
 function regroup(g, p, max_moves = 3, lanes_for = null) {
   let n = 0;
@@ -1073,7 +1092,7 @@ function init(data) {
     for (const b of g.blessings) if (!BLESS[b.name]) throw new Error('no blessing: ' + b.name); }
 }
 
-const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; }, get ALT() { return ALT; }, get CARD() { return CARD; },
+const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; }, get ALT() { return ALT; }, setPick(x) { PICK = x; }, get CARD() { return CARD; },
   STYLE, PERSONA, smart: { score, divine_cost, cast_blessing, do_ascend, exec_plan, plans, determinize, rollout, smart_turn, W }, util: { maxBy, minBy, sortBy, sum, truthy, cmp } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PANTHEON = api;
 })(typeof window !== 'undefined' ? window : globalThis);
