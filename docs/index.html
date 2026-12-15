@@ -1079,7 +1079,7 @@ function showInfo(key){
 
 // ---------------------------------------------------------------- input
 function tapCard(i){if(PEEKED){PEEKED=false;return}if(busy||S.phase!=='human')return;sfx('click');buzz(8);blSel=null;
-  if(sel===i){const c=S.you.hand[i];if(c.targets==='now'){act(`demo.play(${i})`);return}sel=null}else sel=i;render()}
+  if(sel===i){const c=S.you.hand[i];if(c.targets==='now'){act(`demo.play(${i})`);return}sel=null}else{sel=i;if(S.you.hand[i].type==='Boon'&&S.you.hand[i].targets!=='now')tip('boon')}render()}
 async function tapSquare(l,s){if(sel===null||busy)return;const c=S.you.hand[sel],i=sel;
   if(c.type==='Follower'&&Array.isArray(c.targets)&&c.targets.some(t=>t[0]===l&&t[1]===s)){busy=true;$('inspect').style.display='none';document.querySelectorAll('.sq').forEach(e=>e.classList.remove('on','comb'));
     const [x,y]=SQ[l][s];await flyCard(i,x,y,false);busy=false;await act(`demo.play(${i},${l},${s})`);landed(0,l,s)}
@@ -1096,7 +1096,7 @@ function bless(i){if(busy||(S.phase!=='human'&&S.phase!=='respond'))return;sfx('
   if(!T.ok){toast('No target for that Blessing right now.');return}
   if(T.need==='none'){blSel=null;castBless(i,null);return}
   if((T.need==='unit'&&T.units.length===1&&!T.two)||(T.need==='lane'&&T.lanes.length===1&&!T.two)){blSel=null;castBless(i,T.need==='unit'?{u:T.units[0]}:{l:[T.lanes[0]]});return}
-  TGT=Object.assign({i,picked:[]},T); blSel=null; $('inspect').style.display='none'; aimText(); render();}
+  TGT=Object.assign({i,picked:[]},T); blSel=null; tip('aim'); $('inspect').style.display='none'; aimText(); render();}
 function aimText(){const b=S.you.bl[TGT.i];$('aimtxt').innerHTML=`<b style="color:${GOLD}">${esc(b.name.toUpperCase())}</b> · ${TGT.need==='unit'?'tap a Follower':TGT.two?(TGT.picked.length?'now tap the second lane':'tap the first of two lanes'):'tap a lane'}`;$('aimbar').style.display='flex'}
 function cancelAim(){TGT=null;blSel=null;$('aimbar').style.display='none';render()}
 function castBless(i,pick){const b=S.you.bl[i];TGT=null;$('aimbar').style.display='none';blessFlash(b.name,b.divine?GOLD:YC);buzz(b.divine?[40,50,90]:25);act(`demo.bless(${i}${pick?','+JSON.stringify(pick):''})`)}
@@ -1216,8 +1216,8 @@ async function runEvents(evs){
   busy=false;render();
   if(S.phase==='ascend')showAscend();
   if(S.phase==='over')showOver();
-  else if(S.phase==='respond'){ticker(`<b>LAST WORD</b> · cast one Blessing before the clash, or tap TO THE CLASH`,GOLD)}
-  else if(S.phase==='human'){if(!TUT)turnVoices();ticker(`Round ${S.round}: your turn. ${S.you.faith} Faith to spend.`,YC);maybeTrain();setTimeout(()=>{if(!busy&&!TUT)$('ticker').style.display='none'},2600)}
+  else if(S.phase==='respond'){ticker(`<b>LAST WORD</b> · cast one Blessing before the clash, or tap TO THE CLASH`,GOLD);tip('lw')}
+  else if(S.phase==='human'){if(!TUT)turnVoices();if(S.round===1&&S.you.hand.length)setTimeout(()=>{if(!busy&&S.phase==='human'&&!(TUT&&TUT.i<2))tip('hold')},600);if(S.you.free)tip('asc');ticker(`Round ${S.round}: your turn. ${S.you.faith} Faith to spend.`,YC);maybeTrain();setTimeout(()=>{if(!busy&&!TUT)$('ticker').style.display='none'},2600)}
 }
 function showAscend(){
   const [a,b]=S.you.asc_options;
@@ -1251,18 +1251,18 @@ function showOver(){
 // ---------------------------------------------------------------- guided first match
 const STEPS=[
  {id:'hi',m:()=>`Welcome to the Crossroads. You're <b>Hecate</b>; the bot plays <b>Týr</b>. Bring his health (top left) from 10 to 0 to win.`,next:true},
- {id:'card',m:()=>`This is your hand. Cards cost <b>Faith</b>, the gold coins by your portrait. You have 2. Tap <b>Torch-Warden</b>.`,ring:()=>handIdx('Torch-Warden'),done:()=>sel!==null&&S.you.hand[sel]&&S.you.hand[sel].name==='Torch-Warden'},
+ {id:'card',m:()=>`This is your hand. Cards cost <b>Faith</b>, the gold coins by your portrait. You have 2. Press and hold any card to read it big. Then tap <b>Torch-Warden</b>.`,ring:()=>handIdx('Torch-Warden'),done:()=>sel!==null&&S.you.hand[sel]&&S.you.hand[sel].name==='Torch-Warden'},
  {id:'place',m:()=>`Now tap a glowing square. The <b>front</b> square fights; the <b>back</b> one is protected behind it.`,done:()=>S.board[0].some(l=>l.some(u=>u))},
  {id:'fc',m:()=>`The marks above each lane <b>forecast the clash</b>: ▲ what you'll deal, ▼ what you'll take. Your Torch-Warden will hit Týr's statue. Tap <b>End Turn</b>.`,ring:()=>$('endturn'),done:()=>S.round>=2},
  {id:'round',m:()=>`Týr played too, then the lanes clashed. Each round you get 1 more Faith. Any spare Faith becomes <b>Devotion</b>, the diamonds.`,next:true},
- {id:'smite',m:()=>`<b>Hex Bolt</b> is a Smite: a trap. Tap it, then a lane where Týr has a Follower. It flips in the clash and deals 3.`,ring:()=>handIdx('Hex Bolt'),skip:()=>handIdx('Hex Bolt')===null,done:()=>S.you.fd.some(Boolean)},
+ {id:'smite',m:()=>`<b>Hex Bolt</b> is a Smite: a trap. Tap it, then a lane where Týr has a Follower. It flips in the clash and deals 3. (Boons are different: they work the moment you play them.)`,ring:()=>handIdx('Hex Bolt'),skip:()=>handIdx('Hex Bolt')===null,done:()=>S.you.fd.some(Boolean)},
  {id:'hold',m:()=>`Tip: <b>tap</b> anything on the board (a Follower, a statue, the bot's Blessings) to read exactly what it does. Then finish your turn.`,next:true},
- {id:'bless',m:()=>`You have Devotion for a <b>Blessing</b>. Tap the glowing diamond (bottom left) to read it, then tap <b>CAST</b> and tap the target it should hit. Each Blessing works once per round.`,wait:()=>S.phase==='human'&&S.you.bl.some(b=>b.ok&&!b.divine),ring:()=>$('bl0'),done:()=>S.stats.blessings[0]>0},
- {id:'free',m:()=>`That's the basics. Undo works until you end your turn. Watch for the boss in Round 6, and the Late Train. You're on your own now: good luck.`,next:true,last:true}];
+ {id:'bless',m:()=>`You have Devotion for a <b>Blessing</b>. Tap the glowing diamond (bottom left) to read it, tap <b>CAST</b>, then tap the glowing ring on the target it should hit. Each Blessing works once per round.`,wait:()=>S.phase==='human'&&S.you.bl.some(b=>b.ok&&!b.divine),ring:()=>$('bl0'),done:()=>S.stats.blessings[0]>0},
+ {id:'free',m:()=>`That's the basics. Undo works until you end your turn. After both turns comes <b>Last Word</b>: face-down Smites are shown and you may cast one more Blessing. Watch for the boss in Round 6. Good luck.`,next:true,last:true}];
 function handIdx(n){const i=S.you.hand.findIndex(c=>c.name===n);return i<0?null:i}
 function startTutorial(){hide('menu');TUT={i:0};TUTMATCH=true;startMatch('Hecate','Týr',false,18,'teller')}
 function coachCheck(){
-  if(!TUT||busy||S.phase!=='human')return;
+  if(TIPON||!TUT||busy||S.phase!=='human')return;
   let st=STEPS[TUT.i]; if(!st){$('coach').style.display='none';return}
   while(st&&st.skip&&st.skip()){TUT.i++;st=STEPS[TUT.i]}
   if(!st){$('coach').style.display='none';return}
@@ -1273,7 +1273,17 @@ function coachCheck(){
   $('coachnext').style.display=st.next?'block':'none';$('coachnext').textContent=st.last?'LET\'S GO':'GOT IT';
   if(st.ring){const r=st.ring();const el=typeof r==='number'?$('hc'+r):r;if(el)el.classList.add('ring')}
 }
-function coachNext(){if(!TUT)return;const st=STEPS[TUT.i];TUT.i++;if(st&&st.last){TUT=null;$('coach').style.display='none';document.querySelectorAll('.ring').forEach(e=>e.classList.remove('ring'));return}coachCheck()}
+// one-time tips: teach each new rule the first time it comes up, in the tutorial or any match
+let TIPON=false; const TIPS_SEEN=ls('pantheon_tips')||{};
+const TIPT={
+ hold:`Tip: <b>press and hold</b> any card in your hand to read it big. Let go to put it back.`,
+ boon:`<b>Boons are instant.</b> Tap a lane where you have Followers and it takes effect straight away. Only Smites go face-down.`,
+ aim:`<b>Aim it.</b> Tap a glowing ring on a Follower, or a lane button. Tap the Blessing again to cancel. Each Blessing works once per round.`,
+ lw:()=>`<b>Last Word.</b> Both sides have played, and ${esc(FOE)}'s face-down Smites are now shown on the board. ${esc(FOE)} may already have answered. Cast one Blessing to answer back, or tap <b>TO THE CLASH</b>.`,
+ asc:`<b>Ascension.</b> Your first cast of the Blessing you just chose is free: it says FREE on its diamond. Aim it whenever you like.`};
+function tip(id){if(TIPS_SEEN[id])return;TIPS_SEEN[id]=1;ls('pantheon_tips',TIPS_SEEN);const m=typeof TIPT[id]==='function'?TIPT[id]():TIPT[id];
+  TIPON=true;$('coach').style.display='block';$('coachm').innerHTML=m;$('coachk').textContent=TUT?'LEARN TO PLAY · NEW RULE':'NEW RULE';$('coachnext').style.display='block';$('coachnext').textContent='GOT IT'}
+function coachNext(){if(TIPON){TIPON=false;$('coach').style.display='none';if(TUT)coachCheck();return}if(!TUT)return;const st=STEPS[TUT.i];TUT.i++;if(st&&st.last){TUT=null;$('coach').style.display='none';document.querySelectorAll('.ring').forEach(e=>e.classList.remove('ring'));return}coachCheck()}
 
 
 

@@ -71,7 +71,7 @@ const truthy = x => !(x === false || x === null || x === undefined || x === 0 ||
 
 // ================================================================ knobs (sim.py v1.1)
 const K = {
-  SHRINE_HP: 5, GOD_HP: 10, ONCE_PER_ROUND: true, INSTANT_BOONS: true, CATCHUP: true, CATCHUP_AT: 1, FAITH_START_BONUS: 1, OFFER_AUTO: true, OFFERING: false, BANK: false, CREEPS: false, WIN_SHRINES: null,
+  SHRINE_HP: 5, GOD_HP: 10, ONCE_PER_ROUND: true, SMART_AIM: true, INSTANT_BOONS: true, CATCHUP: true, CATCHUP_AT: 1, FAITH_START_BONUS: 1, OFFER_AUTO: true, OFFERING: false, BANK: false, CREEPS: false, WIN_SHRINES: null,
   OFFER_CAP: 1, GAMBIT_RATE: 2, GAMBIT_COST: 2, BANK_SIDES: [0, 1], QUETZ_HP: 1, QUETZ_DEV_FROM: 1,
   HERMES_ATK: 0, HOU_RANGED_HP: 0, HECATE_SMITE_DMG: 0, TYR_ATK: 0, HECATE_GATE: false, HOU_SHRINE: 2, DIGGER_DEV: false,
   START_DEV: [0, 0], ASCENSION: true, ASC_FREE_CAST: true, ASC_POLICY: 'auto', ASC_AT: 3,
@@ -325,6 +325,7 @@ class Game {
       this.round += 1; this.start_round();
       const order = this.order(); this._order = order; this._acted = [];
       for (const p of order) { this.bot_turn(p); this._acted.push(p); }
+      if (K.LW_SIM && this.winner === null) for (const p of order) { const m = K.LW_SIM[p]; if (m === 'smart') last_word(this, p); else if (m === 'crude') crude_last_word(this, p); }
       this.clash(order); this.end_round();
     }
     return this.winner;
@@ -1027,12 +1028,72 @@ function play_cards(g, p, focus = null, no_spells = false) {
   try { g._bot_turn(p); } finally { g._skipbless = false; g._focus = null; g._nospells = null; }
 }
 function exec_plan(g, p, plan) {
-  const [asc, b, mode] = plan;
+  const [asc, b, mode, pick] = plan;
   if (asc) do_ascend(g, p, asc);
-  if (b !== null) cast_blessing(g, p, b);
+  if (b !== null) { if (pick) with_pick(g, pick, () => cast_blessing(g, p, b)); else cast_blessing(g, p, b); }
   if (mode === 'gambit') { g.gain_dev(p, Math.floor(g.faith[p] / K.GAMBIT_RATE)); g.faith[p] = 0; if (K.GAMBIT_COST) g.god_damage(p, K.GAMBIT_COST); g.gambits[p] += 1; }
   else { const focus = Array.isArray(mode) && mode[0] === 'focus' ? mode[1] : null;
     play_cards(g, p, focus, mode === 'followers'); g.gain_dev(p, Math.min(K.OFFER_CAP, Math.floor(g.faith[p] / 2))); g.faith[p] = 0; }
+}
+// ---------------------------------------------------------------- aiming: the bot chooses targets like a player does
+function resolvePick(g, pick) {
+  if (!pick) return null;
+  if (pick.u) { const u = g.board[pick.u[0]][pick.u[1]][pick.u[2]]; return u ? { units: [u], used: 0 } : null; }
+  if (pick.l) return { lanes: pick.l.slice(), used: 0, li: 0 };
+  return null;
+}
+function with_pick(g, pick, f) { const prev = PICK; PICK = resolvePick(g, pick); try { return f(); } finally { PICK = prev; } }
+function pick_options(g, p, i) {   // every target the Blessing would really use
+  const b = g.bl[p][i]; if (!b) return [];
+  const cands = [];
+  for (const q of [0, 1]) for (const l of LANES) for (const s of [0, 1]) if (g.board[q][l][s]) cands.push({ u: [q, l, s] });
+  for (const l of LANES) cands.push({ l: [l] });
+  for (const [a, c] of [[0, 1], [0, 2], [1, 2], [1, 0], [2, 0], [2, 1]]) cands.push({ l: [a, c], two: 1 });
+  const out = [];
+  for (const cd of cands) {
+    const c = g.copy(); c._quiet = true; c._ev = []; c._smart_off = true;
+    const pk = resolvePick(c, cd); const prev = PICK; PICK = pk; let ok = false;
+    try { ok = truthy(BLESS[b.name](c, p)); } catch (err) { ok = false; } finally { PICK = prev; }
+    if (ok && pk && pk.used >= (cd.two ? 2 : 1)) out.push(cd);
+  }
+  if (out.some(o => o.two)) return out.filter(o => o.two);
+  return out;
+}
+function settle(c, order) { if (c.winner === null) { c.clash(order); if (c.winner === null) c.end_round(); } }
+function aim(g, p, i, w, rng) {   // try each target on a copy, play out this round's clash, keep the best
+  const opts = pick_options(g, p, i); if (opts.length <= 1) return opts[0] || null;
+  let best = null, bv = -1e9;
+  for (const o of opts) {
+    const c = g.copy(); c._smart_off = true; c._quiet = true; c._ev = [];
+    determinize(c, p, rng);
+    if (!with_pick(c, o, () => cast_blessing(c, p, i))) continue;
+    let v;
+    if (K.AIM_DEEP && g._order) { v = 0; for (let k = 0; k < K.AIM_DEEP; k++) v += rollout(g, p, [null, i, 'play', o], g._order, (g._acted || []).slice(), rng, w); v /= K.AIM_DEEP; }
+    else { settle(c, g._order || c.order()); v = score(c, p, w); }
+    if (v > bv) { bv = v; best = o; }
+  }
+  return best;
+}
+function crude_last_word(g, p) { const small = g.bl[p].filter(b => !b.divine).sort((x, y) => y.cost - x.cost);
+  for (const b of small) if (g.dev[p] - b.cost >= 2 && !(g.blr && g.blr[p][b.name] === g.round)) { if (truthy(BLESS[b.name](g, p))) { g.dev[p] -= b.cost; return b.name; } } return null; }
+function last_word(g, p, w) {   // after the face-downs are shown: spend one Blessing if it beats holding the Devotion
+  w = w || W; const rng = new PyRandom(seedMix([g.round, p, 77, g.dev[p]]));
+  const order = g._order || g.order();
+  const base = (() => { const c = g.copy(); c._smart_off = true; c._quiet = true; c._ev = []; determinize(c, p, rng); settle(c, order); return score(c, p, w); })();
+  let best = null, bv = base + 0.6;
+  for (let i = 0; i < 3; i++) {
+    const b = g.bl[p][i]; if (!b) continue;
+    if (g.blr && g.blr[p][b.name] === g.round) continue;
+    const cost = b.divine ? divine_cost(g, p) : b.cost; if (g.dev[p] < cost + (g.bless_tax[p] || 0) || (b.divine && g.round < 5)) continue;
+    const pk = aim(g, p, i, w, rng);
+    const c = g.copy(); c._smart_off = true; c._quiet = true; c._ev = []; determinize(c, p, rng);
+    if (!with_pick(c, pk, () => cast_blessing(c, p, i))) continue;
+    settle(c, order); const v = score(c, p, w);
+    if (v > bv) { bv = v; best = [i, pk]; }
+  }
+  if (!best) return null;
+  const [i, pk] = best; const name = g.bl[p][i].name;
+  return with_pick(g, pk, () => cast_blessing(g, p, i)) ? name : null;
 }
 function plans(g, p) {
   let ascs = [null];
@@ -1075,7 +1136,9 @@ function smart_turn(g, p) {
   const st = g.persona && g.persona[p] ? STYLE[PERSONA[g.god(p)]] : null;
   const w = st ? Object.assign({}, W, st.w) : W;
   let best = null, bv = -1e9;
-  for (const pl of plans(g, p)) {
+  const aims = (K.SMART_AIM === true || (K.SMART_AIM && K.SMART_AIM[p])) ? [0, 1, 2].map(i => { const b = g.bl[p][i]; if (!b) return null; const cost = b.divine ? divine_cost(g, p) : b.cost;
+    return g.dev[p] >= cost && !(b.divine && g.round < 5) ? aim(g, p, i, w, rng) : null; }) : [null, null, null];
+  for (const pl0 of plans(g, p)) { const pl = pl0[1] !== null && !pl0[0] ? [pl0[0], pl0[1], pl0[2], aims[pl0[1]]] : pl0;
     let v = 0; for (let i = 0; i < SAMPLES; i++) v += rollout(g, p, pl, order, acted, rng, w); v /= SAMPLES;
     if (st) { const m = pl[2]; v += (m === 'gambit' ? st.bias.gambit || 0 : 0) + (m === 'followers' ? st.bias.followers || 0 : 0); }
     if (v > bv) { best = pl; bv = v; }
@@ -1093,6 +1156,6 @@ function init(data) {
 }
 
 const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; }, get ALT() { return ALT; }, setPick(x) { PICK = x; }, get CARD() { return CARD; },
-  STYLE, PERSONA, smart: { score, divine_cost, cast_blessing, do_ascend, exec_plan, plans, determinize, rollout, smart_turn, W }, util: { maxBy, minBy, sortBy, sum, truthy, cmp } };
+  STYLE, PERSONA, smart: { score, aim, last_word, pick_options, divine_cost, cast_blessing, do_ascend, exec_plan, plans, determinize, rollout, smart_turn, W }, util: { maxBy, minBy, sortBy, sum, truthy, cmp } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PANTHEON = api;
 })(typeof window !== 'undefined' ? window : globalThis);

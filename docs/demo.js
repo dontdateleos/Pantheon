@@ -246,19 +246,19 @@ function end_turn(offer = true) {
   return out();
 }
 function can_respond() { return G.bl[HUMAN].some((b, i) => G.dev[HUMAN] >= bcost(i) && (!b.divine || G.round >= 5) && !(G.blr && G.blr[HUMAN][b.name] === G.round) && JSON.parse(bless_targets(i)).ok); }
-function bot_last_word() {   // the bot spends one Blessing if it has Devotion to spare
-  const small = G.bl[BOT].filter(b => !b.divine).sort((a, b) => b.cost - a.cost);
-  for (const b of small) if (G.dev[BOT] - b.cost >= 2) {
-    const a = snap(G), n0 = G._ev.length; const ok = BLESS[b.name](G, BOT); G._ev.splice(n0);
-    if (truthy(ok)) { G.dev[BOT] -= b.cost; G.stats.blessings[BOT] += 1; G._ev.push(Object.assign({ t: 'bot', acts: ['answered with ' + b.name], view: view(G) }, diff(a, snap(G)))); return; }
-  }
+function bot_last_word() {   // the bot weighs each Blessing against holding its Devotion, and aims it
+  const a = snap(G), n0 = G._ev.length;
+  let name = null;
+  if (SB.SMART[BOT]) { const st = G.persona && G.persona[BOT] ? P.STYLE[P.PERSONA[G.god(BOT)]] : null; name = S.last_word(G, BOT, st ? Object.assign({}, S.W, st.w) : S.W); }
+  else { const small = G.bl[BOT].filter(b => !b.divine).sort((x, y) => y.cost - x.cost);
+    for (const b of small) if (G.dev[BOT] - b.cost >= 2 && !(G.blr && G.blr[BOT][b.name] === G.round)) { if (truthy(BLESS[b.name](G, BOT))) { G.dev[BOT] -= b.cost; G.stats.blessings[BOT] += 1; name = b.name; break; } } }
+  G._ev.splice(n0);
+  if (name) G._ev.push(Object.assign({ t: 'bot', acts: ['answered with ' + name], view: view(G) }, diff(a, snap(G))));
 }
 function last_word() {
   const revealed = G.fd[BOT].map(f => f ? f.card.name : null);
-  if (K.LAST_WORD && can_respond()) {
-    bot_last_word(); G.check(); if (G.winner !== null) { CTX.phase = 'over'; return; }
-    CTX.phase = 'respond'; G._ev.push({ t: 'reveal', fd: revealed, view: view(G) }); return;
-  }
+  if (K.LAST_WORD) { bot_last_word(); G.check(); if (G.winner !== null) { CTX.phase = 'over'; return; } }
+  if (K.LAST_WORD && can_respond()) { CTX.phase = 'respond'; G._ev.push({ t: 'reveal', fd: revealed, view: view(G) }); return; }
   finish_round(); if (G.winner !== null) CTX.phase = 'over';
 }
 function pass() { if (CTX.phase !== 'respond') return out('Nothing to pass.'); CTX.phase = 'human'; UNDO.length = 0; finish_round(); return out(); }
