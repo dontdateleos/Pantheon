@@ -70,7 +70,7 @@ function new_game(o) {
   BK.FORCE = o.boss || null;
   SB.SMART = { [HUMAN]: false, [BOT]: o.smart === undefined ? true : !!o.smart };
   K.BANK = false;
-  G = new Game(o.you || 'Hecate', o.foe || 'Týr', seed, { first: o.first || 0 });
+  G = new Game(o.you || 'Hecate', o.foe || 'Týr', seed, { first: o.first || 0, alts: o.alts || null });
   G._ev = []; G._quiet = false;
   Object.assign(CTX, { played: false, phase: 'human', smart: SB.SMART[BOT], msg: [], seed });
   G.persona = { [BOT]: o.persona === undefined ? true : !!o.persona };
@@ -227,7 +227,7 @@ function forecast() {
   return { lanes: res, bot_to_act: !G._acted.includes(BOT) };
 }
 let CARDS = null;
-function cards() { if (!CARDS) { CARDS = {}; for (const g of Object.values(P.GODS)) for (const c of g.cards) CARDS[c.name] = Object.assign({}, c, { god: g.god }); } return JSON.stringify(CARDS); }
+function cards() { if (!CARDS) { CARDS = {}; for (const g of Object.values(P.GODS)) for (const c of [...g.cards, ...(g.bsides || [])]) CARDS[c.name] = Object.assign({}, c, { god: g.god }); } return JSON.stringify(CARDS); }
 
 // ---------------------------------------------------------------- state for the page
 function unitOut(u) {

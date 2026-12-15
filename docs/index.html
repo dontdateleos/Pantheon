@@ -314,6 +314,67 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 #deckb i{font-style:normal;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1.5px;color:var(--yc)}
 #deckb b{font-family:Anton,sans-serif;font-weight:400;font-size:26px}
 .dkc.out{opacity:.28;filter:grayscale(1)}
+
+/* ---------- collection, offerings, mastery */
+.sealb{margin-left:auto;min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:20px;display:none;align-items:center;justify-content:center}
+#colov{justify-content:flex-start;align-items:stretch;background:#100d13;padding:0}
+#colov .top{display:flex;align-items:center;gap:22px;padding:18px 30px 10px}
+#colov .top h2{margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:44px;letter-spacing:3px;color:var(--cream)}
+#colov .ashc{display:flex;align-items:center;gap:8px;font-family:Anton,sans-serif;font-size:28px;color:#e9a35a}
+#colov .ashc i{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:radial-gradient(circle at 30% 30%,#ffd08a,#c2491f 70%);display:block}
+#colov .x{margin-left:auto}
+.cbtn{height:54px;padding:0 22px;font-family:Anton,sans-serif;font-size:22px;letter-spacing:2px;border:none;cursor:pointer;background:var(--gold);color:var(--ink)}
+.cbtn.dark{background:#231d29;color:var(--cream);border:2px solid #4a4052}
+.cbtn:disabled{opacity:.35;cursor:default}
+#colov .tabs{display:flex;gap:6px;padding:0 30px 10px;overflow-x:auto}
+#colov .tab{flex:none;width:96px;position:relative;cursor:pointer;opacity:.55;border-bottom:5px solid transparent}
+#colov .tab.on{opacity:1}
+#colov .tab img{width:96px;height:72px;object-fit:cover;object-position:50% 15%;display:block}
+#colov .tab b{position:absolute;right:3px;top:3px;background:rgba(0,0,0,.8);font-family:Anton,sans-serif;font-weight:400;font-size:15px;padding:0 5px;color:var(--cream)}
+#colov .tab .pip{position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+#colov .gbar{display:flex;align-items:center;gap:18px;padding:4px 30px 10px;color:var(--mute);font-weight:700;letter-spacing:1px;font-size:16px}
+#colov .gbar .nm{font-family:Anton,sans-serif;font-size:30px;letter-spacing:2px}
+#colov .mx{width:260px;height:12px;background:#2a2530}#colov .mx div{height:100%}
+#colov .grid{flex:1;overflow-y:auto;padding:6px 30px 40px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 26px}
+.pair{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pair .cs{display:flex;gap:10px}
+.pair .slot{position:relative;width:144px;height:202px;cursor:pointer}
+.pair .slot>div{transform:scale(.6);transform-origin:0 0;width:240px;height:336px}
+.pair .slot.pick{outline:4px solid var(--gold);outline-offset:3px}
+.pair .slot.lock>div{filter:grayscale(1) brightness(.35)}
+.pair .slot .lk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:700;color:var(--cream);font-size:14px;letter-spacing:1px}
+.pair .slot .lk button{height:38px;padding:0 12px;font-size:16px}
+.pair .tag{position:absolute;left:-6px;top:-10px;z-index:4;font-family:Anton,sans-serif;font-size:15px;letter-spacing:1px;padding:1px 7px;background:#231d29;color:var(--cream)}
+.pair .tag.b{background:var(--gold);color:var(--ink)}
+.rar{font-family:Anton,sans-serif;font-size:14px;letter-spacing:2px}
+.rarC{color:#cfc6b4}.rarR{color:#6fb4ff}.rarL{color:var(--gold)}
+.gild>div{filter:sepia(.6) saturate(1.6) brightness(1.08)}
+.gild:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,236,170,.55) 45%,transparent 60%);background-size:250% 100%;animation:shine 2.6s linear infinite;mix-blend-mode:screen}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+#offov{background:radial-gradient(ellipse at 50% 40%,#2a1f2e,#0b080d 70%)}
+.env{position:relative;width:520px;height:340px;background:linear-gradient(160deg,#e6dcc4,#cbbd9c);box-shadow:0 30px 60px rgba(0,0,0,.7);cursor:pointer;transition:transform .5s,opacity .5s}
+.env:before{content:'';position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(160deg,#d9cdb1,#c2b28f);clip-path:polygon(0 0,100% 0,50% 100%)}
+.env .seal{position:absolute;left:50%;top:58%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.4)}
+.env .seal img{width:70px;height:70px;border-radius:50%;object-fit:cover;object-position:50% 15%;filter:sepia(1) contrast(1.4) brightness(.6);mix-blend-mode:multiply}
+.env .from{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-family:'Libre Baskerville',Georgia,serif;font-style:italic;font-size:22px;color:#3b2f26}
+.env.crack .seal{animation:crack .5s forwards}.env.gone{transform:translateY(500px) rotate(8deg);opacity:0}
+@keyframes crack{40%{transform:scale(1.25) rotate(-10deg)}100%{transform:scale(0) rotate(40deg);opacity:0}}
+.offrow{position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;gap:50px}
+.ocard{position:relative;width:240px;height:400px;perspective:1200px;cursor:pointer}
+.ocard .in{position:absolute;left:0;top:0;width:240px;height:336px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.ocard.up .in{transform:rotateY(180deg)}
+.ocard .face,.ocard .back{position:absolute;inset:0;backface-visibility:hidden}
+.ocard .face{transform:rotateY(180deg)}
+.ocard .back{background:repeating-linear-gradient(45deg,#1a1420 0 10px,#211a28 10px 20px);border:5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:30px;letter-spacing:4px;color:var(--gold)}
+.ocard.R .back{box-shadow:0 0 34px #4a8fe0}.ocard.L .back{box-shadow:0 0 50px var(--gold)}
+.ocard .res{position:absolute;left:0;right:0;top:346px;text-align:center;opacity:0;transition:opacity .4s .5s}
+.ocard.up .res{opacity:1}
+.ocard .res b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;letter-spacing:2px}
+.ocard .new{color:#7fe08a}.ocard .dup{color:#e9a35a}
+.ocard.up.gild .face>div{filter:sepia(.6) saturate(1.6) brightness(1.08)}
+.reward{margin:16px auto 0;display:flex;gap:16px;justify-content:center;align-items:center;font-weight:700;letter-spacing:1px}
+.reward .rb{background:rgba(15,13,18,.85);padding:8px 16px;font-size:17px;color:var(--cream)}
+.reward .rb b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--gold)}
 #noteb{position:absolute;top:70px;right:16px;width:50px;height:50px;background:rgba(15,13,18,.9);border:2px solid var(--gold);color:var(--gold);font-size:22px}
 .tagc{min-height:44px;padding:0 14px;font-size:16px;letter-spacing:2px;background:none;border:2px solid #1a1620;color:#1a1620}.tagc.on{background:#1a1620;color:var(--cream)}
 #notetxt{width:100%;height:150px;margin-top:12px;font:600 19px 'Barlow Condensed',sans-serif;padding:10px;border:2px solid #1a1620;background:#fff9ec;color:#1a1620;resize:none;-webkit-user-select:text;user-select:text}
@@ -471,6 +532,7 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 <div class="col"><div><div class="logo">PANTHEON</div></div><div style="font-size:20px;font-weight:700;letter-spacing:8px;color:var(--gold);margin:6px 0 26px">THE GODS' GAME</div>
 <button class="mbtn main" id="contb" style="display:none" onclick="resumeRun()">CONTINUE MATCH <small></small></button>
 <button class="mbtn main" onclick="openSelect()">PLAY <small>vs the bot</small></button>
+<button class="mbtn" onclick="openCol()">COLLECTION <small id="colsub">alternates · offerings</small><b class="sealb" id="sealb"></b></button>
 <button class="mbtn" onclick="startTutorial()">LEARN TO PLAY <small>a guided first match</small></button>
 <button class="mbtn" onclick="show('rules')">HOW TO PLAY <small>the rules on one page</small></button>
 <button class="mbtn" onclick="fullscreen()">FULL SCREEN</button>
@@ -479,6 +541,8 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 <div style="margin-top:14px;font-size:14px;font-weight:600;color:var(--mute)">Demo · all 14 gods are playable (some spells and legendaries still use stand-in art) · 1940s New York, after midnight</div></div></div>
 
 <div class="ov" id="select"></div>
+<div class="ov" id="colov"></div>
+<div class="ov" id="offov"></div>
 <div class="ov" id="reveal"></div>
 <div class="ov" id="logov" onclick="if(event.target===this)hide('logov')"><div id="logpanel"></div></div>
 <div class="ov" id="toss" style="background:#0f0d12"><div id="tz">
@@ -580,6 +644,8 @@ async function boot(){
     ART=await (await fetch('art.json')).json(); FIGS=await (await fetch('figs.json')).json(); try{FIGS2=await (await fetch('figs2.json')).json()}catch(e){FIGS2={}} BOSS=await (await fetch('bossart.json')).json();
     ART['Hair Clone']=ART['Hair Clone']||ART['Hair-Pluck Clone']; ART['Reef Guardian']=ART['Reef Guardian']||ART['Taniwha Vanguard']; ART['Shade']=ART['Shade']||ART['Gatekeeper of the Crossroads'];
     CARDS=JSON.parse(demo.cards()); bar.style.width='100%';
+    for(const a of Object.values(PANTHEON.ALT)){ART[a.name]=ART[a.alt_of];if(FIGS[a.alt_of])FIGS[a.name]=FIGS[a.alt_of];if(FIGS2[a.alt_of])FIGS2[a.name]=FIGS2[a.alt_of]}
+    colLoad(); refreshSeal();
     hide('loading'); show('menu'); noteCount(); sndButtons(); refreshMenu(); setBtns();
   }catch(e){$('lmsg').textContent='Could not load the engine: '+e}
 }
@@ -675,6 +741,7 @@ async function startMatch(you,foe,smart,seed,boss){if(seed===undefined)TUTMATCH=
   hide('select');hide('menu');busy=true;await preloadMatch(you,foe);
   setSides(you,foe);lastArgs=[you,foe,smart,seed,boss];busy=true;sel=null;trainRound=0;
   const opts={smart:!!smart,you,foe,seed:seed!==undefined?seed:Math.floor(Math.random()*1073741824)};
+  if(seed===undefined){const mine=myAlts(you); opts.alts=[mine.length?mine:null, botAlts(foe)];}
   if(seed!==undefined){   // the tutorial keeps its fixed set-up: you go first
     if(boss)opts.boss=boss; S=call(`demo.new_game(${JSON.stringify(opts)})`);
     FEEDLOG=[];EVENTS=[];$('feed').innerHTML='';drawWorld();SAID={};STAND={0:false,1:false};drawGhosts();$('game').style.display='block';revealBoss();return;
@@ -1002,14 +1069,16 @@ function showAscend(){
 }
 function pickAsc(c){hide('ascend');const n=S.you.asc_options[c==='alt'?1:0];if(n)blessFlash(n.name,c==='alt'?GOLD:YC);say(0,'asc');act(`demo.ascend('${c}')`)}
 function showOver(){
-  const win=S.winner===0, g=gimg(win?YOU:FOE), st=S.stats;
+  const win=S.winner===0, g=gimg(win?YOU:FOE), st=S.stats, wasTut=!!TUT||TUTMATCH;
   if(TUT){TUT=null;$('coach').style.display='none'}
+  const RW=grantRewards(win,wasTut);
   logMatch();sfx(win?'win':'lose');stage.classList.remove('tense','late','later');buzz(win?[60,60,60,60,160]:[240]);
   $('over').innerHTML=`<img src="${g}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;filter:grayscale(1) contrast(1.15) brightness(${win?.7:.45})">
   <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.9) 75%)"></div>
   <div style="position:relative;text-align:center"><div class="big" style="display:inline-block;padding:6px 50px;border-top:4px solid ${CREAM};border-bottom:4px solid ${CREAM};font-size:140px;line-height:1;letter-spacing:18px;color:${win?CREAM:'#8a8494'}">${win?'VICTORY':'DEFEAT'}</div>
   <div class="big" style="margin-top:14px;font-size:28px;letter-spacing:8px;color:${win?YC:FC}">${win?esc(YOU.toUpperCase())+' TAKES THE CROSSROADS':esc(FOE.toUpperCase())+' HOLDS THE STREET'}</div>
   <div style="margin:14px auto 0;max-width:760px;font-family:'Libre Baskerville',Georgia,serif;font-size:25px;font-style:italic;color:${win?YC:FC}">"${esc((VOICE[win?YOU:FOE]||{}).win||'')}"</div>
+  ${rewardHTML(RW)}
   ${(()=>{const hs=heraldStory(win);return `<div class="herald"><div class="mast">THE NIGHT HERALD</div><div class="date">LATE CITY EDITION · TWO CENTS · ALL THE NEWS THE GODS ALLOW</div>
   <h4>${esc(hs.head)}</h4><p>${esc(hs.body)}</p>
   <div class="facts">${S.round} ROUNDS · BLESSINGS ${st.blessings[0]}–${st.blessings[1]} · DIVINES ${st.divine[0]}–${st.divine[1]} · STATUES BROKEN ${S.bot.shrine.filter(x=>!x).length}–${S.you.shrine.filter(x=>!x).length} · BOSS: ${esc(S.boss.info.name.toUpperCase())}</div></div>`})()}
@@ -1216,6 +1285,87 @@ function heraldStory(win){
   s.push(win?`Witnesses say ${YOU} did not look back.`:`${YOU} was last seen limping towards the river. The Herald will not be printing a retraction.`);
   return {head:pick(heads),body:s.join(' ')};
 }
+
+
+// ---------------------------------------------------------------- collection: alternates, Offerings, Ash, Mastery
+let COL=null; const COST={C:40,R:120,L:600}, BURN={C:5,R:20,L:100}, RARN={C:'COMMON',R:'RARE',L:'LEGENDARY'};
+function colLoad(){COL=ls('pantheon_col')||{};for(const[k,v]of Object.entries({ash:0,sealed:[],owned:{},gild:{},deck:{},mxp:{},embers:0,pity:{r:0,l:0},day:'',rec:{},opened:0}))if(COL[k]===undefined)COL[k]=v}
+function colSave(){ls('pantheon_col',COL)}
+const ALTS=()=>Object.values(PANTHEON.ALT).map(a=>Object.assign({god:CARDS[a.alt_of]?CARDS[a.alt_of].god:''},a));
+const rar=a=>a.legendary?'L':a.faith>=4?'R':'C';
+const mlv=x=>Math.min(10,Math.floor((x||0)/100));
+function myAlts(god){if(!COL)colLoad();return (COL.deck[god]||[]).filter(n=>COL.owned[n+' ✦'])}
+function botAlts(god){return PANTHEON.GODS[god].cards.map(c=>c.name).filter(()=>Math.random()<.35)}
+function refreshSeal(){if(!COL)colLoad();const b=$('sealb');if(!b)return;const n=COL.sealed.length;b.textContent=n;b.style.display=n?'inline-flex':'none'}
+function grantRewards(win,wasTut){
+  if(wasTut)return null; if(!COL)colLoad(); const g=YOU, r={offers:0,xp:10+(win?10:0),daily:false,level:0};
+  const before=mlv(COL.mxp[g]); COL.mxp[g]=(COL.mxp[g]||0)+r.xp; const after=mlv(COL.mxp[g]);
+  if(win){COL.sealed.push(g);r.offers++;const d=new Date().toISOString().slice(0,10);if(COL.day!==d){COL.day=d;COL.sealed.push(g);r.offers++;r.daily=true}}
+  else{COL.embers++;if(COL.embers>=3){COL.embers-=3;COL.sealed.push(g);r.offers++}}
+  for(let L=before+1;L<=after;L++){COL.sealed.push(g+'*');r.offers++;r.level=L}
+  COL.rec[g]=COL.rec[g]||[0,0];COL.rec[g][win?0:1]++; colSave(); refreshSeal(); r.embers=COL.embers; r.lv=after; r.xpin=(COL.mxp[g]||0)%100; return r;
+}
+function rewardHTML(r){if(!r)return'';const c=YC;
+  return `<div class="reward"><div class="rb">MASTERY · ${esc(YOU.toUpperCase())} <b>LV ${r.lv}</b> <span style="display:inline-block;width:120px;height:8px;background:#2a2530;vertical-align:middle;margin-left:8px"><i style="display:block;height:100%;width:${r.lv>=10?100:r.xpin}%;background:${c}"></i></span> +${r.xp}</div>
+  <div class="rb">${r.offers?`<b>+${r.offers}</b> OFFERING${r.offers>1?'S':''}${r.daily?' · FIRST WIN TODAY':''}${r.level?' · LEVEL '+r.level+' REACHED':''}`:`EMBERS <b>${r.embers}/3</b> · three make an Offering`}</div>
+  ${COL.sealed.length?`<button class="cbtn" onclick="hide('over');openOffer()">OPEN OFFERINGS (${COL.sealed.length})</button>`:''}</div>`}
+function rollOffering(tag){
+  const god=tag.replace('*',''), mine=tag.endsWith('*'), all=ALTS(), out=[];
+  for(let i=0;i<3;i++){COL.pity.r++;COL.pity.l++;
+    const x=Math.random(); let R=x<.04?'L':x<.26?'R':'C';
+    if(COL.pity.l>=30)R='L'; else if(COL.pity.r>=10&&R==='C')R='R';
+    if(R==='L')COL.pity.l=0; if(R!=='C')COL.pity.r=0;
+    const fromGod=mine||i<2; let pool=all.filter(a=>rar(a)===R&&(!fromGod||a.god===god)); if(!pool.length)pool=all.filter(a=>rar(a)===R);
+    const a=pool[Math.floor(Math.random()*pool.length)], gild=Math.random()<.015, dup=!!COL.owned[a.name];
+    let ash=0; if(dup){ash=BURN[R];COL.ash+=ash}else COL.owned[a.name]=1; if(gild&&!COL.gild[a.name])COL.gild[a.name]=1;
+    out.push({a,R,dup,ash,gild});}
+  COL.opened++; colSave(); return out;
+}
+let OFFER=null;
+function openOffer(){if(!COL)colLoad(); if(!COL.sealed.length){openCol();return}
+  const tag=COL.sealed[0], god=tag.replace('*',''), c=(G_(god)||{}).c||GOLD;
+  $('offov').innerHTML=`<div class="env" id="env" onclick="breakSeal()"><div class="seal" style="background:radial-gradient(circle at 35% 30%,${c},#3a0d10 85%)"><img src="${gimg(god)}" alt=""></div>
+  <div class="from">An Offering from ${esc(god)}${tag.endsWith('*')?' · Mastery':''}</div></div>
+  <div id="offhint" style="position:absolute;bottom:40px;left:0;right:0;text-align:center;color:var(--mute);font-weight:700;letter-spacing:3px">TAP THE SEAL · ${COL.sealed.length} SEALED</div>`;
+  show('offov'); sfx('click');
+}
+function breakSeal(){const e=$('env'); if(!e||e.classList.contains('crack'))return; e.classList.add('crack'); sfx('stone'); const oh=$('offhint'); if(oh)oh.remove(); buzz([20,40,60]);
+  const tag=COL.sealed.shift(); OFFER=rollOffering(tag); refreshSeal();
+  setTimeout(()=>{e.classList.add('gone');
+    const god=tag.replace('*','');
+    $('offov').insertAdjacentHTML('beforeend',`<div class="offrow">${OFFER.map((o,i)=>`<div class="ocard ${o.R}${o.gild?' gild':''}" id="oc${i}" onclick="flipOff(${i})"><div class="in"><div class="back">✦</div><div class="face">${cardHTML(o.a,(G_(o.a.god)||{}).c||GOLD)}</div></div>
+      <div class="res"><span class="rar rar${o.R}">${RARN[o.R]}${o.gild?' · GILDED':''}</span><b class="${o.dup?'dup':'new'}">${o.dup?'+'+o.ash+' ASH':'NEW'}</b><span style="color:var(--mute);font-size:14px;font-weight:700">${esc(o.a.god)} · alternate of ${esc(o.a.alt_of)}</span></div></div>`).join('')}</div>
+      <div style="position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:16px"><button class="cbtn dark" onclick="flipAll()">REVEAL ALL</button>
+      <button class="cbtn" id="offnext" onclick="${COL.sealed.length?'openOffer()':"hide('offov');openCol()"}">${COL.sealed.length?'NEXT OFFERING ('+COL.sealed.length+')':'TO THE COLLECTION'}</button></div>`);
+  },480);
+}
+function flipOff(i){const c=$('oc'+i); if(!c||c.classList.contains('up'))return; c.classList.add('up'); const o=OFFER[i];
+  sfx(o.R==='L'?'swell':o.R==='R'?'murmur':'click'); if(o.R!=='C')buzz(o.R==='L'?[40,40,120]:[30]);}
+function flipAll(){OFFER.forEach((_,i)=>setTimeout(()=>flipOff(i),i*220))}
+let COLGOD=null;
+function openCol(god){if(!COL)colLoad(); COLGOD=god||COLGOD||YOU||'Shango'; drawCol(); show('colov'); hide('menu');}
+function closeCol(){hide('colov'); show('menu'); refreshSeal();}
+function drawCol(){
+  const g=COLGOD, d=PANTHEON.GODS[g], c=(G_(g)||{}).c||GOLD, xp=COL.mxp[g]||0, lv=mlv(xp), rec=COL.rec[g]||[0,0];
+  const owned=ALTS().filter(a=>a.god===g&&COL.owned[a.name]).length, tot=d.bsides.length;
+  const base=[];const seen=new Set();for(const x of d.cards)if(!seen.has(x.name)){seen.add(x.name);base.push(x)}
+  const pick=new Set(COL.deck[g]||[]);
+  $('colov').innerHTML=`<div class="top"><h2>COLLECTION</h2><div class="ashc"><i></i>${COL.ash} ASH</div>
+    <button class="cbtn" ${COL.sealed.length?'':'disabled'} onclick="openOffer()">OPEN OFFERINGS (${COL.sealed.length})</button>
+    <span style="color:var(--mute);font-weight:700;letter-spacing:1px">EMBERS ${COL.embers}/3</span>
+    <button class="cbtn dark x" onclick="closeCol()">BACK</button></div>
+  <div class="tabs">${GODS.filter(x=>x.ok).map(x=>`<div class="tab${x.n===g?' on':''}" style="border-color:${x.c}" onclick="COLGOD='${x.n.replace(/'/g,"\\'")}';drawCol()"><img src="${gimg(x.n)}" alt="${esc(x.n)}"><b>${mlv(COL.mxp[x.n])}</b></div>`).join('')}</div>
+  <div class="gbar"><span class="nm" style="color:${c}">${esc(g.toUpperCase())}</span><span>MASTERY LV ${lv}</span><div class="mx"><div style="width:${lv>=10?100:xp%100}%;background:${c}"></div></div>
+    <span>${rec[0]}W · ${rec[1]}L</span><span>ALTERNATES ${owned}/${tot}</span><span style="margin-left:auto">TAP A CARD TO PUT IT IN YOUR DECK</span></div>
+  <div class="grid">${base.map(b=>{const a=PANTHEON.ALT[b.name], has=a&&COL.owned[a.name], R=a?rar(a):'C', usingB=has&&pick.has(b.name), gd=has&&COL.gild[a.name];
+    return `<div class="pair"><div class="cs">
+      <div class="slot${!usingB?' pick':''}" onclick="setAlt('${b.name.replace(/'/g,"\\'")}',false)"><span class="tag">A</span><div>${cardHTML(b,c)}</div></div>
+      <div class="slot${usingB?' pick':''}${has?'':' lock'}${gd?' gild':''}" ${has?`onclick="setAlt('${b.name.replace(/'/g,"\\'")}',true)"`:''}><span class="tag b">B</span><div>${a?cardHTML(a,c):''}</div>
+        ${has?'':`<div class="lk">LOCKED<br><span class="rar rar${R}">${RARN[R]}</span><button class="cbtn" ${COL.ash>=COST[R]?'':'disabled'} onclick="event.stopPropagation();craft('${a.name.replace(/'/g,"\\'")}','${R}')">CRAFT · ${COST[R]} ASH</button></div>`}</div>
+    </div></div>`}).join('')}</div>`;
+}
+function setAlt(name,b){const g=COLGOD, s=new Set(COL.deck[g]||[]); if(b)s.add(name); else s.delete(name); COL.deck[g]=[...s]; colSave(); sfx('click'); drawCol();}
+function craft(an,R){if(COL.ash<COST[R]||COL.owned[an])return; COL.ash-=COST[R]; COL.owned[an]=1; colSave(); sfx('swell'); buzz([30,30,90]); drawCol();}
 
 // ---------------------------------------------------------------- god voices
 const VOICE={

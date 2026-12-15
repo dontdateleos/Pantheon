@@ -111,7 +111,8 @@ class Game {
     if (K.THREE_BLESS) this.bl = this.bl.map(x => x.length === 4 ? x.filter((b, i) => i !== 2) : x);
     this.charges = [0, 0]; this.deck = []; this.hand = [[], []];
     for (const p of [0, 1]) {
-      const cards = []; for (const c of GODS[this.gods[p]].cards) { const n = c.copies === undefined ? 2 : c.copies; for (let i = 0; i < n; i++) cards.push(c); }
+      const sw = opts && opts.alts && opts.alts[p] ? opts.alts[p] : null;   // the B sides this player chose to bring
+      const cards = []; for (const c of GODS[this.gods[p]].cards) { const cc = sw && sw.includes(c.name) && ALT[c.name] ? ALT[c.name] : c; const n = c.copies === undefined ? 2 : c.copies; for (let i = 0; i < n; i++) cards.push(cc); }
       this.r.shuffle(cards); this.deck.push(cards);
       for (let i = 0; i < 5; i++) this.hand[p].push(this.deck[p].pop());
     }
@@ -1059,13 +1060,14 @@ function smart_turn(g, p) {
 }
 
 // ================================================================ init
+let ALT = {};
 function init(data) {
-  DATA = data; GODS = {}; for (const g of data.gods) GODS[g.god] = g;
+  DATA = data; GODS = {}; ALT = {}; for (const g of data.gods) { GODS[g.god] = g; for (const a of g.bsides || []) ALT[a.alt_of] = a; }
   for (const g of data.gods) { for (const c of g.cards) if (c.type !== 'Follower' && !SPELL[c.name] && !c.fx) throw new Error('no handler: ' + c.name);
     for (const b of g.blessings) if (!BLESS[b.name]) throw new Error('no blessing: ' + b.name); }
 }
 
-const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; },
+const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; }, get ALT() { return ALT; },
   STYLE, PERSONA, smart: { score, divine_cost, cast_blessing, do_ascend, exec_plan, plans, determinize, rollout, smart_turn, W }, util: { maxBy, minBy, sortBy, sum, truthy, cmp } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PANTHEON = api;
 })(typeof window !== 'undefined' ? window : globalThis);

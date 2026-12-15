@@ -1,0 +1,149 @@
+"""Rotating Mid Bosses (v1.1 test). One boss per game, revealed at the start, arrives in the Centre lane.
+Each boss acts every round while it stands, and pays its own bounty to whoever lands the kill.
+Plug-in: import after sim (and smartbot); set FORCE to test one boss, or leave None for random.
+"""
+import random
+import sim
+from sim import Game, Unit, LANES
+
+BOSSES = {
+    "mayor": dict(name="The Night Mayor", atk=3, hp=8, act="Curfew: Start of each round: the player with more Followers on the board loses 1 Faith.", reward="+2 Devotion and +2 Faith next round."),
+    "ferry": dict(name="The Ferryman", atk=2, hp=9, act="Toll: End of each round: the weakest Follower in the Centre lane takes 1 damage.", reward="+1 Devotion and a 2/2 Shade chip in your empty Centre square."),
+    "teller": dict(name="Madame Moira", atk=2, hp=8, act="Ill Omen: Start of each round: the player with more Devotion is cursed. Their Blessings cost 1 more this round.", reward="+2 Devotion and draw 2."),
+    "debt": dict(name="The Debt Collector", atk=4, hp=7, act="Collections: End of each round: the player with fewer Followers in the Centre lane takes 1 damage to their God (no one on a tie).", reward="+3 Devotion."),
+    "singer": dict(name="The Torch Singer", atk=3, hp=7, act="Lullaby: Start of each clash: the highest-Attack Follower in the Left or Right lane gets -2 Attack for that clash.", reward="+2 Devotion and draw 1."),
+}
+KINDS = list(BOSSES)
+FORCE = None          # e.g. "mayor" to test one boss; None = random per game
+ARRIVE = None         # override sim.BOSS_FROM if set
+SCALE = {}
+CENTRE_ONLY = True
+SINGER_MODE = "flank"
+DEBT_MODE = "fewer"      # "empty": no Follower in Centre; "fewer": the player with fewer Centre Followers
+FERRY_DMG = 1
+SINGER_REWARD = "draw"   # "atk" or "draw"
+SINGER_HIT = 2           # "stun" or a number: Attack lost for the clash
+
+_init = Game.__init__
+def __init__(self, *a, **k):
+    _init(self, *a, **k)
+    self.boss_kind = FORCE or self.r.choice(KINDS)
+    self.bless_tax = [0, 0]
+    self.boss_stats = dict(kills=[0, 0], acts=0)
+    if ARRIVE: self.boss_ready = ARRIVE
+Game.__init__ = __init__
+
+def boss_up(g):
+    nb = g.neutral[1]
+    return nb if nb and nb.get("boss") and nb["hp"] > 0 else None
+
+_start = Game.start_round
+def start_round(self):
+    _start(self)
+    nb = self.neutral[1]
+    if nb and nb.get("boss") and "kind" not in nb:
+        s = dict(BOSSES[self.boss_kind]); s.update(SCALE.get(self.boss_kind, {}))
+        nb.update(kind=self.boss_kind, atk=s["atk"], hp=s["hp"])
+    self.bless_tax = [0, 0]
+    nb = boss_up(self)
+    if not nb: return
+    k = nb["kind"]
+    if k == "mayor":
+        n = [len(self.units(p)) for p in (0, 1)]
+        if n[0] != n[1]:
+            p = 0 if n[0] > n[1] else 1
+            self.faith[p] = max(0, self.faith[p] - 1); self.boss_stats["acts"] += 1
+    elif k == "teller":
+        if self.dev[0] != self.dev[1]:
+            p = 0 if self.dev[0] > self.dev[1] else 1
+            self.bless_tax[p] = 1; self.boss_stats["acts"] += 1
+Game.start_round = start_round
+
+_clash = Game.clash
+def clash(self, order):
+    nb = boss_up(self)
+    if nb and nb["kind"] == "singer" and SINGER_MODE == "leader":
+        if self.godhp[0] != self.godhp[1]:
+            p = 0 if self.godhp[0] > self.godhp[1] else 1
+            for u in self.units(p): u.tatk -= 1
+            self.boss_stats["acts"] += 1
+    elif nb and nb["kind"] == "singer":
+        pool = (lambda p: self.units(p, 1)) if SINGER_MODE == "centre" else (lambda p: [x for x in self.units(p) if x.l != 1])
+        us = [u for p in (0, 1) for u in pool(p) if u.a > 0 and not u.stun]
+        if us:
+            top = max(u.a for u in us)
+            u = self.r.choice([x for x in us if x.a == top]); self.boss_stats["acts"] += 1
+            if SINGER_HIT == "stun": u.stun = max(u.stun, 1)
+            else: u.tatk -= SINGER_HIT
+    _clash(self, order)
+Game.clash = clash
+
+_end = Game.end_round
+def end_round(self):
+    nb = boss_up(self)
+    if nb and self.winner is None:
+        k = nb["kind"]
+        if k == "ferry":
+            us = [u for p in (0, 1) for u in (self.units(p, 1) if CENTRE_ONLY else self.units(p))]
+            if us:
+                lo = min(u.hp for u in us)
+                u = self.r.choice([x for x in us if x.hp == lo]); self.damage(u, FERRY_DMG, "effect", None); self.boss_stats["acts"] += 1
+        elif k == "debt":
+            if DEBT_MODE == "fewer":
+                n = [len(self.units(p, 1)) for p in (0, 1)]
+                if n[0] != n[1]:
+                    p = 0 if n[0] < n[1] else 1; self.god_damage(p, 1); self.boss_stats["acts"] += 1
+            else:
+                for p in (0, 1):
+                    if not self.units(p, 1): self.god_damage(p, 1); self.boss_stats["acts"] += 1
+    _end(self)
+Game.end_round = end_round
+
+_bounty = Game.bounty
+def bounty(self, p, u, nb, l):
+    if nb.get("bounty") != "boss":
+        return _bounty(self, p, u, nb, l)
+    self.neutral[l] = None
+    self.boss_ready = self.round + sim.BOSS_RESPAWN
+    self.boss_stats["kills"][p] += 1
+    k = nb.get("kind", "mayor")
+    if k == "mayor": self.gain_dev(p, 2); self.faith_next[p] += 2
+    elif k == "ferry":
+        self.gain_dev(p, 1)
+        for s in (0, 1):
+            if self.board[p][l][s] is None:
+                self.summon(p, l, s, Unit("Shade", 0, 2, 2, [], p)); break
+    elif k == "teller": self.gain_dev(p, 2); self.draw(p); self.draw(p)
+    elif k == "debt": self.gain_dev(p, 3)
+    elif k == "singer":
+        self.gain_dev(p, 2)
+        if SINGER_REWARD == "draw": self.draw(p)
+        else:
+            for x in self.units(p, l): x.atk += 1
+Game.bounty = bounty
+
+# Blessing tax (Madame Moira): pay the curse by holding back Devotion while the bot chooses.
+_b3 = Game.bot_blessing3
+def bot_blessing3(self, p):
+    t = self.bless_tax[p]
+    if not t: return _b3(self, p)
+    if self.dev[p] < t: return
+    before = self.dev[p]; self.dev[p] -= t
+    _b3(self, p)
+    if self.dev[p] == before - t: self.dev[p] += t    # nothing cast: give it back
+Game.bot_blessing3 = bot_blessing3
+
+try:
+    import smartbot
+    _cb = smartbot.cast_blessing
+    def cast_blessing(g, p, i):
+        t = getattr(g, "bless_tax", [0, 0])[p]
+        if not t: return _cb(g, p, i)
+        if g.dev[p] < t: return False
+        g.dev[p] -= t
+        ok = _cb(g, p, i)
+        if not ok: g.dev[p] += t
+        return ok
+    smartbot.cast_blessing = cast_blessing
+except ImportError:
+    pass

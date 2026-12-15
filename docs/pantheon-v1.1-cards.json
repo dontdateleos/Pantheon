@@ -410,7 +410,237 @@
     "smart_wr": 53.1,
     "skill_payoff": 7,
     "skill_label": "Medium"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Oyo Militia ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Oyo Militia",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "cast_smite",
+       "do": "buff_self",
+       "a": 1
+      }
+     ],
+     "effect": "Whenever you cast a Smite in this lane, this gains +1/+0 permanently."
+    },
+    {
+     "name": "Batá Drummer ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Batá Drummer",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "cast_smite",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Whenever you cast a Smite in this lane, gain +1 Devotion."
+    },
+    {
+     "name": "Storm Acolyte ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Storm Acolyte",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Oyo Stormguard ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Oyo Stormguard",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "clash_start",
+       "do": "tbuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "At the start of each clash, your Front Follower in this lane gains +1 Attack this round."
+    },
+    {
+     "name": "Thunder Priest of Kòso ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Thunder Priest of Kòso",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "debuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, the enemy Front Follower in this lane loses 1 Attack."
+    },
+    {
+     "name": "Royal Thunderbearer ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 4,
+     "hp": 4,
+     "alt_of": "Royal Thunderbearer",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "death",
+       "do": "dmg_front",
+       "n": 2
+      }
+     ],
+     "effect": "When this dies, deal 2 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Sacred Flame ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Sacred Flame",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Royalty of Oyo ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Royalty of Oyo",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +2/+0 permanently.",
+     "untargeted": false
+    },
+    {
+     "name": "Bolt from the Blue ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Bolt from the Blue",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      },
+      {
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane and every enemy Follower in this lane loses 1 Attack.",
+     "untargeted": false
+    },
+    {
+     "name": "Scorched Earth ✦",
+     "type": "Smite",
+     "faith": 4,
+     "alt_of": "Scorched Earth",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 4
+      }
+     ],
+     "effect": "Deal 4 damage to the enemy Front Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Aganju, the Volcano ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 4,
+     "hp": 4,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Aganju, the Volcano",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "shrine",
+       "n": 2
+      },
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, deal 2 damage to the enemy Shrine in this lane and deal 2 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Thunderstone of Shango ✦",
+     "type": "Smite",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Thunderstone of Shango",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 5
+      },
+      {
+       "do": "shrine",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 5 damage to the enemy Front Follower in this lane and deal 2 damage to the enemy Shrine in this lane.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Týr",
@@ -781,7 +1011,234 @@
     "smart_wr": 57.7,
     "skill_payoff": -1,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Einherjar Recruit ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Einherjar Recruit",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "death",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, gain +1 Devotion."
+    },
+    {
+     "name": "Shieldmaiden ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Shieldmaiden",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Oath-Sworn Thrall ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Oath-Sworn Thrall",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "buff_ally",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "On deploy, give another allied Follower in this lane +1/+1."
+    },
+    {
+     "name": "Spearwall Huscarl ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Spearwall Huscarl",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "effect": ""
+    },
+    {
+     "name": "Lawspeaker of the Thing ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 3,
+     "alt_of": "Lawspeaker of the Thing",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "heal_lane",
+       "n": 1
+      }
+     ],
+     "effect": "When this survives a clash, heal your Followers in this lane by 1."
+    },
+    {
+     "name": "Iron Jarl ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Iron Jarl",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "shield_ally"
+      }
+     ],
+     "effect": "On deploy, give another allied Follower in this lane Shield."
+    },
+    {
+     "name": "Rune of Warding ✦",
+     "type": "Boon",
+     "faith": 1,
+     "alt_of": "Rune of Warding",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "heal_front",
+       "n": 4
+      },
+      {
+       "do": "tbuff_front",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Heal your Front Follower in this lane by 4 and your Front Follower in this lane gains +1 Attack this round and gain +1 Devotion.",
+     "untargeted": false
+    },
+    {
+     "name": "Mead of Valour ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Mead of Valour",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card.",
+     "untargeted": true
+    },
+    {
+     "name": "Týr's Judgement ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Týr's Judgement",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      },
+      {
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane and every enemy Follower in this lane loses 1 Attack.",
+     "untargeted": false
+    },
+    {
+     "name": "Gleipnir Snare ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Gleipnir Snare",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Víðarr, the Silent ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 4,
+     "hp": 4,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Víðarr, the Silent",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "buff_lane",
+       "a": 1,
+       "h": 2
+      }
+     ],
+     "effect": "On deploy, your Followers in this lane gain +1/+2 permanently."
+    },
+    {
+     "name": "Oath of Týr ✦",
+     "type": "Boon",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Oath of Týr",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 3,
+       "h": 1
+      },
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Your Followers in this lane gain +3/+1 permanently and draw 1 card.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Baron Samedi",
@@ -1142,7 +1599,235 @@
     "smart_wr": 46.2,
     "skill_payoff": -4,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Crossroads Runner ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Crossroads Runner",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "death",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, gain +1 Devotion."
+    },
+    {
+     "name": "Ghede Jazzman ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Ghede Jazzman",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "death",
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, draw 1 card."
+    },
+    {
+     "name": "Candle-Keeper Mambo ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Candle-Keeper Mambo",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "death",
+       "do": "dmg_front",
+       "n": 2
+      }
+     ],
+     "effect": "When this dies, deal 2 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Graveyard Digger ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Graveyard Digger",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "ally_death",
+       "do": "buff_self",
+       "a": 1
+      }
+     ],
+     "effect": "Whenever another allied Follower in this lane dies, this gains +1/+0 permanently."
+    },
+    {
+     "name": "Bokor Hex-Doctor ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Bokor Hex-Doctor",
+     "alternate": true,
+     "keywords": [
+      "Veiled"
+     ],
+     "fx": [
+      {
+       "on": "death",
+       "do": "clone",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, summon a Hair Clone in another lane."
+    },
+    {
+     "name": "Ghede Nibo, First of the Dead ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 4,
+     "hp": 4,
+     "alt_of": "Ghede Nibo, First of the Dead",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "debuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, the enemy Front Follower in this lane loses 1 Attack."
+    },
+    {
+     "name": "Last Dance at the Crossroads ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Last Dance at the Crossroads",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card.",
+     "untargeted": true
+    },
+    {
+     "name": "Spiced Offering ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Spiced Offering",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +2/+0 permanently.",
+     "untargeted": false
+    },
+    {
+     "name": "Jinx of the Baron ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Jinx of the Baron",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      },
+      {
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane and every enemy Follower in this lane loses 1 Attack.",
+     "untargeted": false
+    },
+    {
+     "name": "Six Feet Under ✦",
+     "type": "Smite",
+     "faith": 4,
+     "alt_of": "Six Feet Under",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 3
+      },
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 3 damage to every enemy Follower in this lane and draw 1 card.",
+     "untargeted": false
+    },
+    {
+     "name": "Maman Brigitte ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 6,
+     "hp": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Maman Brigitte",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "on": "deploy",
+       "do": "dev",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, draw 1 card and gain +2 Devotion."
+    },
+    {
+     "name": "Danse Macabre ✦",
+     "type": "Smite",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Danse Macabre",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 3
+      },
+      {
+       "do": "shrine",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 3 damage to the enemy Front Follower in this lane and deal 2 damage to the enemy Shrine in this lane.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Hecate",
@@ -1500,7 +2185,235 @@
     "smart_wr": 54.6,
     "skill_payoff": 0,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Torchbearer Initiate ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Torchbearer Initiate",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "cast_smite",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Whenever you cast a Smite in this lane, gain +1 Devotion."
+    },
+    {
+     "name": "Torch-Warden ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Torch-Warden",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Hound of Hecate ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 3,
+     "alt_of": "Hound of Hecate",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, every enemy Follower in this lane loses 1 Attack."
+    },
+    {
+     "name": "Lampad Invoker ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Lampad Invoker",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, gain +1 Devotion."
+    },
+    {
+     "name": "Gatekeeper of the Crossroads ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Gatekeeper of the Crossroads",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "cast_smite",
+       "do": "buff_self",
+       "a": 1
+      }
+     ],
+     "effect": "Whenever you cast a Smite in this lane, this gains +1/+0 permanently."
+    },
+    {
+     "name": "Moonlit Ward ✦",
+     "type": "Boon",
+     "faith": 1,
+     "alt_of": "Moonlit Ward",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 0,
+       "h": 1
+      },
+      {
+       "do": "shield_back"
+      }
+     ],
+     "effect": "Your Followers in this lane gain +0/+1 permanently and give your Back Follower in this lane Shield.",
+     "untargeted": false
+    },
+    {
+     "name": "Witch's Insight ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Witch's Insight",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 1
+      }
+     ],
+     "effect": "Your Followers in this lane gain +1/+0 permanently.",
+     "untargeted": false
+    },
+    {
+     "name": "Hex Bolt ✦",
+     "type": "Smite",
+     "faith": 1,
+     "alt_of": "Hex Bolt",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Echoing Curse ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Echoing Curse",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to the enemy Front Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Gates of Hades ✦",
+     "type": "Smite",
+     "faith": 4,
+     "alt_of": "Gates of Hades",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 6
+      },
+      {
+       "do": "dmg_back",
+       "n": 3
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 6 damage to the enemy Front Follower in this lane and deal 3 damage to the enemy Back Follower in this lane and gain +1 Devotion.",
+     "untargeted": false
+    },
+    {
+     "name": "Empusa, Night-Hunter ✦",
+     "type": "Follower",
+     "faith": 6,
+     "atk": 5,
+     "hp": 4,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Empusa, Night-Hunter",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, deal 2 damage to every enemy Follower in this lane."
+    },
+    {
+     "name": "Gate of the Underworld ✦",
+     "type": "Smite",
+     "faith": 7,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Gate of the Underworld",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 4
+      },
+      {
+       "do": "shrine",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 4 damage to every enemy Follower in this lane and deal 1 damage to the enemy Shrine in this lane.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Anansi",
@@ -1878,7 +2791,242 @@
     "smart_wr": 50.8,
     "skill_payoff": 3,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Shadow Weaver ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Shadow Weaver",
+     "alternate": true,
+     "keywords": [
+      "Veiled"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "debuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, the enemy Front Follower in this lane loses 1 Attack."
+    },
+    {
+     "name": "Web Lurker ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Web Lurker",
+     "alternate": true,
+     "keywords": [
+      "Veiled"
+     ],
+     "fx": [
+      {
+       "on": "death",
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, draw 1 card."
+    },
+    {
+     "name": "Kwaku the Trickster ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 3,
+     "alt_of": "Kwaku the Trickster",
+     "alternate": true,
+     "keywords": [
+      "Veiled"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, draw 1 card."
+    },
+    {
+     "name": "Silk Assassin ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Silk Assassin",
+     "alternate": true,
+     "keywords": [
+      "Veiled",
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Golden Stool Guard ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 4,
+     "hp": 3,
+     "alt_of": "Golden Stool Guard",
+     "alternate": true,
+     "keywords": [
+      "Veiled"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, gain +1 Devotion."
+    },
+    {
+     "name": "Silk Ambush ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Silk Ambush",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card.",
+     "untargeted": true
+    },
+    {
+     "name": "Spun Disguise ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Spun Disguise",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Sticky Snare ✦",
+     "type": "Smite",
+     "faith": 1,
+     "alt_of": "Sticky Snare",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Osebo's Fall ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Osebo's Fall",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      },
+      {
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane and every enemy Follower in this lane loses 1 Attack.",
+     "untargeted": false
+    },
+    {
+     "name": "Onini's Coil ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Onini's Coil",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Ntikuma, Son of Anansi ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 4,
+     "hp": 3,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Ntikuma, Son of Anansi",
+     "alternate": true,
+     "keywords": [
+      "Veiled",
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "on": "deploy",
+       "do": "dev",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, draw 1 card and gain +2 Devotion."
+    },
+    {
+     "name": "Web of All Stories ✦",
+     "type": "Smite",
+     "faith": 5,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Web of All Stories",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 4
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 4 damage to every enemy Follower in this lane and gain +1 Devotion.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Hermes",
@@ -2262,7 +3410,251 @@
     "smart_wr": 49.2,
     "skill_payoff": -3,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Pheidippides, the Runner ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 4,
+     "hp": 4,
+     "alt_of": "Pheidippides, the Runner",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, draw 1 card."
+    },
+    {
+     "name": "Courier of Olympus ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Courier of Olympus",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Cattle Thief ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Cattle Thief",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this survives a clash, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Herald of the Games ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Herald of the Games",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Peltast Skirmisher ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Peltast Skirmisher",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_back",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Back Follower in this lane."
+    },
+    {
+     "name": "Olympian Messenger ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Olympian Messenger",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Winged Strike ✦",
+     "type": "Boon",
+     "faith": 1,
+     "alt_of": "Winged Strike",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "heal_front",
+       "n": 3
+      },
+      {
+       "do": "tbuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "Heal your Front Follower in this lane by 3 and your Front Follower in this lane gains +1 Attack this round.",
+     "untargeted": false
+    },
+    {
+     "name": "Gift of Speed ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Gift of Speed",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Trickster's Detour ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Trickster's Detour",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      },
+      {
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane and every enemy Follower in this lane loses 1 Attack.",
+     "untargeted": false
+    },
+    {
+     "name": "Argus Slain ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Argus Slain",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Autolycus, Prince of Thieves ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 3,
+     "hp": 3,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Autolycus, Prince of Thieves",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      },
+      {
+       "on": "kill",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently and gain +1 Devotion."
+    },
+    {
+     "name": "Golden Caduceus ✦",
+     "type": "Boon",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Golden Caduceus",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 3,
+       "h": 1
+      },
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Your Followers in this lane gain +3/+1 permanently and draw 1 card.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Hou Yi",
@@ -2642,7 +4034,233 @@
     "smart_wr": 50.8,
     "skill_payoff": 22,
     "skill_label": "High"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Jade Spearman ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Jade Spearman",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "effect": ""
+    },
+    {
+     "name": "Moon Lancer ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Moon Lancer",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_back",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Back Follower in this lane."
+    },
+    {
+     "name": "Xia Shieldbearer ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Xia Shieldbearer",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Sun-Shot Archer ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Sun-Shot Archer",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, gain +1 Devotion."
+    },
+    {
+     "name": "Jade Siege Crossbow ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Jade Siege Crossbow",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this survives a clash, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Feng Meng, the Apprentice ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Feng Meng, the Apprentice",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "shrine",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Shrine in this lane."
+    },
+    {
+     "name": "Elixir Fragment ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Elixir Fragment",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card.",
+     "untargeted": true
+    },
+    {
+     "name": "Bowstring of Heaven ✦",
+     "type": "Boon",
+     "faith": 3,
+     "alt_of": "Bowstring of Heaven",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "h": 1
+      },
+      {
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +0/+1 permanently and heal your Followers in this lane by 2.",
+     "untargeted": false
+    },
+    {
+     "name": "Sunfall Volley ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Sunfall Volley",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Fengxi's Bane ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Fengxi's Bane",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Sentinel of the Moon Palace ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 3,
+     "hp": 3,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Sentinel of the Moon Palace",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "shrine",
+       "n": 2
+      },
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, deal 2 damage to the enemy Shrine in this lane and deal 2 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "The Last Sun ✦",
+     "type": "Smite",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "The Last Sun",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 4
+      },
+      {
+       "do": "shrine",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 4 damage to every enemy Follower in this lane and deal 1 damage to the enemy Shrine in this lane.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Sekhmet",
@@ -3015,7 +4633,234 @@
     "smart_wr": 49.2,
     "skill_payoff": 3,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Desert Sun-Scout ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Desert Sun-Scout",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Searing Acolyte ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Searing Acolyte",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, gain +1 Devotion."
+    },
+    {
+     "name": "Temple Lion-Guard ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Temple Lion-Guard",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Crimson Sun-Priestess ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Crimson Sun-Priestess",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to every enemy Follower in this lane."
+    },
+    {
+     "name": "Khepri Marksman ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Khepri Marksman",
+     "alternate": true,
+     "keywords": [
+      "Ranged",
+      "Overwhelm"
+     ],
+     "effect": ""
+    },
+    {
+     "name": "Avatar of the Desert Sun ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Avatar of the Desert Sun",
+     "alternate": true,
+     "keywords": [
+      "Ranged"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, deal 2 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Mirage Veil ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Mirage Veil",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Blood of the Sun ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Blood of the Sun",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +2/+0 permanently.",
+     "untargeted": false
+    },
+    {
+     "name": "Sunstroke ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Sunstroke",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      },
+      {
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane and every enemy Follower in this lane loses 1 Attack.",
+     "untargeted": false
+    },
+    {
+     "name": "Pillar of Noon ✦",
+     "type": "Smite",
+     "faith": 4,
+     "alt_of": "Pillar of Noon",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 3
+      },
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 3 damage to every enemy Follower in this lane and draw 1 card.",
+     "untargeted": false
+    },
+    {
+     "name": "Lioness of the Burning Sands ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 5,
+     "hp": 5,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Lioness of the Burning Sands",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, deal 2 damage to every enemy Follower in this lane."
+    },
+    {
+     "name": "Eye of Ra ✦",
+     "type": "Smite",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Eye of Ra",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 3
+      },
+      {
+       "do": "shrine",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 3 damage to the enemy Front Follower in this lane and deal 2 damage to the enemy Shrine in this lane.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Amaterasu",
@@ -3398,7 +5243,231 @@
     "smart_wr": 44.6,
     "skill_payoff": -7,
     "skill_label": "Negative"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Shrine Maiden ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Shrine Maiden",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, heal your Followers in this lane by 2."
+    },
+    {
+     "name": "Torii Guardian ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Torii Guardian",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "heal_lane",
+       "n": 1
+      }
+     ],
+     "effect": "When this survives a clash, heal your Followers in this lane by 1."
+    },
+    {
+     "name": "Sun Priestess ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Sun Priestess",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "shield_ally"
+      }
+     ],
+     "effect": "On deploy, give another allied Follower in this lane Shield."
+    },
+    {
+     "name": "Yata Mirror-Bearer ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Yata Mirror-Bearer",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this survives a clash, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Imperial Sun Samurai ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 5,
+     "hp": 4,
+     "alt_of": "Imperial Sun Samurai",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "death",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, gain +1 Devotion."
+    },
+    {
+     "name": "Sun-Blessed Ronin ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Sun-Blessed Ronin",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "effect": ""
+    },
+    {
+     "name": "Sacred Sake ✦",
+     "type": "Boon",
+     "faith": 1,
+     "alt_of": "Sacred Sake",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "heal_front",
+       "n": 1
+      }
+     ],
+     "effect": "Heal your Front Follower in this lane by 1.",
+     "untargeted": false
+    },
+    {
+     "name": "Eight-Span Mirror ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Eight-Span Mirror",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Blessing of the Sun ✦",
+     "type": "Boon",
+     "faith": 3,
+     "alt_of": "Blessing of the Sun",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "h": 3
+      },
+      {
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +0/+3 permanently and heal your Followers in this lane by 2.",
+     "untargeted": false
+    },
+    {
+     "name": "Blinding Dawn ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Blinding Dawn",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Ame-no-Uzume, Dawn Dancer ✦",
+     "type": "Follower",
+     "faith": 6,
+     "atk": 3,
+     "hp": 4,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Ame-no-Uzume, Dawn Dancer",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "buff_lane",
+       "a": 1,
+       "h": 2
+      }
+     ],
+     "effect": "On deploy, your Followers in this lane gain +1/+2 permanently."
+    },
+    {
+     "name": "Light Returns to the World ✦",
+     "type": "Boon",
+     "faith": 7,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Light Returns to the World",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 3,
+       "h": 1
+      },
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Your Followers in this lane gain +3/+1 permanently and draw 1 card.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Dionysus",
@@ -3769,7 +5838,233 @@
     "smart_wr": 50.0,
     "skill_payoff": -5,
     "skill_label": "Negative"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Speakeasy Busboy ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Speakeasy Busboy",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, heal your Followers in this lane by 2."
+    },
+    {
+     "name": "Vine-Keeper ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Vine-Keeper",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "buff_ally",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "On deploy, give another allied Follower in this lane +1/+1."
+    },
+    {
+     "name": "Cellar Sommelier ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Cellar Sommelier",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "death",
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, draw 1 card."
+    },
+    {
+     "name": "Maenad Reveler ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 3,
+     "alt_of": "Maenad Reveler",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "heal_lane",
+       "n": 1
+      }
+     ],
+     "effect": "When this survives a clash, heal your Followers in this lane by 1."
+    },
+    {
+     "name": "Jazz-House Bouncer ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Jazz-House Bouncer",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, gain +1 Devotion."
+    },
+    {
+     "name": "Master of the Vintage ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 4,
+     "hp": 4,
+     "alt_of": "Master of the Vintage",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "clash_start",
+       "do": "tbuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "At the start of each clash, your Front Follower in this lane gains +1 Attack this round."
+    },
+    {
+     "name": "Top-Shelf Ambrosia ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Top-Shelf Ambrosia",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Open Tab ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Open Tab",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +2/+0 permanently.",
+     "untargeted": false
+    },
+    {
+     "name": "Liquid Courage ✦",
+     "type": "Boon",
+     "faith": 3,
+     "alt_of": "Liquid Courage",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "h": 2
+      },
+      {
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +0/+2 permanently and heal your Followers in this lane by 2.",
+     "untargeted": false
+    },
+    {
+     "name": "Hangover Curse ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Hangover Curse",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to the enemy Front Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Silenus, the Old Satyr ✦",
+     "type": "Follower",
+     "faith": 6,
+     "atk": 5,
+     "hp": 5,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Silenus, the Old Satyr",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "buff_lane",
+       "a": 1,
+       "h": 2
+      }
+     ],
+     "effect": "On deploy, your Followers in this lane gain +1/+2 permanently."
+    },
+    {
+     "name": "Bottomless Krater ✦",
+     "type": "Boon",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Bottomless Krater",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 3,
+       "h": 1
+      },
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Your Followers in this lane gain +3/+1 permanently and draw 1 card.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Māui",
@@ -4134,7 +6429,230 @@
     "smart_wr": 50.8,
     "skill_payoff": -4,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Island Fisher ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Island Fisher",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "debuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, the enemy Front Follower in this lane loses 1 Attack."
+    },
+    {
+     "name": "Wayfinder Scout ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Wayfinder Scout",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, draw 1 card."
+    },
+    {
+     "name": "Mako Veil-Raider ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Mako Veil-Raider",
+     "alternate": true,
+     "keywords": [
+      "Veiled",
+      "Quick"
+     ],
+     "effect": ""
+    },
+    {
+     "name": "Taniwha Vanguard ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "Taniwha Vanguard",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_back",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Back Follower in this lane."
+    },
+    {
+     "name": "Hookline Warrior ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Hookline Warrior",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Tide-Runner Warrior ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Tide-Runner Warrior",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Tidechart ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Tidechart",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +2/+0 permanently.",
+     "untargeted": false
+    },
+    {
+     "name": "Fishhook Relic ✦",
+     "type": "Boon",
+     "faith": 3,
+     "alt_of": "Fishhook Relic",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "h": 3
+      },
+      {
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +0/+3 permanently and heal your Followers in this lane by 2.",
+     "untargeted": false
+    },
+    {
+     "name": "Snared Current ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Snared Current",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Kāhu Reversal ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Kāhu Reversal",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Hina of the Moon ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 3,
+     "hp": 4,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Hina of the Moon",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "on": "deploy",
+       "do": "dev",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, draw 1 card and gain +2 Devotion."
+    },
+    {
+     "name": "Manaiakalani, the Great Hook ✦",
+     "type": "Smite",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Manaiakalani, the Great Hook",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 4
+      },
+      {
+       "do": "shrine",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 4 damage to every enemy Follower in this lane and deal 1 damage to the enemy Shrine in this lane.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Quetzalcoatl",
@@ -4513,7 +7031,231 @@
     "smart_wr": 40.8,
     "skill_payoff": -12,
     "skill_label": "Negative"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Maize Farmer ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Maize Farmer",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "heal_lane",
+       "n": 1
+      }
+     ],
+     "effect": "When this survives a clash, heal your Followers in this lane by 1."
+    },
+    {
+     "name": "Wind Dancer ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 3,
+     "alt_of": "Wind Dancer",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, heal your Followers in this lane by 2."
+    },
+    {
+     "name": "Eagle Initiate ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 2,
+     "alt_of": "Eagle Initiate",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this survives a clash, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Jaguar Warrior ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Jaguar Warrior",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "buff_ally",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "On deploy, give another allied Follower in this lane +1/+1."
+    },
+    {
+     "name": "Plumed Shieldbearer ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 4,
+     "hp": 3,
+     "alt_of": "Plumed Shieldbearer",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "shield_ally"
+      }
+     ],
+     "effect": "On deploy, give another allied Follower in this lane Shield."
+    },
+    {
+     "name": "Serpent of the Fifth Sun ✦",
+     "type": "Follower",
+     "faith": 6,
+     "atk": 4,
+     "hp": 5,
+     "alt_of": "Serpent of the Fifth Sun",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "death",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, gain +1 Devotion."
+    },
+    {
+     "name": "Cacao Offering ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Cacao Offering",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Wind of Renewal ✦",
+     "type": "Boon",
+     "faith": 3,
+     "alt_of": "Wind of Renewal",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "h": 2
+      },
+      {
+       "do": "heal_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +0/+2 permanently and heal your Followers in this lane by 2.",
+     "untargeted": false
+    },
+    {
+     "name": "Obsidian Gale ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Obsidian Gale",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Tezcatlipoca's Mirror ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Tezcatlipoca's Mirror",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Xolotl, the Evening Star ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 4,
+     "hp": 4,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Xolotl, the Evening Star",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "buff_lane",
+       "a": 1,
+       "h": 2
+      }
+     ],
+     "effect": "On deploy, your Followers in this lane gain +1/+2 permanently."
+    },
+    {
+     "name": "Fifth Sun Rising ✦",
+     "type": "Boon",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Fifth Sun Rising",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 3,
+       "h": 1
+      }
+     ],
+     "effect": "Your Followers in this lane gain +3/+1 permanently.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Baba Yaga",
@@ -4894,7 +7636,233 @@
     "smart_wr": 50.8,
     "skill_payoff": 2,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Forest Crow-Scout ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Forest Crow-Scout",
+     "alternate": true,
+     "keywords": [
+      "Veiled"
+     ],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, gain +1 Devotion."
+    },
+    {
+     "name": "Lantern-Bearer Imp ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Lantern-Bearer Imp",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "death",
+       "do": "dmg_front",
+       "n": 2
+      }
+     ],
+     "effect": "When this dies, deal 2 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Pawnshop Broker ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Pawnshop Broker",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, gain +1 Devotion."
+    },
+    {
+     "name": "Iron-Toothed Hagling ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 2,
+     "hp": 2,
+     "alt_of": "Iron-Toothed Hagling",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_back",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Back Follower in this lane."
+    },
+    {
+     "name": "Mortar & Pestle Golem ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 4,
+     "hp": 4,
+     "alt_of": "Mortar & Pestle Golem",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "debuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, the enemy Front Follower in this lane loses 1 Attack."
+    },
+    {
+     "name": "Witch's Bargain ✦",
+     "type": "Boon",
+     "faith": 1,
+     "alt_of": "Witch's Bargain",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "heal_front",
+       "n": 2
+      },
+      {
+       "do": "tbuff_front",
+       "n": 1
+      }
+     ],
+     "effect": "Heal your Front Follower in this lane by 2 and your Front Follower in this lane gains +1 Attack this round.",
+     "untargeted": false
+    },
+    {
+     "name": "Stolen Blessing ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Stolen Blessing",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card.",
+     "untargeted": true
+    },
+    {
+     "name": "Cursed Heirloom ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Cursed Heirloom",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      },
+      {
+       "do": "debuff_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane and every enemy Follower in this lane loses 1 Attack.",
+     "untargeted": false
+    },
+    {
+     "name": "Swamp Mire ✦",
+     "type": "Smite",
+     "faith": 2,
+     "alt_of": "Swamp Mire",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 1 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Bone-Fence Hex ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Bone-Fence Hex",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Koschei the Deathless ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 7,
+     "hp": 7,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Koschei the Deathless",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "On deploy, deal 2 damage to every enemy Follower in this lane."
+    },
+    {
+     "name": "The Iron Oven ✦",
+     "type": "Smite",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "The Iron Oven",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 4
+      },
+      {
+       "do": "shrine",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Deal 4 damage to every enemy Follower in this lane and deal 1 damage to the enemy Shrine in this lane and gain +1 Devotion.",
+     "untargeted": false
+    }
+   ]
   },
   {
    "god": "Sun Wukong",
@@ -5260,7 +8228,232 @@
     "smart_wr": 51.5,
     "skill_payoff": 0,
     "skill_label": "Low"
-   }
+   },
+   "bsides": [
+    {
+     "name": "Hair-Pluck Clone ✦",
+     "type": "Follower",
+     "faith": 1,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Hair-Pluck Clone",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Flower-Fruit Scout ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 1,
+     "hp": 1,
+     "alt_of": "Flower-Fruit Scout",
+     "alternate": true,
+     "keywords": [
+      "Quick"
+     ],
+     "effect": ""
+    },
+    {
+     "name": "Cloud-Tumble Acolyte ✦",
+     "type": "Follower",
+     "faith": 2,
+     "atk": 2,
+     "hp": 1,
+     "alt_of": "Cloud-Tumble Acolyte",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "clone",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, summon a Hair Clone in another lane."
+    },
+    {
+     "name": "72-Forms Trickster ✦",
+     "type": "Follower",
+     "faith": 3,
+     "atk": 3,
+     "hp": 2,
+     "alt_of": "72-Forms Trickster",
+     "alternate": true,
+     "keywords": [
+      "Veiled"
+     ],
+     "fx": [
+      {
+       "on": "survive",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      }
+     ],
+     "effect": "When this survives a clash, this gains +1/+1 permanently."
+    },
+    {
+     "name": "Marshal of Huaguoshan ✦",
+     "type": "Follower",
+     "faith": 4,
+     "atk": 3,
+     "hp": 3,
+     "alt_of": "Marshal of Huaguoshan",
+     "alternate": true,
+     "keywords": [
+      "Overwhelm"
+     ],
+     "fx": [
+      {
+       "on": "deploy",
+       "do": "dmg_front",
+       "n": 1
+      }
+     ],
+     "effect": "On deploy, deal 1 damage to the enemy Front Follower in this lane."
+    },
+    {
+     "name": "Stone-Born Avatar ✦",
+     "type": "Follower",
+     "faith": 5,
+     "atk": 4,
+     "hp": 4,
+     "alt_of": "Stone-Born Avatar",
+     "alternate": true,
+     "keywords": [
+      "Shield"
+     ],
+     "fx": [
+      {
+       "on": "death",
+       "do": "clone",
+       "n": 1
+      }
+     ],
+     "effect": "When this dies, summon a Hair Clone in another lane."
+    },
+    {
+     "name": "Peaches of Immortality ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Peaches of Immortality",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "draw",
+       "n": 1
+      },
+      {
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "Draw 1 card and gain +1 Devotion.",
+     "untargeted": true
+    },
+    {
+     "name": "Cloud Leap ✦",
+     "type": "Boon",
+     "faith": 2,
+     "alt_of": "Cloud Leap",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 2
+      }
+     ],
+     "effect": "Your Followers in this lane gain +2/+0 permanently.",
+     "untargeted": false
+    },
+    {
+     "name": "Fiery Golden Eyes ✦",
+     "type": "Smite",
+     "faith": 3,
+     "alt_of": "Fiery Golden Eyes",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_lane",
+       "n": 2
+      }
+     ],
+     "effect": "Deal 2 damage to every enemy Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Heaven-Splitting Swing ✦",
+     "type": "Smite",
+     "faith": 4,
+     "alt_of": "Heaven-Splitting Swing",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "dmg_front",
+       "n": 3
+      }
+     ],
+     "effect": "Deal 3 damage to the enemy Front Follower in this lane.",
+     "untargeted": false
+    },
+    {
+     "name": "Zhu Bajie, the Pig General ✦",
+     "type": "Follower",
+     "faith": 7,
+     "atk": 7,
+     "hp": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Zhu Bajie, the Pig General",
+     "alternate": true,
+     "keywords": [],
+     "fx": [
+      {
+       "on": "kill",
+       "do": "buff_self",
+       "a": 1,
+       "h": 1
+      },
+      {
+       "on": "kill",
+       "do": "dev",
+       "n": 1
+      }
+     ],
+     "effect": "When this destroys a Follower, this gains +1/+1 permanently and gain +1 Devotion."
+    },
+    {
+     "name": "Peach Banquet of Heaven ✦",
+     "type": "Boon",
+     "faith": 6,
+     "copies": 1,
+     "legendary": true,
+     "alt_of": "Peach Banquet of Heaven",
+     "alternate": true,
+     "fx": [
+      {
+       "do": "buff_lane",
+       "a": 3,
+       "h": 1
+      },
+      {
+       "do": "draw",
+       "n": 1
+      }
+     ],
+     "effect": "Your Followers in this lane gain +3/+1 permanently and draw 1 card.",
+     "untargeted": false
+    }
+   ]
   }
  ],
  "tokens": [

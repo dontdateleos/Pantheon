@@ -1,0 +1,339 @@
+"""Pantheon demo adapter: a human plays seat 0, the bot plays seat 1, using the real rules engine (sim.py),
+the smart bot (smartbot.py) and the v1.1 Crossroads bosses (bosses.py). Every call returns JSON for the page."""
+import json, random
+import sim, smartbot, bosses
+from sim import Game, LANES, BLESS, SPELL, GODS, E
+
+HUMAN, BOT = 0, 1
+LN = ["Left", "Centre", "Right"]
+G = None          # the current game
+EV = []           # events since the last call (for the page to animate)
+CTX = {}          # per-game extras
+UNDO = []         # snapshots of the game during your turn
+
+# ---------------------------------------------------------------- logging hooks (copied games keep their own lists)
+def _wrap(table, kind):
+    for name, f in list(table.items()):
+        def w(g, p, *a, _f=f, _n=name):
+            ok = _f(g, p, *a)
+            if ok is not False and getattr(g, "_ev", None) is not None and not getattr(g, "_quiet", False):
+                g._ev.append(dict(t=kind, p=p, name=_n, lane=(a[0] if a and isinstance(a[0], int) else None)))
+            return ok
+        table[name] = w
+_wrap(BLESS, "bless"); _wrap(SPELL, "spell")
+
+def _units(g):
+    return {id(u): (u, p, l, s) for p in (0, 1) for l in LANES for s in (0, 1) for u in [g.board[p][l][s]] if u}
+
+def _snap(g):
+    return dict(units={k: (u.hp, p, l, s, u.name) for k, (u, p, l, s) in _units(g).items()},
+                shrine=[list(x) for x in g.shrine], god=list(g.godhp), dev=list(g.dev), faith=list(g.faith),
+                boss=(g.neutral[1]["hp"] if g.neutral[1] and g.neutral[1].get("boss") else None),
+                fd=[[(f["card"]["name"] if f else None) for f in g.fd[p]] for p in (0, 1)])
+
+def _diff(a, b):
+    d = dict(hits=[], died=[], born=[], shrine=[], god=[], boss=None)
+    for k, (hp, p, l, s, n) in a["units"].items():
+        if k not in b["units"]: d["died"].append(dict(p=p, l=l, s=s, name=n))
+        elif b["units"][k][0] != hp: d["hits"].append(dict(p=p, l=b["units"][k][2], s=b["units"][k][3], name=n, d=b["units"][k][0] - hp))
+    for k, (hp, p, l, s, n) in b["units"].items():
+        if k not in a["units"]: d["born"].append(dict(p=p, l=l, s=s, name=n))
+    for p in (0, 1):
+        for l in LANES:
+            if a["shrine"][p][l] != b["shrine"][p][l]: d["shrine"].append(dict(p=p, l=l, d=b["shrine"][p][l] - a["shrine"][p][l]))
+        if a["god"][p] != b["god"][p]: d["god"].append(dict(p=p, d=b["god"][p] - a["god"][p]))
+    if a["boss"] != b["boss"]: d["boss"] = dict(before=a["boss"], after=b["boss"])
+    return d
+
+_lane0 = Game.lane_clash
+def _lane_clash(self, l, order):
+    if getattr(self, "_ev", None) is None or getattr(self, "_quiet", False): return _lane0(self, l, order)
+    a = _snap(self); n0 = len(self._ev)
+    _lane0(self, l, order)
+    b = _snap(self)
+    flips = [e for e in self._ev[n0:] if e["t"] == "spell" and e.get("lane") in (None, l)]
+    named = {(e["p"], e["name"]) for e in flips}
+    for p in (0, 1):
+        n = a["fd"][p][l]
+        if n and b["fd"][p][l] != n and (p, n) not in named: flips.append(dict(t="spell", p=p, name=n, lane=l))
+    del self._ev[n0:]
+    self._ev.append(dict(t="lane", lane=l, flips=flips, view=_view(self), **_diff(a, b)))
+Game.lane_clash = _lane_clash
+
+# smart-bot look-ahead plays on copies: keep their logging quiet
+_roll0 = smartbot.rollout
+def _rollout(g, *a, **k):
+    return _roll0(g, *a, **k)
+_dc = smartbot.copy.deepcopy
+def _deepcopy(x, *a, **k):
+    c = _dc(x, *a, **k)
+    if isinstance(c, Game): c._quiet = True; c._ev = []
+    return c
+smartbot.copy.deepcopy = _deepcopy
+
+def _view(g):
+    nb = g.neutral[1] if g.neutral[1] and g.neutral[1].get("boss") else None
+    return dict(board=[[[_unit(u) if u else None for u in g.board[p][l]] for l in LANES] for p in (0, 1)],
+                shrine=[list(x) for x in g.shrine], god=list(g.godhp), boss=(nb["hp"] if nb else None),
+                fd=[[bool(f) for f in g.fd[p]] for p in (0, 1)], dev=list(g.dev))
+
+# ---------------------------------------------------------------- game flow
+def new_game(smart=True, seed=None, boss=None, you="Hecate", foe="Týr"):
+    global G
+    seed = seed if seed is not None else random.randrange(1 << 30)
+    bosses.FORCE = boss
+    smartbot.SMART = {HUMAN: False, BOT: bool(smart)}
+    sim.BANK = False
+    G = Game(you, foe, seed=seed)
+    G._ev = []; G._quiet = False
+    CTX.update(played=False, phase="human", smart=bool(smart), msg=[], seed=seed)
+    UNDO.clear()
+    _begin_round()
+    return out()
+
+def _order():
+    return (0, 1) if G.round % 2 == 1 else (1, 0)
+
+def _begin_round():
+    G.round += 1
+    had_boss = bool(G.neutral[1])
+    a = _snap(G); G.start_round(); b = _snap(G)
+    if not had_boss and G.neutral[1] and G.neutral[1].get("boss"):
+        G._ev.append(dict(t="boss_arrives", kind=G.boss_kind))
+    if a["faith"] != b["faith"] and G.neutral[1] and G.neutral[1].get("kind") == "mayor":
+        pass
+    if G.neutral[1] and G.neutral[1].get("boss") and G.neutral[1].get("kind") in ("mayor", "teller"):
+        G._ev.append(dict(t="boss_act", kind=G.neutral[1]["kind"], mayor=list(G.faith), tax=list(G.bless_tax)))
+    G._order = _order(); G._acted = []
+    CTX["played"] = False
+    if G._order[0] == BOT:
+        _bot_turn()
+        if G.winner is not None: CTX["phase"] = "over"; return
+    _human_turn_start()
+
+def _human_turn_start():
+    CTX["phase"] = "human"
+    if sim.ASCENSION and not G.asc[HUMAN] and G.dev[HUMAN] >= sim.ASC_AT:
+        CTX["phase"] = "ascend"
+
+def _bot_turn():
+    a = _snap(G); hand0 = len(G.hand[BOT]); n0 = len(G._ev)
+    G.bot_turn(BOT); G._acted.append(BOT)
+    b = _snap(G)
+    acts = []
+    for e in G._ev[n0:]:
+        if e["t"] == "bless": acts.append(f'cast {e["name"]}')
+        if e["t"] == "spell": acts.append(f'played {e["name"]}')
+    del G._ev[n0:]
+    d = _diff(a, b)
+    for x in d["born"]:
+        u = G.board[BOT][x["l"]][x["s"]]
+        nm = "a Veiled Follower" if (u is not None and u.veiled) else x["name"]
+        acts.append(f'deployed {nm} ({LN[x["l"]]} {"front" if x["s"] == 0 else "back"})')
+    for l in LANES:
+        if a["fd"][BOT][l] is None and b["fd"][BOT][l] is not None: acts.append(f"set a face-down card in the {LN[l]} lane")
+    gam = [x for x in d["god"] if x["p"] == BOT and x["d"] == -sim.GAMBIT_COST] and b["dev"][BOT] > a["dev"][BOT] and not d["born"]
+    if gam: acts = ["went all in with the Gambit (+%d Devotion, took %d damage)" % (b["dev"][BOT] - a["dev"][BOT], sim.GAMBIT_COST)]
+    if not acts: acts.append("passed")
+    G._ev.append(dict(t="bot", acts=acts, view=_view(G), **d))
+
+def _finish_round():
+    a = _snap(G); n0 = len(G._ev)
+    G.clash(G._order)
+    lanes = [e for e in G._ev[n0:] if e["t"] == "lane"]
+    rest = [e for e in G._ev[n0:] if e["t"] != "lane"]
+    del G._ev[n0:]
+    G._ev.append(dict(t="clash", lanes=lanes, extra=rest))
+    if G.winner is None:
+        b = _snap(G)
+        G.end_round()
+        c = _snap(G); d = _diff(b, c)
+        if d["hits"] or d["died"] or d["god"]:
+            G._ev.append(dict(t="boss_end", kind=getattr(G, "boss_kind", None), view=_view(G), **d))
+    if G.winner is not None:
+        CTX["phase"] = "over"; return
+    _begin_round()
+
+# ---------------------------------------------------------------- human actions
+def _cost(c): return G.cost(HUMAN, c)
+
+def _combine_ok(c, u):
+    return u is not None and u.p == HUMAN and u.survived and not u.combined and (u.clone or u.cost < c["faith"])
+
+def _save():
+    c = smartbot.copy.deepcopy(G); UNDO.append((c, dict(CTX)))
+
+def undo():
+    global G
+    if CTX["phase"] != "human" or not UNDO: return out(err="Nothing to undo.")
+    g, ctx = UNDO.pop()
+    g._quiet = False; g._ev = []
+    G = g; CTX.update(ctx)
+    return out()
+
+def play(i, lane=None, slot=None):
+    if CTX["phase"] != "human": return out(err="Not your turn.")
+    _save()
+    r = _play(i, lane, slot)
+    if json.loads(r)["err"]: UNDO.pop()
+    return r
+
+def _play(i, lane=None, slot=None):
+    c = G.hand[HUMAN][i]; cost = _cost(c)
+    if c["type"] == "Follower":
+        u = G.board[HUMAN][lane][slot]
+        if u is not None:
+            if not _combine_ok(c, u): return out(err="That square is taken.")
+            cost -= 1
+            if cost > G.faith[HUMAN]: return out(err="Not enough Faith.")
+            G.faith[HUMAN] -= cost; G.hand[HUMAN].remove(c)
+            G.remove(u); u.alive = False
+            n = G.make(c, HUMAN); n.atk += 1; n.hp += 1; n.maxhp += 1; n.combined = True
+            for k in list(u.kw)[:2]: n.kw.add(k)
+            if "Shield" in n.kw and not n.shield: n.shield = True
+            G.summon(HUMAN, lane, slot, n); G.stats["combines"][HUMAN] += 1; G.on_deploy(HUMAN, n, c)
+            G._ev.append(dict(t="you", msg=f'Combined into {c["name"]}'))
+        else:
+            if cost > G.faith[HUMAN]: return out(err="Not enough Faith.")
+            G.faith[HUMAN] -= cost; G.hand[HUMAN].remove(c)
+            n = G.make(c, HUMAN); G.summon(HUMAN, lane, slot, n); G.on_deploy(HUMAN, n, c)
+    else:
+        if cost > G.faith[HUMAN]: return out(err="Not enough Faith.")
+        if c.get("untargeted"):
+            G.hand[HUMAN].remove(c); G.faith[HUMAN] -= cost
+            n0 = len(G._ev); G.cast(HUMAN, None, c); del G._ev[n0:]
+        else:
+            if lane is None or G.fd[HUMAN][lane] is not None: return out(err="One face-down card per lane.")
+            G.hand[HUMAN].remove(c); G.faith[HUMAN] -= cost
+            G.fd[HUMAN][lane] = dict(card=c, age=0)
+    CTX["played"] = True
+    G.check()
+    if G.winner is not None: CTX["phase"] = "over"
+    return out()
+
+def _bcost(i):
+    b = G.bl[HUMAN][i]
+    c = smartbot.divine_cost(G, HUMAN) if b["divine"] else b["cost"]
+    return c + getattr(G, "bless_tax", [0, 0])[HUMAN]
+
+def bless(i):
+    if CTX["phase"] != "human": return out(err="Not your turn.")
+    b = G.bl[HUMAN][i]; c = _bcost(i)
+    if G.dev[HUMAN] < c: return out(err="Not enough Devotion.")
+    _save()
+    if b["divine"] and G.round < 5: return out(err="Divine Blessings unlock in Round 5.")
+    n0 = len(G._ev); a = _snap(G)
+    ok = BLESS[b["name"]](G, HUMAN)
+    del G._ev[n0:]
+    if ok is False: return out(err="No target for that Blessing right now.")
+    G.dev[HUMAN] -= c; G.stats["blessings"][HUMAN] += 1
+    if b["divine"]: G.stats["divine"][HUMAN] += 1
+    elif sim.DIV_CHARGE: G.charges[HUMAN] += 1
+    G._ev.append(dict(t="you_bless", name=b["name"], divine=b["divine"], view=_view(G), **_diff(a, _snap(G))))
+    G.check()
+    if G.winner is not None: CTX["phase"] = "over"
+    return out()
+
+def ascend(choice):
+    if CTX["phase"] != "ascend": return out(err="No Ascension pending.")
+    a = _snap(G); n0 = len(G._ev)
+    UNDO.clear()
+    smartbot.do_ascend(G, HUMAN, choice)
+    del G._ev[n0:]
+    G._ev.append(dict(t="you_bless", name=G.bl[HUMAN][1]["name"], divine=False, ascend=True, view=_view(G), **_diff(a, _snap(G))))
+    CTX["phase"] = "human"
+    G.check()
+    if G.winner is not None: CTX["phase"] = "over"
+    return out()
+
+def gambit():
+    if CTX["phase"] != "human": return out(err="Not your turn.")
+    if CTX["played"]: return out(err="The Gambit needs a turn with no cards played.")
+    gain = G.faith[HUMAN] // sim.GAMBIT_RATE
+    G.gain_dev(HUMAN, gain); G.faith[HUMAN] = 0; G.god_damage(HUMAN, sim.GAMBIT_COST)
+    G._ev.append(dict(t="you", msg=f"The Gambit: +{gain} Devotion, {G.gods[HUMAN]} takes {sim.GAMBIT_COST}"))
+    G.check()
+    if G.winner is not None: CTX["phase"] = "over"; return out()
+    return end_turn(offer=False)
+
+def end_turn(offer=True):
+    if CTX["phase"] != "human": return out(err="Not your turn.")
+    UNDO.clear()
+    if offer and sim.OFFER_AUTO:
+        g = min(sim.OFFER_CAP, G.faith[HUMAN] // 2)
+        if g: G.gain_dev(HUMAN, g); G._ev.append(dict(t="you", msg=f"Offering: 2 spare Faith became +{g} Devotion"))
+    G.faith[HUMAN] = 0
+    G._acted.append(HUMAN)
+    if BOT not in G._acted:
+        _bot_turn()
+    if G.winner is None:
+        _finish_round()
+    else:
+        CTX["phase"] = "over"
+    return out()
+
+def forecast():
+    """What each lane's clash would do if it happened now. Týr's face-down cards stay hidden."""
+    if CTX["phase"] not in ("human",): return None
+    c = smartbot.copy.deepcopy(G)
+    for l in LANES: c.fd[BOT][l] = None
+    order = _order(); res = []
+    for l in LANES:
+        a = _snap(c)
+        try: _lane0(c, l, order)
+        except Exception: res.append(None); continue
+        b = _snap(c); d = _diff(a, b)
+        dealt = -sum(h["d"] for h in d["hits"] if h["p"] == BOT and h["d"] < 0) - sum(x["d"] for x in d["shrine"] if x["p"] == BOT) - sum(x["d"] for x in d["god"] if x["p"] == BOT)
+        taken = -sum(h["d"] for h in d["hits"] if h["p"] == HUMAN and h["d"] < 0) - sum(x["d"] for x in d["shrine"] if x["p"] == HUMAN) - sum(x["d"] for x in d["god"] if x["p"] == HUMAN)
+        res.append(dict(dealt=dealt, taken=taken,
+                        kills=[x["name"] for x in d["died"] if x["p"] == BOT], losses=[x["name"] for x in d["died"] if x["p"] == HUMAN],
+                        statue=-sum(x["d"] for x in d["shrine"] if x["p"] == BOT), mystatue=-sum(x["d"] for x in d["shrine"] if x["p"] == HUMAN),
+                        god=-sum(x["d"] for x in d["god"] if x["p"] == BOT), mygod=-sum(x["d"] for x in d["god"] if x["p"] == HUMAN),
+                        boss=(d["boss"]["before"] - (d["boss"]["after"] or 0)) if d["boss"] else 0))
+    return dict(lanes=res, bot_to_act=BOT not in G._acted)
+
+CARDS = {c["name"]: dict(c, god=g) for g in ("Hecate", "Týr", "Hermes", "Māui") for c in GODS[g]["cards"]}
+def cards():
+    return json.dumps(CARDS, ensure_ascii=False)
+
+# ---------------------------------------------------------------- state for the page
+def _unit(u):
+    if u.veiled and u.p == BOT:
+        return dict(name="Veiled", a="?", hp=u.hp, max=u.maxhp, kw=["Veiled"], shield=False, stun=False, hidden=True)
+    return dict(name=u.name, a=u.a, hp=u.hp, max=u.maxhp, kw=sorted(set(u.kw) | set(u.tkw)), shield=bool(u.shield), stun=bool(u.stun), veiled=bool(u.veiled))
+
+def _targets(c):
+    if _cost(c) > G.faith[HUMAN] and not (c["type"] == "Follower" and any(_combine_ok(c, u) and _cost(c) - 1 <= G.faith[HUMAN] for u in G.units(HUMAN))):
+        return None
+    if c["type"] == "Follower":
+        t = [[l, s] for l in LANES for s in (0, 1) if G.board[HUMAN][l][s] is None and _cost(c) <= G.faith[HUMAN]]
+        t += [[u.l, u.s] for u in G.units(HUMAN) if _combine_ok(c, u) and _cost(c) - 1 <= G.faith[HUMAN]]
+        return t
+    if c.get("untargeted"): return "now"
+    return [l for l in LANES if G.fd[HUMAN][l] is None]
+
+def out(err=None):
+    global EV
+    if err and UNDO and CTX.get("_saving_ok") is None: pass
+    ev = G._ev; G._ev = []
+    nb = G.neutral[1] if G.neutral[1] and G.neutral[1].get("boss") else None
+    kind = getattr(G, "boss_kind", None)
+    s = dict(
+        round=G.round, phase=CTX["phase"], err=err, events=ev, winner=G.winner, first=_order()[0],
+        boss=dict(kind=kind, info=bosses.BOSSES.get(kind), up=bool(nb), hp=(nb["hp"] if nb else None),
+                  atk=(nb["atk"] if nb else None), ready=G.boss_ready),
+        you=dict(god=G.gods[HUMAN], hp=G.godhp[HUMAN], dev=G.dev[HUMAN], faith=G.faith[HUMAN], maxfaith=G.maxfaith[HUMAN],
+                 deck=len(G.deck[HUMAN]), asc=G.asc[HUMAN], shrine=G.shrine[HUMAN], played=CTX["played"],
+                 hand=[dict(c, cost=_cost(c), targets=_targets(c)) for c in G.hand[HUMAN]],
+                 fd=[(f["card"]["name"] if f else None) for f in G.fd[HUMAN]],
+                 bl=[dict(name=b["name"], effect=b.get("effect", ""), cost=_bcost(i), divine=b["divine"],
+                          ok=G.dev[HUMAN] >= _bcost(i) and (not b["divine"] or G.round >= 5)) for i, b in enumerate(G.bl[HUMAN])],
+                 tax=getattr(G, "bless_tax", [0, 0])[HUMAN], passive=GODS[G.gods[HUMAN]]["passive"],
+                 asc_options=[GODS[G.gods[HUMAN]]["blessings"][1], GODS[G.gods[HUMAN]].get("ascension")]),
+        bot=dict(god=G.gods[BOT], hp=G.godhp[BOT], dev=G.dev[BOT], deck=len(G.deck[BOT]), handn=len(G.hand[BOT]), shrine=G.shrine[BOT],
+                 fd=[bool(f) for f in G.fd[BOT]], bl=[dict(name=b["name"], effect=b.get("effect", ""), cost=(smartbot.divine_cost(G, BOT) if b["divine"] else b["cost"]), divine=b["divine"]) for b in G.bl[BOT]],
+                 passive=GODS[G.gods[BOT]]["passive"]),
+        board=[[[_unit(u) if u else None for u in G.board[p][l]] for l in LANES] for p in (0, 1)],
+        stats=dict(G.stats, round=G.round), undo=len(UNDO), forecast=forecast(),
+    )
+    return json.dumps(s, ensure_ascii=False)

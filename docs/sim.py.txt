@@ -1,0 +1,1696 @@
+"""Pantheon v0.4 headless simulator.
+
+Reads pantheon-v0.3-cards.json and plays bot-vs-bot games under the Master Bible rules.
+Rules interpretations that the bible leaves open are marked ASSUME. Card effects that touch
+positioning in ways a simple bot can't plan are simplified and marked APPROX.
+
+    python3 sim.py                # full round-robin, 40 games per pairing
+    python3 sim.py --games 10     # quicker
+"""
+import json, random, sys, itertools, argparse
+from collections import defaultdict
+
+import os
+CARDS = os.environ.get("PANTHEON_CARDS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pantheon-v1.1-cards.json"))
+D = json.load(open(CARDS))
+GODS = {g["god"]: g for g in D["gods"]}
+LANES = (0, 1, 2)
+HALF = {"Shango": 0}
+
+# ---------------------------------------------------------------- units
+class Unit:
+    __slots__ = ("name", "cost", "atk", "hp", "maxhp", "kw", "tatk", "thp", "tkw", "trm", "shield", "stun",
+                 "survived", "combined", "veiled", "p", "l", "s", "alive", "deploy_round", "predmg",
+                 "nosmite", "tags", "uid", "clone", "card")
+    _n = 0
+    def __init__(self, name, cost, atk, hp, kw, p):
+        Unit._n += 1; self.uid = Unit._n
+        self.name, self.cost, self.atk, self.hp, self.maxhp = name, cost, atk, hp, hp
+        self.kw = set(kw); self.tatk = 0; self.thp = 0; self.tkw = set(); self.trm = set()
+        self.shield = "Shield" in self.kw; self.stun = 0; self.survived = False; self.combined = False
+        self.veiled = "Veiled" in self.kw; self.p = p; self.l = None; self.s = None; self.alive = True
+        self.deploy_round = 0; self.predmg = False; self.nosmite = False; self.tags = set(); self.clone = False; self.card = None
+    def has(self, k): return (k in self.kw or k in self.tkw) and k not in self.trm
+    @property
+    def a(self): return max(0, self.atk + self.tatk)
+    @property
+    def damaged(self): return self.hp < self.maxhp
+
+# ---------------------------------------------------------------- game
+class Game:
+    def __init__(self, g0, g1, seed=None, log=False):
+        self.r = random.Random(seed)
+        self.gods = [g0, g1]; self.round = 0; self.log = log
+        self.board = [[[None, None] for _ in LANES] for _ in (0, 1)]
+        self.shrine = [[SHRINE_HP] * 3, [SHRINE_HP] * 3]; self.godhp = [GOD_HP, GOD_HP]
+        self.faith = [0, 0]; self.maxfaith = [0, 0]; self.faith_next = [0, 0]
+        self.dev = list(START_DEV)  # starting Devotion (P1, P2)
+        self.asc = [False, False]; self.bl = [list(GODS[self.gods[q]]["blessings"]) for q in (0, 1)]
+        if THREE_BLESS: self.bl = [[b for i, b in enumerate(x) if i != 2] if len(x) == 4 else x for x in self.bl]
+        self.charges = [0, 0]
+        self.deck = []; self.hand = [[], []]
+        for p in (0, 1):
+            cards = [c for c in GODS[self.gods[p]]["cards"] for _ in range(c.get("copies", 2))]
+            self.r.shuffle(cards); self.deck.append(cards)
+            for _ in range(5): self.hand[p].append(self.deck[p].pop())
+        self.fd = [[None] * 3, [None] * 3]          # face-down card per lane: dict(card, age)
+        self.fallen = [[], []]                        # dead allied units (card dicts) in order
+        self.neutral = [None] * 3
+        self.boss_ready = BOSS_FROM
+        self.lane_flags = [[set() for _ in LANES] for _ in (0, 1)]   # per round
+        self.brand = [[0] * 3, [0] * 3]               # Thunderhead: clashes left (on enemy lanes)
+        self.fenrir = [[0] * 3, [0] * 3]              # rounds enemy units in lane can't attack
+        self.flags = [set(), set()]                   # per round
+        self.killdev = [0, 0]
+        self.smite_discount = [0, 0]; self.smite_bonus = [0, 0]
+        self.winner = None; self.stats = dict(divine=[0, 0], blessings=[0, 0], combines=[0, 0])
+        self.lastdance = []
+
+    # ---------- helpers
+    def god(self, p): return self.gods[p]
+    def units(self, p, l=None):
+        ls = LANES if l is None else (l,)
+        return [u for x in ls for u in self.board[p][x] if u]
+    def front(self, p, l): return self.board[p][l][0]
+    def back(self, p, l): return self.board[p][l][1]
+    def put(self, u, p, l, s):
+        self.board[p][l][s] = u; u.p, u.l, u.s = p, l, s
+    def remove(self, u):
+        if self.board[u.p][u.l][u.s] is u: self.board[u.p][u.l][u.s] = None
+    def open_slots(self, p, lanes=LANES):
+        return [(l, s) for l in lanes for s in (0, 1) if self.board[p][l][s] is None]
+    def gain_dev(self, p, n):
+        self.dev[p] = min(7, self.dev[p] + n)
+    def draw(self, p, n=1):
+        for _ in range(n):
+            if len(self.hand[p]) >= 5:
+                continue  # ASSUME: a full hand skips the draw; the card stays on the deck
+            if self.deck[p]: self.hand[p].append(self.deck[p].pop())
+    def once(self, p, key):
+        if key == "pour":  # Dionysus: up to twice a round
+            n = sum(1 for f in self.flags[p] if f.startswith("pour"))
+            if n >= 2: return False
+            self.flags[p].add(f"pour{n}"); return True
+        if key in self.flags[p]: return False
+        self.flags[p].add(key); return True
+
+    # ---------- damage, death, shrines
+    def damage(self, u, n, src, by, killer=None):
+        if u is None or not u.alive or n <= 0: return 0
+        if HECATE_GATE and src != "combat" and by is not None and by != u.p and self.god(by) == "Hecate": self._gate = True
+        if src == "smite":
+            if u.nosmite: return 0
+
+            if u.s == 1 and any(x.name == "Lawspeaker of the Thing" for x in self.units(u.p, u.l)): n -= 1
+            n += self.smite_bonus[by] if by != u.p else 0
+            if by != u.p and self.god(by) == "Hecate": n += HECATE_SMITE_DMG
+        if n <= 0: return 0
+        if u.shield:
+            n -= min(3, n); u.shield = False
+            if n <= 0: return 0
+        u.hp -= n
+        if src == "smite" and by is not None and by != u.p and self.god(by) == "Shango" and self.once(by, "bata"):
+            self.gain_dev(by, 1)
+        if u.hp <= 0: self.kill(u, by, killer)
+        self._gate = False
+        return n
+
+    def kill(self, u, by, killer=None):
+        if not u.alive: return
+        u.alive = False; was_front = u.s == 0; p, l = u.p, u.l
+        self.remove(u)
+        gated = getattr(self, "_gate", False); self._gate = False
+        if not u.clone and not gated: self.fallen[p].append(u)
+        if not gated: fire(self, u, "death", p, l)
+        for a in self.units(p, l): fire(self, a, "ally_death", p, l)
+        if killer is not None and killer.alive and by is not None and by != p: fire(self, killer, "kill", killer.p, killer.l)
+        if by is not None and by != p:
+            if self.killdev[by] < 3:
+                self.gain_dev(by, 1); self.killdev[by] += 1
+                if killer is not None and killer.has("Devout") and self.killdev[by] < 3:
+                    self.gain_dev(by, 1); self.killdev[by] += 1
+            if self.god(by) == "Sekhmet" and u.predmg and self.once(by, "bloodlust"): self.gain_dev(by, 1)
+            if killer is not None and "hermes_moved" in killer.tags and self.once(by, "haste"): self.gain_dev(by, 1)
+            if killer is not None and killer.name == "Peltast Skirmisher" and killer.alive:
+                m = self.best_move(killer, self.adj(killer.l), (0, 1))
+                if m: self.move(killer, m[1], m[2])
+        # owner's triggers
+        if self.god(p) == "Týr" and was_front:
+            if self.once(p, "boundhand"): self.gain_dev(p, 1)
+            b = self.back(p, l)
+            if b: b.hp += 1; b.maxhp += 1; b.atk += TYR_ATK
+        if u.name == "Oath-Sworn Thrall" and was_front:
+            b = self.back(p, l)
+            if b: b.atk += 1; b.hp += 1; b.maxhp += 1
+        if u.name == "Graveyard Digger" and not gated and DIGGER_DEV: self.gain_dev(p, 1)
+        for x in self.units(p, l):
+            if x.name == "Víðarr, the Silent": x.atk += 2
+        if u.name == "Koschei the Deathless" and u.card and not u.card.get("_returned") and len(self.hand[p]) < 5:
+            c = dict(u.card); c["_returned"] = True; self.hand[p].append(c)
+        if killer is not None and killer.name == "Lioness of the Burning Sands" and u.predmg: killer.atk += 1; killer.hp += 1; killer.maxhp += 1
+        if "vevé" in u.tags:
+            self.damage(self.front(1 - p, l), 2, "effect", p)
+        if was_front and "lastdance" in self.lane_flags[p][l]:
+            self.lane_flags[p][l].discard("lastdance"); self.lastdance.append((u, p, l))
+
+    def hit_shrine(self, t, l, n, by, src_unit=None):
+        if n <= 0: return
+        if src_unit is not None and src_unit.has("Ranged"):
+            if self.god(by) == "Hou Yi":
+                n += HOU_SHRINE
+                if self.flags[by].__contains__("houyi2") is False:
+                    if "houyi1" in self.flags[by]: self.flags[by].add("houyi2")
+                    else: self.flags[by].add("houyi1")
+                    self.gain_dev(by, 1)
+            if src_unit.name == "Jade Siege Crossbow": n *= 2
+            if src_unit.name == "Feng Meng, the Apprentice": self.draw(by)
+            if src_unit.name == "Sentinel of the Moon Palace":
+                for x in list(self.units(t, l)): self.damage(x, 1, "effect", by)
+        if src_unit is not None and "stolenfire" in src_unit.tags: self.faith_next[t] -= 1
+        if self.shrine[t][l] > 0:
+            before = self.shrine[t][l]
+            self.shrine[t][l] = max(0, before - n)
+            if before > 0 and self.shrine[t][l] == 0 and "ninthsun" in self.flags[by]: self.faith_next[by] += 2
+        else:
+            self.godhp[t] -= n
+
+    def god_damage(self, t, n):
+        self.godhp[t] -= n
+
+    # ---------- summon / revive
+    def make(self, card, p):
+        u = Unit(card["name"], card["faith"], card["atk"], card["hp"], card["keywords"], p); u.card = card
+        if HOU_RANGED_HP and "Ranged" in card["keywords"] and self.god(p) == "Hou Yi": u.hp += HOU_RANGED_HP; u.maxhp += HOU_RANGED_HP
+        return u
+    def summon(self, p, l, s, u):
+        u.deploy_round = self.round; self.put(u, p, l, s)
+        if self.god(p) == "Sun Wukong" and u.clone and self.once(p, "72"): self.gain_dev(p, 1)
+        if u.name == "Taniwha Vanguard": pass
+        return u
+    def clone(self, p, lanes=LANES, big=False):
+        sl = self.open_slots(p, lanes)
+        if not sl: return None
+        l, s = sl[0]
+        u = Unit("Hair Clone", 0, 2 if big else 1, 2 if big else 1, ["Quick"], p); u.clone = True
+        return self.summon(p, l, s, u)
+    def revive(self, p, unit, l=None, atk=1, hp=1, keep_kw=True, rnd=False):
+        sl = self.open_slots(p, (l,) if l is not None else LANES)
+        if not sl: return None
+        tl, ts = sl[0]
+        kw = [k for k in unit.kw if k != "Veiled"] if keep_kw else []
+        u = Unit(unit.name, unit.cost, atk, hp, kw, p)
+        self.summon(p, tl, ts, u)
+        if p in (0, 1) and self.god(p) == "Baron Samedi" and self.once(p, "toll"): self.gain_dev(p, 1)
+        return u
+
+    def moved_into(self, p, l):
+        for u in self.units(p, l):
+            if u.name == "Taniwha Vanguard": u.atk += 1; u.hp += 1; u.maxhp += 1
+        if self.god(p) == "Māui":
+            n = sum(1 for f in self.flags[p] if f.startswith("feat"))
+            if n < FEAT_CAP: self.flags[p].add(f"feat{n}"); self.gain_dev(p, 1)
+    def move(self, u, l, s):
+        self.remove(u); self.put(u, u.p, l, s); self.moved_into(u.p, l)
+
+    # ---------- positioning: where would this unit do the most good?
+    def lane_value(self, u, l):
+        e = 1 - u.p; ef, eb = self.front(e, l), self.back(e, l)
+        if self.neutral[l] and self.neutral[l]["hp"] > 0: return 1
+        if not ef and not eb:  # open lane: hits the Shrine, or the God if it's down
+            return 6 + u.a * 2 + (6 - self.shrine[e][l])
+        t = ef or eb
+        v = 3 + u.a if self.eff_hp(t) <= u.a else u.a - t.a * 0.5
+        return v
+    def best_move(self, u, lanes, slot_pref=(0, 1)):
+        best = None
+        for l in lanes:
+            if l == u.l: continue
+            for s in slot_pref:
+                if self.board[u.p][l][s] is None and (s == 0 or u.has("Ranged")):
+                    v = self.lane_value(u, l)
+                    if best is None or v > best[0]: best = (v, l, s)
+                    break
+        cur = self.lane_value(u, u.l) if u.s == 0 or u.has("Ranged") else -1
+        return best if best and best[0] > cur + 1 else None
+    def adj(self, l): return [x for x in (l - 1, l + 1) if 0 <= x <= 2]
+
+    # ---------- targeting
+    def eff_hp(self, u): return u.hp + (3 if u.shield else 0)
+    def pick_enemy(self, p, n, lanes=LANES, front_only=False, prefer_damaged=False):
+        cand = [u for u in self.units(1 - p) if u.l in lanes and (not front_only or u.s == 0)]
+        if not cand: return None
+        kill = [u for u in cand if self.eff_hp(u) <= n]
+        if kill: return max(kill, key=lambda u: (u.a, u.cost))
+        if prefer_damaged:
+            dm = [u for u in cand if u.damaged]
+            if dm: return max(dm, key=lambda u: u.a)
+        return max(cand, key=lambda u: (u.a, -u.hp))
+    def pick_ally(self, p, lanes=LANES, ranged=False):
+        cand = [u for u in self.units(p) if u.l in lanes and (not ranged or u.has("Ranged"))]
+        if not cand: return None
+        fr = [u for u in cand if u.s == 0 or u.has("Ranged")]
+        return max(fr or cand, key=lambda u: (u.a + u.hp, u.cost))
+    def busiest_lane(self, p, enemy=False):
+        side = 1 - p if enemy else p
+        return max(LANES, key=lambda l: (sum(u.a + u.hp for u in self.units(side, l)), -self.shrine[1 - p][l]))
+    def most_damaged(self, p, lanes=LANES):
+        c = [u for u in self.units(p) if u.l in lanes and u.damaged]
+        return max(c, key=lambda u: u.maxhp - u.hp) if c else None
+
+    # ================================================================ round
+    def play(self, max_rounds=25):
+        while self.winner is None and self.round < max_rounds:
+            self.round += 1; self.start_round()
+            order = (0, 1) if self.round % 2 == 1 else (1, 0)   # ASSUME: initiative alternates, P1 first in round 1
+            for p in order: self.bot_turn(p)
+            self.clash(order)
+            self.end_round()
+        return self.winner
+
+    def start_round(self):
+        for p in (0, 1):
+            self.flags[p] = set(); self.killdev[p] = 0; self.smite_discount[p] = 0; self.smite_bonus[p] = 0
+            self.lane_flags[p] = [set() for _ in LANES]
+            self.maxfaith[p] = min(8, self.round + FAITH_START_BONUS)
+            self.faith[p] = max(0, self.maxfaith[p] + self.faith_next[p]); self.faith_next[p] = 0
+            if len(self.hand[p]) < 5:
+                if self.deck[p]: self.hand[p].append(self.deck[p].pop())
+                else:
+                    self.fatigue = getattr(self, "fatigue", [0, 0]); self.fatigue[p] += 1
+                    self.god_damage(p, self.fatigue[p])
+            for u in self.units(p):
+                if u.name == "Ame-no-Uzume, Dawn Dancer":
+                    for x in self.units(p): self.heal(p, x, 1, boon=False)
+                if u.name == "Sun Priestess":
+                    o = [x for x in self.units(p, u.l) if x is not u and x.damaged]
+                    if o: self.heal(p, o[0], 1, boon=False)
+        # Crossroads: ASSUME minor creeps 1/3 from round 3 (30% per empty lane), Mid Boss 3/8 in the centre from round 6
+        for l in LANES:
+            if self.neutral[l] is None:
+                if l == 1 and self.round >= self.boss_ready:
+                    self.neutral[l] = dict(atk=BOSS_ATK, hp=BOSS_HP, boss=True, bounty="boss")
+                elif CREEPS and self.round >= 3 and self.r.random() < 0.3:
+                    self.neutral[l] = dict(atk=1, hp=3, boss=False, bounty=self.r.choice(["dev2", "draw", "plus", "faith"]))
+        self.check()
+
+    def heal(self, p, u, n, boon=True):
+        if u is None or n <= 0: return 0
+        h = min(n, u.maxhp - u.hp)
+        u.hp += h
+        if boon and h > 0: self.boon_heal_trigger(p)
+        return h
+    def boon_heal_trigger(self, p):
+        g = self.god(p)
+        if g == "Amaterasu":
+            n = sum(1 for f in self.flags[p] if f.startswith("ama"))
+            if n < 2: self.flags[p].add(f"ama{n}"); self.gain_dev(p, 1)
+        if g == "Dionysus" and self.once(p, "pour"): self.gain_dev(p, 1)
+    def shield(self, p, u, boon=True):
+        if u is None: return
+        u.shield = True
+        if boon: self.boon_heal_trigger(p)
+
+    def end_round(self):
+        for p in (0, 1):
+            for u in self.units(p):
+                u.tatk = 0; u.thp = 0; u.tkw = set(); u.trm = set(); u.nosmite = False
+                u.tags.discard("eagle"); u.tags.discard("stolenfire"); u.tags.discard("hermes_moved")
+                if u.stun > 0: u.stun -= 1
+            for l in LANES:
+                if self.fenrir[p][l] > 0: self.fenrir[p][l] -= 1
+                f = self.fd[p][l]
+                if f is not None:
+                    f["age"] += 1
+                    if f["age"] > 3: self.fd[p][l] = None
+        self.check()
+
+    def check(self):
+        if self.winner is not None: return
+        dead = [p for p in (0, 1) if self.godhp[p] <= 0 or (WIN_SHRINES and sum(h <= 0 for h in self.shrine[p]) >= WIN_SHRINES)]
+        if len(dead) == 2: self.winner = 0 if self.godhp[0] > self.godhp[1] else 1 if self.godhp[1] > self.godhp[0] else self.r.choice((0, 1))
+        elif dead: self.winner = 1 - dead[0]
+
+    # ================================================================ bot
+    def cost(self, p, c):
+        f = c["faith"]
+        if c["type"] == "Smite": f = max(0, f - self.smite_discount[p])
+        return f
+
+    def bot_turn(self, p):
+        self.ascend(p)
+        if OFFER_AUTO:
+            if BANK and p in BANK_SIDES and self.round >= 4 and self.dev[p] < 7 and self.dev[p] + self.faith[p] // GAMBIT_RATE >= 7:
+                # The Gambit: play no cards, every 2 unspent Faith -> +1 Devotion (no cap)
+                self.bot_blessing(p); self.gain_dev(p, self.faith[p] // GAMBIT_RATE); self.faith[p] = 0
+                if GAMBIT_COST: self.god_damage(p, GAMBIT_COST)
+                self.gambits = getattr(self, "gambits", [0, 0]); self.gambits[p] += 1
+                return
+            self._bot_turn(p)
+            self.gain_dev(p, min(OFFER_CAP, self.faith[p] // 2)); self.faith[p] = 0
+            return
+        self._bot_turn(p)
+        # v0.4 Offering: once per round, spend 2 spare Faith for +1 Devotion
+        if OFFERING and self.faith[p] >= 2 and self.once(p, "offer"):
+            self.faith[p] -= 2; self.gain_dev(p, 1)
+
+    def _bot_turn(self, p):
+        self.bot_blessing(p)
+        progress = True
+        while progress:
+            progress = False
+            hand = sorted(self.hand[p], key=lambda c: (c["type"] != "Follower", -c["faith"]))
+            for c in hand:
+                if self.cost(p, c) > self.faith[p]:
+                    # Combine discount
+                    if not (c["type"] == "Follower" and self.cost(p, c) - 1 <= self.faith[p] and self.combine_target(p, c)):
+                        continue
+                if c["type"] == "Follower":
+                    if self.deploy(p, c): progress = True; break
+                elif c.get("untargeted"):
+                    self.hand[p].remove(c); self.faith[p] -= self.cost(p, c); self.cast(p, None, c); progress = True; break
+                else:
+                    l = self.spell_lane(p, c)
+                    if l is not None:
+                        self.hand[p].remove(c); self.faith[p] -= self.cost(p, c)
+                        self.fd[p][l] = dict(card=c, age=0); progress = True; break
+
+    def combine_target(self, p, c):
+        t = [u for u in self.units(p) if u.survived and not u.combined and not u.clone and u.cost < c["faith"]] + \
+            [u for u in self.units(p) if u.clone and u.survived and not u.combined]
+        return min(t, key=lambda u: u.a + u.hp) if t else None
+
+    def lane_score(self, p, l):
+        return (sum(u.a for u in self.units(1 - p, l)) * 2 + (6 - self.shrine[p][l]) +
+                (3 - self.shrine[1 - p][l] / 2) + (2 if self.neutral[l] else 0))
+
+    def deploy(self, p, c):
+        ranged = "Ranged" in c["keywords"]
+        lanes = sorted(LANES, key=lambda l: -self.lane_score(p, l))
+        choice = None
+        for l in lanes:
+            if ranged and self.board[p][l][0] and not self.board[p][l][1]: choice = (l, 1); break
+            if not self.board[p][l][0]: choice = (l, 0); break
+        if choice is None:
+            for l in lanes:
+                if not self.board[p][l][1]: choice = (l, 1); break
+        tgt = self.combine_target(p, c)
+        full_cost = self.cost(p, c)
+        use_combine = tgt is not None and (choice is None or full_cost > self.faith[p] or tgt.clone or self.god(p) == "Sun Wukong")
+        if use_combine:
+            cost = full_cost - 1
+            if cost > self.faith[p]: return False
+            self.faith[p] -= cost; self.hand[p].remove(c)
+            l, s = tgt.l, tgt.s; self.remove(tgt); tgt.alive = False
+            u = self.make(c, p); u.atk += 1; u.hp += 1; u.maxhp += 1; u.combined = True
+            for k in list(tgt.kw)[:2]: u.kw.add(k)
+            if "Shield" in u.kw and not u.shield: u.shield = True
+            self.summon(p, l, s, u); self.stats["combines"][p] += 1
+            if self.god(p) == "Sun Wukong" and self.once(p, "72"): self.gain_dev(p, 1)
+            self.on_deploy(p, u, c); return True
+        if choice is None or full_cost > self.faith[p]: return False
+        self.faith[p] -= full_cost; self.hand[p].remove(c)
+        u = self.make(c, p); self.summon(p, choice[0], choice[1], u); self.on_deploy(p, u, c)
+        return True
+
+    def spell_lane(self, p, c):
+        free = [l for l in LANES if self.fd[p][l] is None]
+        if not free: return None
+        if c["type"] == "Boon":
+            ok = [l for l in free if self.units(p, l)]
+            return max(ok, key=lambda l: sum(u.a + u.hp for u in self.units(p, l))) if ok else None
+        name = c["name"]
+        if name in ("Sticky Snare",):
+            ok = [l for l in free if not self.units(1 - p, l)] or free
+            return max(ok, key=lambda l: self.lane_score(p, l))
+        if name in ("Snared Current", "Kāhu Reversal", "Tezcatlipoca's Mirror", "Fiery Golden Eyes"):
+            ok = [l for l in free if self.units(p, l)]
+            return max(ok, key=lambda l: self.lane_score(p, l)) if ok else None
+        ok = [l for l in free if self.units(1 - p, l)]
+        return max(ok, key=lambda l: sum(u.a for u in self.units(1 - p, l))) if ok else None
+
+    def ascend(self, p):
+        # v0.8 Ascension: first time you reach 4 Devotion, choose your 3-Devotion Blessing and cast it once for free
+        if not ASCENSION or self.asc[p] or self.dev[p] < ASC_AT: return
+        self.asc[p] = True
+        g = GODS[self.god(p)]; alt = g.get("ascension")
+        if alt:
+            pol = ASC_POLICY[p] if isinstance(ASC_POLICY, tuple) else ASC_POLICY
+            if pol == "auto":
+                pol = "alt" if sum(1 for c in g["cards"] if c.get("path")) >= 3 else "core"
+            if pol == "alt": self.bl[p][1] = alt
+        if ASC_FREE_CAST:
+            b = self.bl[p][1]
+            if BLESS[b["name"]](self, p): self.stats["blessings"][p] += 1
+
+    def bot_blessing(self, p):
+        if THREE_BLESS: return self.bot_blessing3(p)
+        B = self.bl[p]
+        d = self.dev[p]
+        order = []
+        if self.round >= 5 and d >= 7: order = [B[3]]
+        elif d >= 6 and self.round < 5: order = [B[2], B[1], B[0]]
+        elif self.round >= 12 and d >= 4: order = [B[2], B[1]]
+        elif d >= 2 and self.round <= 2: order = [B[0]]
+        for b in order:
+            if b["cost"] <= self.dev[p] and BLESS[b["name"]](self, p):
+                self.dev[p] -= b["cost"]; self.stats["blessings"][p] += 1
+                if b["divine"]: self.stats["divine"][p] += 1
+                return
+
+    def bot_blessing3(self, p):
+        # v0.9: three Blessings (2-Dev, 3-Dev Ascension slot, Divine). Each non-Divine Blessing cast makes the Divine cost 1 less (min DIV_MIN).
+        B = self.bl[p]; small = [b for b in B if not b["divine"]]; div = next(b for b in B if b["divine"])
+        dc = max(DIV_MIN, div["cost"] - self.charges[p])
+        if self.round >= 5 and self.dev[p] >= dc:
+            if BLESS[div["name"]](self, p):
+                self.dev[p] -= dc; self.stats["blessings"][p] += 1; self.stats["divine"][p] += 1; self.charges[p] = 0 if DIV_RESET else self.charges[p]
+                return
+        # spend on a small Blessing unless the Divine is close enough to save for
+        if SAVE_GAP and self.round >= 4 and dc - self.dev[p] <= SAVE_GAP: return
+        for b in sorted(small, key=lambda b: -b["cost"]):
+            if b["cost"] <= self.dev[p] and BLESS[b["name"]](self, p):
+                self.dev[p] -= b["cost"]; self.stats["blessings"][p] += 1
+                if DIV_CHARGE: self.charges[p] += 1
+                return
+
+    def on_deploy(self, p, u, c):
+        f = DEPLOY.get(u.name)
+        if f and not u.veiled: f(self, p, u)
+        if not u.veiled: fire(self, u, "deploy", p, u.l)
+        if u.name == "Flower-Fruit Scout" and any(x.l != u.l for x in self.units(p)): u.kw.add("Quick")
+
+    def cast(self, p, l, c):
+        f = SPELL.get(c["name"])
+        if f is None and c.get("fx"): f = spell_fx(c)
+        if c["type"] in ("Boon", "Smite"):
+            ev = "cast_boon" if c["type"] == "Boon" else "cast_smite"
+            for u in list(self.units(p, l) if l is not None else self.units(p)): fire(self, u, ev, p, u.l)
+        if c["type"] == "Boon":
+            if self.god(p) == "Dionysus" and self.once(p, "pour"): self.gain_dev(p, 1)
+            if self.god(p) == "Quetzalcoatl" and l is not None and self.once(p, "wind"):
+                for u in self.units(p, l): u.tatk += 1; u.hp += QUETZ_HP; u.maxhp += QUETZ_HP
+                if self.round >= QUETZ_DEV_FROM: self.gain_dev(p, 1)
+            if l is not None:
+                for u in self.units(p, l):
+                    if u.name == "Eagle Initiate": self.heal(p, u, 2, boon=False)
+                    if u.name == "Serpent of the Fifth Sun": u.atk += 1; u.hp += 1; u.maxhp += 1
+                    if u.name == "Xolotl, the Evening Star": self.damage(self.front(1 - p, l), 2, "effect", p)
+        return f(self, p, l) if f else False
+
+    # ================================================================ clash
+    def clash(self, order):
+        # Hermes passive: move an ally into an adjacent lane before the clash (APPROX: to face an enemy front)
+        for p in (0, 1):
+            if self.god(p) == "Hermes":
+                done = False
+                opts = [(m, u) for u in self.units(p) for m in [self.best_move(u, self.adj(u.l), (0,))] if m]
+                if opts:
+                    m, u = max(opts, key=lambda x: x[0][0])
+                    self.move(u, m[1], m[2]); u.tatk += HERMES_ATK; u.tkw.add("Quick"); u.tags.add("hermes_moved")
+        for l in LANES:
+            self.lane_clash(l, order)
+            self.check()
+            if self.winner is not None: return
+        for (u, p, l) in self.lastdance:
+            if self.board[p][l][0] is None:
+                n = Unit(u.name, u.cost, u.atk, 2, u.kw, p); self.summon(p, l, 0, n)
+                if self.god(p) == "Baron Samedi" and self.once(p, "toll"): self.gain_dev(p, 1)
+        self.lastdance = []
+        for p in (0, 1):
+            for u in self.units(p):
+                fire(self, u, "survive", p, u.l)
+                if not u.survived and u.deploy_round < self.round + 1:
+                    u.survived = True
+                    if u.name == "Stone-Born Avatar": self.clone(p, [x for x in LANES if x != u.l])
+                elif u.name == "Stone-Born Avatar": self.clone(p, [x for x in LANES if x != u.l])
+
+    def lane_clash(self, l, order):
+        for p in (0, 1):
+            for u in self.units(p, l): u.predmg = u.damaged
+        # brands
+        for p in (0, 1):
+            if self.brand[p][l] > 0:
+                self.brand[p][l] -= 1
+                for u in self.units(1 - p, l): self.damage(u, 1, "effect", p)
+                self.hit_shrine(1 - p, l, 1, p)
+        # start-of-clash Followers
+        for p in order:
+            for u in list(self.units(p, l)):
+                f = START_CLASH.get(u.name)
+                if f: f(self, p, u)
+                fire(self, u, "clash_start", p, l)
+        # reveal Veiled
+        for p in order:
+            for u in list(self.units(p, l)):
+                if u.veiled:
+                    u.veiled = False; self.facedown_flipped(p)
+                    f = DEPLOY.get(u.name)
+                    if f: f(self, p, u)
+                    fire(self, u, "deploy", p, l)
+                    if u.name == "72-Forms Trickster":
+                        m = max([x.a for q in (0, 1) for x in self.units(q, l)] or [u.atk]); u.atk = max(u.atk, m)
+        # face-down cards
+        cards = {p: self.fd[p][l] for p in (0, 1)}
+        cancelled = {0: False, 1: False}
+        for p in order:  # counters first
+            f = cards[p]
+            if not f or cancelled[p]: continue
+            n = f["card"]["name"]; e = 1 - p; ef = cards[e]
+            if n == "Snared Current" and ef and ef["card"]["type"] == "Boon" and not cancelled[e]:
+                cancelled[e] = True; self.resolved(p, l, f); self.maui_cancel(p)
+            elif n in ("Tezcatlipoca's Mirror", "Kāhu Reversal") and ef and ef["card"]["type"] == "Smite" and not cancelled[e]:
+                cancelled[e] = True; self.damage(self.front(e, l), 2, "smite", p); self.resolved(p, l, f); self.maui_cancel(p)
+            elif n == "Fiery Golden Eyes" and ef and not cancelled[e]:
+                cancelled[e] = True; self.damage(self.front(e, l), 2, "smite", p); self.resolved(p, l, f)
+        for p in (0, 1):
+            if cards[p] and cancelled[p]:
+                self.facedown_flipped(p); self.fd[p][l] = None; cards[p] = None
+        # Amaterasu / Hecate divine cancels
+        for p in (0, 1):
+            e = 1 - p
+            if cards[e] and cards[e]["card"]["type"] == "Smite" and "nosmites" in self.flags[p]: self.fd[e][l] = None; cards[e] = None
+            if cards[e] and cards[e]["card"]["type"] == "Boon" and "noboons" in self.flags[p]: self.fd[e][l] = None; cards[e] = None
+        for typ in ("Boon", "Smite"):
+            for p in order:
+                f = cards[p]
+                if not f or f["card"]["type"] != typ or self.fd[p][l] is not f: continue
+                c = f["card"]
+                if typ == "Smite" and "flame" in self.lane_flags[1 - p][l]:
+                    self.lane_flags[1 - p][l].discard("flame"); self.fd[p][l] = None; self.facedown_flipped(p); continue
+                if typ == "Smite":
+                    for u in self.units(p, l):
+                        if u.name == "Lampad Invoker": self.damage(self.front(1 - p, l), 1, "effect", p)
+                    for u in self.units(p):
+                        if u.name == "Empusa, Night-Hunter": self.damage(self.front(1 - p, u.l), 2, "effect", p)
+                fired = self.cast(p, l, c)
+                if fired is False and typ == "Smite" and (self.god(p) == "Anansi" or c["name"] in LINGER):
+                    continue  # lingering: stays face-down (up to 3 rounds)
+                self.facedown_flipped(p); self.resolved(p, l, f)
+                if typ == "Smite" and c["name"] in LINGER and self.god(p) == "Anansi": self.gain_dev(p, 1)
+                elif typ == "Smite" and self.god(p) == "Anansi" and f["age"] > 0: self.gain_dev(p, 1)
+                if typ == "Smite" and self.god(p) == "Hecate" and self.once(p, "hecate"):
+                    self.gain_dev(p, 1)
+                    # APPROX echo: 1 damage to the enemy Front in an adjacent lane
+                    for al in (l - 1, l + 1):
+                        if 0 <= al <= 2 and self.front(1 - p, al): self.damage(self.front(1 - p, al), 1, "smite", p); break
+        # combat
+        for quick in (True, False):
+            self.strike(l, quick, order)
+            self.check()
+            if self.winner is not None: return
+        for p in (0, 1):
+            for u in list(self.units(p, l)):
+                if "bargain" in u.tags: u.tags.discard("bargain"); self.damage(u, 1, "effect", None)
+
+    def resolved(self, p, l, f):
+        if self.fd[p][l] is f: self.fd[p][l] = None
+    def maui_cancel(self, p):
+        if self.god(p) == "Māui":
+            n = sum(1 for x in self.flags[p] if x.startswith("feat"))
+            if n < FEAT_CAP: self.flags[p].add(f"feat{n}"); self.gain_dev(p, 1)
+    def facedown_flipped(self, p):
+        for q in (0, 1):
+            if self.god(q) == "Baba Yaga" and self.once(q, "bargain"): self.gain_dev(q, 1)
+
+    def strike(self, l, quick, order):
+        hits = []
+        nb = self.neutral[l]
+        for p in order:
+            if self.fenrir[1 - p][l] > 0: continue
+            for s, u in enumerate(self.board[p][l]):
+                if u is None or u.stun or u.a <= 0: continue
+                if u.has("Quick") != quick: continue
+                if s == 1 and not u.has("Ranged"): continue
+                if nb and s == 0 and nb["hp"] > 0: hits.append((p, u, "neutral")); continue
+                e = 1 - p
+                tgt = self.front(e, l) or self.back(e, l)
+                if s == 1 and "eagle" in u.tags and self.back(e, l): tgt = self.back(e, l)
+                hits.append((p, u, tgt if tgt else "shrine"))
+        if nb and not quick and nb["hp"] > 0:
+            for p in (0, 1):
+                f = self.front(p, l)
+                if f: hits.append((None, nb, f))
+        for p, u, t in hits:
+            if p is None:
+                self.damage(t, u["atk"], "combat", None); continue
+            atk = u.a
+            if RANGED_BACK_PENALTY and u.s == 1: atk = max(0, atk - RANGED_BACK_PENALTY)
+            if t == "neutral":
+                if nb["hp"] <= 0: continue
+                nb["hp"] -= atk
+                if nb["hp"] <= 0: self.bounty(p, u, nb, l)
+            elif t == "shrine":
+                self.hit_shrine(1 - p, l, atk, p, u)
+            else:
+                if not t.alive:
+                    continue
+                if u.name == "Khepri Marksman" and t.damaged: atk += 1
+                pre = t.hp + (min(3, atk) if t.shield else 0)
+                self.damage(t, atk, "combat", p, u)
+                if u.has("Overwhelm") and atk > pre and "holdline" not in self.lane_flags[1 - p][l] and not any(x.name in OW_BLOCKERS for x in self.units(1 - p, l)):
+                    self.hit_shrine(1 - p, l, atk - pre, p, u)
+
+    def bounty(self, p, u, nb, l):
+        self.neutral[l] = None
+        b = nb["bounty"]
+        if b == "boss": self.gain_dev(p, 2); self.draw(p); self.boss_ready = self.round + BOSS_RESPAWN
+        elif b == "dev2": self.gain_dev(p, 2)
+        elif b == "draw": self.draw(p)
+        elif b == "plus": u.atk += 1; u.hp += 1; u.maxhp += 1
+        elif b == "faith": self.faith_next[p] += 1
+
+# ================================================================ card effects
+DEPLOY, START_CLASH, SPELL, BLESS = {}, {}, {}, {}
+
+# ---------------------------------------------------------------- v0.6 generic card effects ("fx" in card data)
+def do_fx(g, p, l, f, u=None):
+    d, n = f["do"], f.get("n", 1); e = E(p)
+    lanes = LANES if l is None else (l,)
+    L = l if l is not None else (u.l if u else 1)
+    if d == "dmg_front": g.damage(g.front(e, L) or g.back(e, L), n, "smite" if u is None else "effect", p)
+    elif d == "dmg_back": g.damage(g.back(e, L) or g.front(e, L), n, "smite" if u is None else "effect", p)
+    elif d == "dmg_lane":
+        for x in list(g.units(e, L)): g.damage(x, n, "smite" if u is None else "effect", p)
+    elif d == "dmg_all":
+        for x in list(g.units(e)): g.damage(x, n, "effect", p)
+    elif d == "shrine": g.hit_shrine(e, L, n, p)
+    elif d == "heal_lane":
+        for x in g.units(p, L): g.heal(p, x, n, boon=u is None)
+    elif d == "heal_front": g.heal(p, g.front(p, L), n, boon=False)
+    elif d == "buff_self" and u is not None and u.alive: u.atk += f.get("a", 0); u.hp += f.get("h", 0); u.maxhp += f.get("h", 0)
+    elif d == "tbuff_front":
+        x = g.front(p, L)
+        if x: x.tatk += n
+    elif d == "buff_ally":
+        o = [x for x in g.units(p, L) if x is not u]
+        if o: x = o[0]; x.atk += f.get("a", 0); x.hp += f.get("h", 0); x.maxhp += f.get("h", 0)
+    elif d == "buff_lane":
+        for x in g.units(p, L): x.atk += f.get("a", 0); x.hp += f.get("h", 0); x.maxhp += f.get("h", 0)
+    elif d == "shield_ally":
+        o = [x for x in g.units(p, L) if x is not u]
+        if o: g.shield(p, o[0])
+    elif d == "shield_back":
+        x = g.back(p, L)
+        if x and x is not u: g.shield(p, x)
+    elif d == "debuff_front":
+        x = g.front(e, L) or g.back(e, L)
+        if x: x.atk = max(0, x.atk - n)
+    elif d == "debuff_lane":
+        for x in g.units(e, L): x.atk = max(0, x.atk - n)
+    elif d == "draw": g.draw(p, n)
+    elif d == "dev": g.gain_dev(p, n)
+    elif d == "clone":
+        for _ in range(n): g.clone(p, (L,) if u is None else LANES)
+    elif d == "selfgod": g.god_damage(p, n)
+def fire(g, u, ev, p, l):
+    c = getattr(u, "card", None)
+    if not c or not c.get("fx"): return
+    for f in c["fx"]:
+        if f["on"] == ev: do_fx(g, p, l, f, u)
+def spell_fx(c):
+    def h(g, p, l):
+        if c["type"] == "Smite" and not g.units(E(p), l) and all(f["do"].startswith("dmg") or f["do"].startswith("debuff") for f in c["fx"]): return False
+        for f in c["fx"]: do_fx(g, p, l, f)
+        return True
+    return h
+OW_BLOCKERS = {"Víðarr, the Silent"}
+def on(table, name):
+    def d(f): table[name] = f; return f
+    return d
+E = lambda p: 1 - p
+OFFERING = False         # v0.4 once-per-round Offering (replaced by OFFER_AUTO in v0.5)
+# v0.5 knobs
+SHRINE_HP = 5; GOD_HP = 10; FAITH_START_BONUS = 1
+OFFER_AUTO = True      # every 2 unspent Faith at end of turn -> +1 Devotion (no cap)
+BANK = False            # bots may take the Gambit (off for balance runs: blind Gambits lose)
+CREEPS = False          # minor Crossroads creeps (False = Mid Boss only)
+WIN_SHRINES = None      # e.g. 2 = breaking 2 Shrines wins
+OFFER_CAP = 1
+GAMBIT_RATE = 2; GAMBIT_COST = 2; BANK_SIDES = (0, 1)
+QUETZ_HP = 1; QUETZ_DEV_FROM = 1
+HERMES_ATK = 0; HOU_RANGED_HP = 0; HECATE_SMITE_DMG = 1
+TYR_ATK = 0
+HECATE_GATE = False
+HOU_SHRINE = 2
+DIGGER_DEV = False
+START_DEV = (0, 0)
+ASCENSION = True; ASC_FREE_CAST = True; ASC_POLICY = "auto"; ASC_AT = 3
+THREE_BLESS = True; DIV_CHARGE = True; DIV_MIN = 5; DIV_RESET = False; SAVE_GAP = 2
+FEAT_CAP = 1            # Māui Feats per round
+BOSS_FROM = 6; BOSS_ATK = 3; BOSS_HP = 8; BOSS_RESPAWN = 4
+LINGER = ("Sticky Snare", "Osebo's Fall", "Web of All Stories")
+RANGED_BACK_PENALTY = 0  # tuning knob: damage Ranged units lose when striking from the Back slot
+
+# --- Follower triggers (deploy also covers "when revealed" for Veiled units)
+DEPLOY["Royal Thunderbearer"] = lambda g, p, u: g.damage(g.front(E(p), u.l), 1, "effect", p)
+DEPLOY["Bokor Hex-Doctor"] = lambda g, p, u: g.damage(g.front(E(p), u.l), 2, "effect", p)
+def _nibo(g, p, u):
+    if g.fallen[p]: g.revive(p, g.r.choice(g.fallen[p]), l=u.l, keep_kw=False)
+DEPLOY["Ghede Nibo, First of the Dead"] = _nibo
+DEPLOY["Kwaku the Trickster"] = lambda g, p, u: g.damage(g.front(E(p), u.l), 2, "effect", p)
+DEPLOY["Golden Stool Guard"] = lambda g, p, u: g.damage(g.back(E(p), u.l), 1, "effect", p)
+def _cattle(g, p, u):
+    best = None
+    for l in g.adj(u.l):
+        for x in g.units(p, l):
+            gain = g.lane_value(x, u.l) + g.lane_value(u, l) - g.lane_value(x, l) - g.lane_value(u, u.l)
+            if gain > 1 and (best is None or gain > best[0]): best = (gain, x)
+    if best:
+        x = best[1]; ul, us, xl, xs = u.l, u.s, x.l, x.s
+        g.remove(u); g.remove(x); g.put(u, p, xl, xs); g.put(x, p, ul, us); g.moved_into(p, xl); g.moved_into(p, ul)
+DEPLOY["Cattle Thief"] = _cattle
+def _messenger(g, p, u):
+    o = [x for x in g.units(p) if x is not u]
+    if o: o[0].tkw.add("Quick")
+DEPLOY["Olympian Messenger"] = _messenger
+DEPLOY["Avatar of the Desert Sun"] = lambda g, p, u: g.hit_shrine(E(p), u.l, 1, p)
+DEPLOY["Cellar Sommelier"] = lambda g, p, u: g.heal(p, g.most_damaged(p, (u.l,)), 2, boon=True)
+def _wayfinder(g, p, u):
+    opts = [(m, x) for x in g.units(p) if x is not u for m in [g.best_move(x, g.adj(x.l))] if m]
+    if opts:
+        m, x = max(opts, key=lambda o: o[0][0]); g.move(x, m[1], m[2])
+DEPLOY["Wayfinder Scout"] = _wayfinder
+def _hookline(g, p, u):
+    e = E(p); f, b = g.front(e, u.l), g.back(e, u.l)
+    if b:
+        g.board[e][u.l] = [b, f]; b.s = 0
+        if f: f.s = 1
+DEPLOY["Hookline Warrior"] = _hookline
+def _pawn(g, p, u): g.draw(p); g.hit_shrine(p, u.l, 1, E(p))
+DEPLOY["Pawnshop Broker"] = _pawn
+
+def _drummer(g, p, u):
+    f = g.front(p, u.l)
+    if f: f.tatk += 1
+START_CLASH["Batá Drummer"] = _drummer
+START_CLASH["Candle-Keeper Mambo"] = lambda g, p, u: g.heal(p, g.front(p, u.l), 1, boon=False)
+def _vintage(g, p, u):
+    for x in g.units(p, u.l): g.heal(p, x, 1, boon=False); x.tatk += 1
+START_CLASH["Master of the Vintage"] = _vintage
+
+# --- spells: return False when they find nothing to do (lets traps linger)
+def lane_units(g, p, l): return g.units(p, l)
+def front_or(g, p, l): return g.front(p, l) or g.back(p, l)
+def need(x): return x is not None and x is not False
+
+def sp(name):
+    def d(f): SPELL[name] = f; return f
+    return d
+
+# Shango
+@sp("Sacred Flame")
+def _(g, p, l):
+    for u in g.units(p, l): u.tatk += 1; u.hp += 2; u.maxhp += 2; u.tags.add("flamehp")
+    return True  # v0.4.1: no longer blocks a Smite
+@sp("Royalty of Oyo")
+def _(g, p, l): g.draw(p); g.faith_next[p] += 1; return True
+@sp("Bolt from the Blue")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    if not c: return False
+    g.damage(max(c, key=lambda u: u.a), 3, "smite", p); return True
+@sp("Scorched Earth")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    for u in list(c): g.damage(u, 2, "smite", p)
+    if g.shrine[E(p)][l] == 0: g.god_damage(E(p), 2)
+    return bool(c) or g.shrine[E(p)][l] == 0
+# Týr
+@sp("Rune of Warding")
+def _(g, p, l):
+    u = front_or(g, p, l)
+    if not u: return False
+    g.shield(p, u); u.tatk += 1; return True
+@sp("Mead of Valour")
+def _(g, p, l):
+    for u in g.units(p, l): g.heal(p, u, 3); u.tatk += 1
+    return True
+@sp("Týr's Judgement")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 2, "smite", p); u.trm.add("Overwhelm"); return True
+@sp("Gleipnir Snare")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    u.stun = max(u.stun, 1); return True
+# Baron Samedi
+@sp("Last Dance at the Crossroads")
+def _(g, p, l): g.lane_flags[p][l].add("lastdance"); return True
+@sp("Spiced Offering")
+def _(g, p, l): g.draw(p); g.gain_dev(p, 1); return True
+@sp("Jinx of the Baron")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    u.tatk -= 2; g.damage(u, 1, "smite", p); return True
+@sp("Six Feet Under")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    if not c: return False
+    d = [u for u in c if u.damaged]
+    if d: g.kill(max(d, key=lambda u: u.a), p)
+    else: g.damage(front_or(g, E(p), l), 3, "smite", p)
+    return True
+# Hecate
+@sp("Moonlit Ward")
+def _(g, p, l):
+    us = g.units(p, l) or g.units(p)
+    if not us: return False
+    u = min(us, key=lambda x: x.hp); g.shield(p, u); u.hp += 2; u.maxhp += 2; return True
+@sp("Witch's Insight")
+def _(g, p, l): g.draw(p); g.smite_discount[p] += 1; return True
+@sp("Hex Bolt")
+def _(g, p, l):
+    u = g.pick_enemy(p, 3, (l,))
+    if not u: return False
+    g.damage(u, 3, "smite", p); return True
+@sp("Echoing Curse")
+def _(g, p, l):
+    ls = [l] + [x for x in (l - 1, l + 1) if 0 <= x <= 2][:1]
+    c = [u for x in ls for u in g.units(E(p), x)]
+    if not c: return False
+    for u in c: u.tatk -= 1; u.maxhp -= 1; g.damage(u, 1, "smite", p) if u.hp > u.maxhp else None
+    return True
+@sp("Gates of Hades")
+def _(g, p, l):
+    f = g.front(E(p), l)
+    if not f: return False
+    g.kill(f, p); g.damage(g.back(E(p), l), 2, "smite", p); return True
+# Anansi
+@sp("Silk Ambush")
+def _(g, p, l):
+    for u in g.units(p, l): u.atk += 1; u.hp += 1; u.maxhp += 1
+    return True
+@sp("Spun Disguise")
+def _(g, p, l):
+    u = front_or(g, p, l)
+    if not u: return False
+    u.tatk += 1; u.hp += 2; u.maxhp += 2; u.nosmite = True; return True
+@sp("Sticky Snare")
+def _(g, p, l):
+    c = [u for u in g.units(E(p), l) if u.deploy_round == g.round]
+    if not c: return False
+    c[0].stun = max(c[0].stun, 1); return True
+@sp("Osebo's Fall")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u or u.a <= 0 or u.stun: return False
+    g.damage(u, 3, "smite", p); return True
+@sp("Onini's Coil")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    if not c: return False
+    u = max(c, key=lambda u: u.a)
+    if u.hp > 4: return False
+    g.kill(u, p); return True
+# Hermes
+@sp("Winged Strike")
+def _(g, p, l):
+    for u in g.units(p, l): u.tatk += 2; u.tkw.add("Quick")
+    return True
+@sp("Gift of Speed")
+def _(g, p, l):
+    u = front_or(g, p, l)
+    if not u: return False
+    u.tatk += 2; u.hp += 1; u.maxhp += 1; u.tkw.add("Quick"); return True
+@sp("Trickster's Detour")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 2, "smite", p)
+    if u.alive:
+        e = E(p); dest = [(x, s) for x in g.adj(l) for s in (0, 1) if g.board[e][x][s] is None]
+        if dest:
+            x, s = max(dest, key=lambda d: sum(a.a for a in g.units(p, d[0])))
+            g.remove(u); g.put(u, e, x, s)
+        elif g.back(e, l) is None:
+            g.board[e][l] = [None, u]; u.s = 1
+    return True
+@sp("Argus Slain")
+def _(g, p, l):
+    u = g.pick_enemy(p, 3, (l,))
+    if not u: return False
+    g.damage(u, 3, "smite", p)
+    if not u.alive: g.draw(p)
+    return True
+# Hou Yi
+@sp("Elixir Fragment")
+def _(g, p, l):
+    u = g.pick_ally(p, (l,))
+    if not u: return False
+    g.heal(p, u, 3); u.tatk += 2 if u.has("Ranged") else 1; return True
+@sp("Bowstring of Heaven")
+def _(g, p, l):
+    c = [u for u in g.units(p, l) if u.has("Ranged")]
+    for u in c: u.atk += 1; u.hp += 1; u.maxhp += 1
+    return bool(c)
+@sp("Sunfall Volley")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 3, "smite", p)
+    if not u.alive: g.hit_shrine(E(p), l, 1, p)
+    return True
+@sp("Fengxi's Bane")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 4, "smite", p); return True
+# Sekhmet
+@sp("Mirage Veil")
+def _(g, p, l):
+    u = g.back(p, l) or g.front(p, l)
+    if not u: return False
+    g.shield(p, u); u.tatk += 1; return True
+@sp("Blood of the Sun")
+def _(g, p, l): g.draw(p); g.smite_bonus[p] += 1; return True
+@sp("Sunstroke")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 2, "smite", p); u.tatk -= 1; return True
+@sp("Pillar of Noon")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    if not c: return False
+    u = max(c, key=lambda u: u.hp); pre = u.hp
+    g.damage(u, 4, "smite", p)
+    if 4 > pre: g.hit_shrine(E(p), l, 4 - pre, p)
+    return True
+# Amaterasu
+@sp("Sacred Sake")
+def _(g, p, l):
+    u = g.most_damaged(p, (l,)) or front_or(g, p, l)
+    if not u: return False
+    g.heal(p, u, 3); return True
+@sp("Eight-Span Mirror")
+def _(g, p, l):
+    u = front_or(g, p, l)
+    if not u: return False
+    g.shield(p, u); u.hp += 2; u.maxhp += 2; return True
+@sp("Blessing of the Sun")
+def _(g, p, l):
+    for u in g.units(p, l): u.atk += 1; u.hp += 1; u.maxhp += 1; g.heal(p, u, 2)
+    return True
+@sp("Blinding Dawn")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    for u in c: u.tatk -= 2
+    return bool(c)
+# Dionysus
+@sp("Top-Shelf Ambrosia")
+def _(g, p, l):
+    for u in g.units(p, l): g.heal(p, u, 2)
+    f = g.front(p, l)
+    if f: f.tatk += 1; f.hp += 2; f.maxhp += 2
+    return True
+@sp("Open Tab")
+def _(g, p, l): g.draw(p); g.godhp[p] = min(GOD_HP, g.godhp[p] + 1); return True
+@sp("Liquid Courage")
+def _(g, p, l):
+    for u in g.units(p, l): u.tatk += 2; u.hp += 1; u.maxhp += 1; u.tkw.add("Overwhelm")
+    return True
+@sp("Hangover Curse")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    for u in list(c): u.tatk -= 2; g.damage(u, 1, "smite", p)
+    return bool(c)
+# Māui
+@sp("Tidechart")
+def _(g, p, l):
+    g.draw(p); regroup(g, p, 2); return True
+@sp("Fishhook Relic")
+def _(g, p, l):
+    u = front_or(g, p, l)
+    if not u: return False
+    u.tatk += 2; u.hp += 2; u.maxhp += 2
+    e = E(p)
+    if g.front(e, l) is None:
+        c = [x for a in g.adj(l) for x in g.units(e, a)]
+        if c:
+            t = min(c, key=lambda x: x.hp); g.remove(t); g.put(t, e, l, 0)
+    g.moved_into(p, l); return True
+def _counter_fallback(g, p, l):  # nothing to counter: 2 damage to the enemy Front instead
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 2, "smite", p); return True
+SPELL["Snared Current"] = _counter_fallback
+SPELL["Kāhu Reversal"] = _counter_fallback
+# Quetzalcoatl
+@sp("Cacao Offering")
+def _(g, p, l):
+    u = g.most_damaged(p, (l,)) or front_or(g, p, l)
+    if not u: return False
+    g.heal(p, u, 3); u.tatk += 1; return True
+@sp("Wind of Renewal")
+def _(g, p, l):
+    for u in g.units(p, l): u.atk += 1; u.hp += 1; u.maxhp += 1; g.heal(p, u, 2)
+    return True
+@sp("Obsidian Gale")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 2, "smite", p); return True
+@sp("Tezcatlipoca's Mirror")
+def _(g, p, l): return False  # only does something when it cancels (handled in the counter step)
+# Baba Yaga
+@sp("Witch's Bargain")
+def _(g, p, l):
+    u = g.front(p, l)
+    if not u: return False
+    u.tatk += 2; u.hp += 1; u.maxhp += 1; u.tags.add("bargain"); return True
+@sp("Stolen Blessing")
+def _(g, p, l):
+    u, e = g.front(p, l), g.front(E(p), l)
+    if not u or not e: return False
+    u.tatk += max(0, e.a - u.a); return True
+@sp("Cursed Heirloom")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 2, "smite", p)
+    if u.alive: u.atk = max(0, u.atk - 1)
+    return True
+@sp("Swamp Mire")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    for u in list(c): u.trm |= {"Quick", "Ranged"}; g.damage(u, 1, "smite", p)
+    return bool(c)
+@sp("Bone-Fence Hex")
+def _(g, p, l):
+    f, b = g.front(E(p), l), g.back(E(p), l)
+    if not f and not b: return False
+    g.damage(f, 3, "smite", p); g.damage(b, 2, "smite", p); return True
+# Sun Wukong
+@sp("Peaches of Immortality")
+def _(g, p, l):
+    for u in g.units(p, l): g.heal(p, u, 2)
+    f = g.front(p, l)
+    if f: f.tatk += 1; f.hp += 1; f.maxhp += 1
+    return True
+@sp("Cloud Leap")
+def _(g, p, l): g.draw(p); regroup(g, p, 2); return True
+@sp("Fiery Golden Eyes")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.damage(u, 2, "smite", p); return True
+@sp("Heaven-Splitting Swing")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    if not c: return False
+    for u in list(c): g.damage(u, 2, "smite", p)
+    if not g.units(E(p), l): g.hit_shrine(E(p), l, 2, p)
+    return True
+
+# ---------------------------------------------------------------- Blessings (return False if no good use)
+def bl(name):
+    def d(f): BLESS[name] = f; return f
+    return d
+def dmg_best(g, p, n, lanes=LANES):
+    u = g.pick_enemy(p, n, lanes)
+    if not u: return False
+    g.damage(u, n, "effect", p); return u
+def best_push_lane(g, p):
+    return max(LANES, key=lambda l: (sum(u.a for u in g.units(p, l)) - sum(u.a for u in g.units(E(p), l)), -g.shrine[E(p)][l]))
+
+# Shango
+bl("Spark of the Oshe")(lambda g, p: need(dmg_best(g, p, 1)))  # v0.9: 1 damage (was 2)
+@bl("Batá Warbeat")
+def _(g, p):
+    l = g.busiest_lane(p)
+    if not g.units(p, l): return False
+    for u in g.units(p, l): u.tatk += 1; u.tkw.add("Overwhelm")
+    return True
+@bl("Thunderhead")
+def _(g, p):
+    l = g.busiest_lane(p, enemy=True); g.brand[p][l] = 2; return True
+@bl("Wrath of the Double Axe")
+def _(g, p):
+    ls = sorted(LANES, key=lambda l: -sum(u.hp for u in g.units(E(p), l)) - (6 - g.shrine[E(p)][l]))[:2]
+    for l in ls:
+        for u in list(g.units(E(p), l)): g.damage(u, 3, "effect", p)
+        g.hit_shrine(E(p), l, 1, p)
+    return True
+# Týr
+@bl("Oathbinder")
+def _(g, p):
+    f = [u for u in g.units(p) if u.s == 0]
+    if not f: return False
+    u = max(f, key=lambda u: u.cost); g.shield(p, u, boon=False); u.hp += 2; u.maxhp += 2; return True  # v1.0: Shield and +0/+2 again
+@bl("Hold the Line")
+def _(g, p):
+    l = g.busiest_lane(p, enemy=True)
+    if not g.units(p, l): return False
+    for u in g.units(p, l): u.tatk += 1; u.hp += 1; u.maxhp += 1
+    g.lane_flags[p][l].add("holdline"); return True
+@bl("Hand for the Wolf")
+def _(g, p):
+    mine = [u for u in g.units(p) if u.hp >= 3]
+    if not mine: return False
+    m = min(mine, key=lambda u: u.a); n = m.hp
+    t = g.pick_enemy(p, n)
+    if not t: return False
+    l = m.l; g.kill(m, None); g.damage(t, n, "effect", p); g.shrine[p][l] = min(SHRINE_HP, g.shrine[p][l] + 3) if g.shrine[p][l] > 0 else 0
+    return True
+@bl("Fenrir's Binding")
+def _(g, p):
+    l = g.busiest_lane(p, enemy=True); g.fenrir[p][l] = 2
+    for u in g.units(p): g.shield(p, u, boon=False)
+    return True
+# Baron Samedi
+@bl("Chalk Vèvè")
+def _(g, p):
+    u = g.pick_ally(p)
+    if not u: return False
+    u.hp += 1; u.maxhp += 1; u.tags.add("vevé"); return True  # v0.9: +0/+1
+@bl("Sip of Kleren")
+def _(g, p):
+    if not g.fallen[p]: return False
+    return need(g.revive(p, g.fallen[p][-1], atk=1, hp=1, keep_kw=True))
+@bl("Cemetery Toll")
+def _(g, p):
+    u = dmg_best(g, p, 2)
+    if not u: return False
+    if not u.alive: g.gain_dev(p, 2)
+    return True
+@bl("Night of the Ghede")
+def _(g, p):
+    if not g.fallen[p]: return False
+    for x in sorted(g.fallen[p], key=lambda u: -u.cost)[:2]:
+        u = g.revive(p, x, atk=x.atk, hp=x.maxhp, keep_kw=True)
+        if u: u.tkw.add("Quick")
+    return True
+# Hecate
+@bl("Torchlight")
+def _(g, p): g.smite_discount[p] += 1; g.draw(p); return True  # v0.9: + draw 1
+@bl("Triple Moon")
+def _(g, p):
+    f = [g.front(E(p), l) for l in LANES if g.front(E(p), l)]
+    for u in f: g.damage(u, 1, "effect", p)
+    return bool(f)
+@bl("Crossroads Hex")
+def _(g, p):
+    e = E(p); ls = [l for l in LANES if g.fd[e][l]]
+    if not ls: return False
+    a = ls[0]; b = next((l for l in LANES if l != a and not g.units(p, l)), (a + 1) % 3)
+    g.fd[e][a], g.fd[e][b] = g.fd[e][b], g.fd[e][a]; return True
+@bl("Night of the Three Ways")
+def _(g, p):
+    for u in list(g.units(E(p))): g.damage(u, 1, "effect", p)
+    for l in LANES:
+        f = g.fd[p][l]
+        if f and f["card"]["type"] == "Smite":
+            g.cast(p, l, f["card"]); g.cast(p, l, f["card"]); g.fd[p][l] = None
+    g.flags[p].add("noboons"); return True
+# Anansi
+@bl("Silken Thread")
+def _(g, p):
+    c = [u for u in g.units(p) if u.name in ("Kwaku the Trickster", "Golden Stool Guard") and not u.veiled]
+    if not c: return False
+    c[0].veiled = True; return True
+@bl("Web Snare")
+def _(g, p):
+    ls = [l for l in LANES if g.fd[p][l] is None]
+    if not ls: return False
+    g.fd[p][ls[0]] = dict(card=dict(name="Sticky Snare", type="Smite", faith=0, effect=""), age=0); return True
+@bl("Tall Tale")
+def _(g, p):
+    e = E(p)
+    for l in LANES:
+        if g.fd[e][l] and g.fd[p][l] is None:
+            g.fd[p][l] = g.fd[e][l]; g.fd[e][l] = None; return True
+    return False
+@bl("Keeper of All Stories")
+def _(g, p):
+    for u in g.units(p): u.veiled = True; u.atk += 2; u.hp += 2; u.maxhp += 2
+    e = E(p)
+    for l in LANES:
+        f = g.fd[e][l]
+        if f:
+            if len(g.hand[e]) < 5 and f["card"].get("faith", 0) > 0: g.hand[e].append(f["card"])
+            g.fd[e][l] = None
+    return True
+# Hermes
+@bl("Winged Sandals")
+def _(g, p):
+    u = g.pick_ally(p)
+    if not u: return False
+    u.tkw.add("Quick"); u.tatk += 1; return True
+def regroup(g, p, max_moves=3, lanes_for=None):
+    n = 0
+    for u in sorted(g.units(p), key=lambda u: -u.a):
+        m = g.best_move(u, lanes_for(u) if lanes_for else LANES, (0, 1))
+        if m: g.move(u, m[1], m[2]); n += 1
+        if n >= max_moves: break
+    return n
+@bl("Swift Exchange")
+def _(g, p):
+    n = regroup(g, p, 2)
+    for u in sorted(g.units(p), key=lambda u: -u.a)[:2]: u.tkw.add("Quick")
+    return n > 0
+@bl("Caduceus Rite")
+def _(g, p):
+    l = g.busiest_lane(p)
+    for u in g.units(p, l): u.tkw.add("Quick")
+    g.draw(p); return True
+@bl("Psychopomp's Road")
+def _(g, p):
+    regroup(g, p, 6)
+    for u in g.units(p): u.tkw.add("Quick"); u.atk += 1; u.hp += 1; u.maxhp += 1; u.tatk += 1
+    return bool(g.units(p))
+# Hou Yi
+@bl("Sunpiercer Shot")
+def _(g, p):
+    l = min(LANES, key=lambda l: g.shrine[E(p)][l] or 99)
+    g.hit_shrine(E(p), l, 1, p); g.damage(g.back(E(p), l) or g.front(E(p), l), 2, "effect", p); return True  # v0.9: 2 damage
+@bl("Eagle Eye")
+def _(g, p):
+    u = g.pick_ally(p, ranged=True)
+    if not u: return False
+    u.tatk += 2; u.tags.add("eagle"); return True
+@bl("Nine Suns Volley")
+def _(g, p):
+    for u in list(g.units(E(p))): g.damage(u, 1, "effect", p)
+    for l in LANES: g.hit_shrine(E(p), l, 1, p)
+    return True
+@bl("The Ninth Sun Falls")
+def _(g, p):
+    g.flags[p].add("ninthsun"); left = 6
+    while left > 0:
+        u = g.pick_enemy(p, left)
+        if u and g.eff_hp(u) <= left:
+            n = g.eff_hp(u); g.damage(u, n, "effect", p); left -= n; continue
+        l = min(LANES, key=lambda l: g.shrine[E(p)][l] if g.shrine[E(p)][l] > 0 else 99)
+        g.hit_shrine(E(p), l, left, p); left = 0
+    return True
+# Sekhmet
+@bl("Solar Lance")
+def _(g, p):
+    c = g.units(E(p))
+    if not c: return False
+    u = g.pick_enemy(p, 3, prefer_damaged=True)
+    g.damage(u, 2 if u.damaged else 1, "effect", p); return True  # v0.9: 1 (2 if damaged)
+@bl("Scorching Sirocco")
+def _(g, p):
+    u = g.pick_ally(p, ranged=True)
+    if not u: return False
+    u.tatk += 2; return True
+@bl("Plague of Red Beer")
+def _(g, p):
+    c = [u for u in g.units(E(p)) if u.damaged]
+    if not c: return False
+    for u in c: g.damage(u, 2 if u.hp * 2 <= u.maxhp else 1, "effect", p)
+    return True
+@bl("Wrath of the Lioness")
+def _(g, p):
+    l = max(LANES, key=lambda l: len(g.units(E(p), l)) * 3 + (6 - g.shrine[E(p)][l]))
+    for u in list(g.units(E(p), l)): g.damage(u, 3, "effect", p)
+    g.hit_shrine(E(p), l, 3, p)
+    for u in g.units(p):
+        if u.has("Ranged"): u.tatk += 2
+    return True
+# Amaterasu
+@bl("Mirror Ward")
+def _(g, p):
+    u = g.pick_ally(p)
+    if not u: return False
+    g.shield(p, u, boon=False); return True
+@bl("Rising Dawn")
+def _(g, p):
+    for u in g.units(p): g.heal(p, u, 2, boon=False)
+    return bool(g.units(p))
+@bl("Sacred Regalia")
+def _(g, p):
+    l = g.busiest_lane(p)
+    if not g.units(p, l): return False
+    for u in g.units(p, l): u.tatk += 1; u.hp += 2; u.maxhp += 2; g.shield(p, u, boon=False)
+    return True
+@bl("Return from the Cave")
+def _(g, p):
+    for u in g.units(p): u.hp = u.maxhp; g.shield(p, u, boon=False); u.tatk += 1; u.hp += 1; u.maxhp += 1
+    for l in LANES:
+        if g.shrine[p][l] > 0: g.shrine[p][l] = min(SHRINE_HP, g.shrine[p][l] + 3)
+    g.flags[p].add("nosmites"); return True
+# Dionysus
+@bl("Chalice of Ambrosia")
+def _(g, p):
+    u = g.most_damaged(p) or g.pick_ally(p)
+    if not u: return False
+    g.heal(p, u, 2); return True  # v0.9: heal only
+@bl("Velvet Intoxication")
+def _(g, p):
+    c = g.units(E(p))
+    if not c: return False
+    max(c, key=lambda u: u.a).tatk -= 2; return True
+@bl("Last Call")
+def _(g, p):
+    l = g.busiest_lane(p)
+    if not g.units(p, l): return False
+    for u in g.units(p, l): g.heal(p, u, 2); u.tatk += 1; u.hp += 1; u.maxhp += 1
+    return True
+@bl("The Grand Bacchanal")
+def _(g, p):
+    for u in g.units(p): g.heal(p, u, 99); u.tatk += 2; u.hp += 1; u.maxhp += 1
+    for u in g.units(E(p)): u.tatk -= 1
+    for l in LANES: g.hit_shrine(E(p), l, 2, p)
+    return True
+# Māui
+def pull_blocker(g, p):
+    """Drag the enemy unit that blocks our strongest lane into an adjacent lane with a free enemy slot."""
+    e = E(p); best = None
+    for l in LANES:
+        mine = sum(u.a for u in g.units(p, l))
+        t = g.front(e, l)
+        if not t or not mine: continue
+        for x in g.adj(l):
+            for s in (0, 1):
+                if g.board[e][x][s] is None:
+                    v = mine - sum(u.a for u in g.units(p, x))
+                    if best is None or v > best[0]: best = (v, t, x, s)
+                    break
+    if not best: return None
+    _, t, x, s = best; g.remove(t); g.put(t, e, x, s)
+    if g.back(e, t.l if False else x) is None: pass
+    return t
+@bl("Hook & Drag")
+def _(g, p):
+    t = pull_blocker(g, p)
+    if not t:
+        u = dmg_best(g, p, 2); return need(u)
+    g.damage(t, 2, "effect", p); g.moved_into(p, t.l if t.alive else 1); return True  # v0.9.1: 2 damage
+@bl("Lasso the Sun")
+def _(g, p):
+    l = g.busiest_lane(p)
+    for u in g.units(p, l): u.tkw.add("Quick")
+    return bool(g.units(p, l))
+@bl("Stolen Fire")
+def _(g, p):
+    u = g.pick_ally(p)
+    if not u: return False
+    u.tatk += 2; u.tags.add("stolenfire"); return True
+@bl("Te Ika-a-Māui")
+def _(g, p):
+    for l in LANES:
+        if g.board[p][l][0] is None: g.summon(p, l, 0, Unit("Reef Guardian", 3, 3, 3, [], p))
+    for u in g.units(p): u.tatk += 2; u.hp += 2; u.maxhp += 2
+    for l in LANES: g.hit_shrine(E(p), l, 2, p)
+    return True
+# Quetzalcoatl
+@bl("Ehecatl's Gust")
+def _(g, p):
+    e = E(p)
+    for l in LANES:
+        f, b = g.front(e, l), g.back(e, l)
+        if f and b and b.hp < f.hp:
+            g.board[e][l] = [b, f]; b.s, f.s = 0, 1; return True
+    return False
+@bl("Jade Plume")
+def _(g, p):
+    u = g.most_damaged(p) or g.pick_ally(p)
+    if not u: return False
+    g.heal(p, u, 3, boon=False); u.atk += 2; u.hp += 2; u.maxhp += 2; return True  # v1.0: +2/+2
+@bl("Morning Star")
+def _(g, p):
+    for u in g.units(p): u.tatk += 1; u.hp += 1; u.maxhp += 1
+    return bool(g.units(p))
+@bl("Return of the Plumed Serpent")
+def _(g, p):
+    for u in list(g.units(E(p))): g.damage(u, 2, "effect", p)
+    for u in g.units(p): g.heal(p, u, 3, boon=False); u.tatk += 1
+    return True
+# Baba Yaga
+@bl("Skull-Lantern Glare")
+def _(g, p):
+    e = E(p)
+    for l in LANES:
+        f = g.fd[e][l]
+        if f and f["card"]["type"] == "Smite":
+            g.fd[e][l] = None; g.facedown_flipped(e); g.damage(g.front(e, l), 1, "effect", p); return True
+    return False
+@bl("Faustian Trade")
+def _(g, p):
+    c = [u for u in g.units(p) if u.hp >= 2]
+    if not c: return False
+    u = max(c, key=lambda u: u.hp); u.atk += 3; u.maxhp = max(1, u.maxhp - 1); u.hp = max(1, u.hp - 1); return True
+@bl("Chicken-Legged Pivot")
+def _(g, p):
+    a = max(LANES, key=lambda l: sum(u.a for u in g.units(p, l)))
+    b = min(LANES, key=lambda l: g.shrine[E(p)][l] if g.shrine[E(p)][l] > 0 else 99)
+    if a == b: return False
+    g.board[p][a], g.board[p][b] = g.board[p][b], g.board[p][a]
+    for l in (a, b):
+        for s, u in enumerate(g.board[p][l]):
+            if u: u.l, u.s = l, s
+    return True
+@bl("The Hut Awakens")
+def _(g, p):
+    sa = sh = 0
+    for u in g.units(E(p)):
+        if u.atk > 0: u.atk -= 1; sa += 1
+        if u.hp > 1: u.hp -= 1; u.maxhp -= 1; sh += 1
+    mine = g.units(p)
+    for i in range(sa):
+        if mine: mine[i % len(mine)].atk += 1
+    for i in range(sh):
+        if mine: m = mine[i % len(mine)]; m.hp += 1; m.maxhp += 1
+    for l in LANES: g.hit_shrine(E(p), l, 1, p)
+    return True
+# Sun Wukong
+bl("Pluck a Hair")(lambda g, p: need(g.clone(p)))
+@bl("Somersault Cloud")
+def _(g, p):
+    opts = [(m, u) for u in g.units(p) for m in [g.best_move(u, LANES, (0,))] if m]
+    if not opts: return False
+    m, u = max(opts, key=lambda o: o[0][0]); g.move(u, m[1], m[2]); u.tatk += 1; return True
+@bl("Ruyi Staff Smash")
+def _(g, p):
+    f = [g.front(E(p), l) for l in LANES if g.front(E(p), l)]
+    if not f: return False
+    u = max(f, key=lambda u: u.a); l = u.l
+    g.damage(u, 3, "effect", p); g.damage(g.back(E(p), l), 1, "effect", p); return True
+@bl("Army of the Great Sage")
+def _(g, p):
+    for _ in range(3): g.clone(p, big=True)
+    for u in g.units(p): u.tatk += 1
+    return True
+
+# ---------------------------------------------------------------- v0.8 Ascension Blessings (alternate 3-Devotion slot)
+@bl("Call of the Storm Court")
+def _(g, p): g.smite_discount[p] += 1; g.draw(p); return True
+@bl("Einherjar's Return")
+def _(g, p):
+    if not g.fallen[p]: return False
+    return bool(g.revive(p, g.fallen[p][-1], atk=1, hp=1, keep_kw=True))
+@bl("Ghede's Banquet")
+def _(g, p): g.draw(p, 2); g.gain_dev(p, 1); return True
+@bl("Witch's Cauldron")
+def _(g, p):
+    fs = [g.front(E(p), l) for l in LANES if g.front(E(p), l)]
+    if fs: g.damage(max(fs, key=lambda u: u.atk), 2, "smite", p)
+    for u in g.units(p): fire(g, u, "cast_smite", p, u.l)
+    return True
+@bl("Weaver's Ledger")
+def _(g, p):
+    us = [u for u in g.units(p) if "Veiled" in u.kw]
+    for u in us: u.atk += 1; u.hp += 1; u.maxhp += 1
+    return bool(us)
+@bl("Toll of Charon")
+def _(g, p):
+    ts = [u for u in g.units(E(p)) if u.hp <= 2] or g.units(E(p))
+    if not ts: return False
+    t = max(ts, key=lambda u: u.atk)
+    g.damage(t, 2, "effect", p)
+    return True
+@bl("Jade Rampart")
+def _(g, p):
+    l = max(LANES, key=lambda l: len(g.units(p, l)))
+    if not g.units(p, l): return False
+    for u in g.units(p, l): u.hp += 1; u.maxhp += 1
+    if g.front(p, l): g.shield(p, g.front(p, l))
+    return True
+@bl("Breath of Plague")
+def _(g, p):
+    fs = [g.front(E(p), l) for l in LANES if g.front(E(p), l)]
+    for u in fs: g.damage(u, 1, "effect", p)
+    return bool(fs)
+@bl("Patience of Heaven")
+def _(g, p):
+    us = [u for u in g.units(p) if u.survived]
+    for u in us: u.atk += 1
+    return bool(us)
+@bl("Endless Revel")
+def _(g, p):
+    for u in g.units(p): u.atk += 1
+    return bool(g.units(p))
+@bl("Thief of Fire")
+def _(g, p):
+    for l in LANES: g.hit_shrine(E(p), l, 1, p)
+    return True
+@bl("Rain of Feathers")
+def _(g, p):
+    for u in g.units(p): g.heal(p, u, 2, boon=False); u.hp += 1; u.maxhp += 1
+    return bool(g.units(p))
+@bl("Rot of the Hut")
+def _(g, p):
+    for u in g.units(E(p)): u.atk = max(0, u.atk - 1)
+    return bool(g.units(E(p)))
+@bl("Hair Storm")
+def _(g, p):
+    for _ in range(2): g.clone(p)
+    return True
+
+# ---------------------------------------------------------------- v0.4 Legendaries
+def _aganju(g, p, u):
+    for x in list(g.units(E(p), u.l)): g.damage(x, 1, "effect", p)
+DEPLOY["Aganju, the Volcano"] = _aganju
+def _brigitte(g, p, u):
+    for x in sorted(g.fallen[p], key=lambda z: -z.cost)[:1]: g.revive(p, x, atk=2, hp=2, keep_kw=True)
+DEPLOY["Maman Brigitte"] = _brigitte
+def _ntikuma(g, p, u):
+    for x in g.units(E(p), u.l): x.stun = max(x.stun, 1)
+DEPLOY["Ntikuma, Son of Anansi"] = _ntikuma
+def _autolycus(g, p, u):
+    for x in g.units(p):
+        if x is not u: x.tkw.add("Quick")
+    g.draw(p)
+DEPLOY["Autolycus, Prince of Thieves"] = _autolycus
+def _hina(g, p, u):
+    n = 0
+    for x in sorted([x for x in g.units(p) if x is not u], key=lambda z: -z.a):
+        m = g.best_move(x, LANES, (0, 1))
+        if m: g.move(x, m[1], m[2]); n += 1
+        if n >= 2: break
+DEPLOY["Hina of the Moon"] = _hina
+def _zhu(g, p, u):
+    g.clone(p); g.clone(p)
+DEPLOY["Zhu Bajie, the Pig General"] = _zhu
+def _silenus(g, p, u):
+    for x in g.units(E(p), u.l): x.tatk -= 2
+START_CLASH["Silenus, the Old Satyr"] = _silenus
+@sp("Thunderstone of Shango")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    for u in list(c): g.damage(u, 4, "smite", p)
+    g.hit_shrine(E(p), l, 2, p); return True
+@sp("Oath of Týr")
+def _(g, p, l):
+    c = g.units(p, l)
+    for u in c: u.atk += 2; u.hp += 3; u.maxhp += 3; g.shield(p, u, boon=False)
+    return bool(c)
+@sp("Danse Macabre")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    if not c: return False
+    for u in list(c):
+        if u.damaged: g.kill(u, p)
+        else: g.damage(u, 2, "smite", p)
+    return True
+@sp("Gate of the Underworld")
+def _(g, p, l):
+    f, b = g.front(E(p), l), g.back(E(p), l)
+    if not f and not b: return False
+    if f: g.kill(f, p)
+    if b and b.alive: g.kill(b, p)
+    return True
+@sp("Web of All Stories")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u or u.a <= 0 or u.stun: return False
+    g.kill(u, p); return True
+@sp("Golden Caduceus")
+def _(g, p, l):
+    for u in g.units(p): u.atk += 1; u.hp += 1; u.maxhp += 1; u.tatk += 1; u.tkw.add("Quick")
+    return True
+@sp("The Last Sun")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: g.hit_shrine(E(p), l, 5, p); return True
+    pre = g.eff_hp(u); g.damage(u, 5, "smite", p)
+    if 5 > pre: g.hit_shrine(E(p), l, 5 - pre, p)
+    return True
+@sp("Eye of Ra")
+def _(g, p, l):
+    c = g.units(E(p), l)
+    if not c: return False
+    for u in list(c): g.damage(u, 5 if u.damaged else 3, "smite", p)
+    return True
+@sp("Light Returns to the World")
+def _(g, p, l):
+    for u in g.units(p): u.atk += 1; u.hp += 1; u.maxhp += 1; g.shield(p, u)
+    return True
+@sp("Bottomless Krater")
+def _(g, p, l):
+    for u in g.units(p): g.heal(p, u, 99); u.tatk += 2
+    g.draw(p); return True
+@sp("Manaiakalani, the Great Hook")
+def _(g, p, l):
+    if not g.front(E(p), l) and not any(g.front(E(p), x) for x in g.adj(l)): return False
+    g.damage(g.front(E(p), l), 4, "smite", p)
+    for x in g.adj(l): g.damage(g.front(E(p), x), 2, "smite", p)
+    return True
+@sp("Fifth Sun Rising")
+def _(g, p, l):
+    c = g.units(p, l)
+    for u in c: u.atk += 2; u.hp += 2; u.maxhp += 2
+    return bool(c)
+@sp("The Iron Oven")
+def _(g, p, l):
+    u = g.front(E(p), l)
+    if not u: return False
+    g.kill(u, p); g.gain_dev(p, 2); return True
+@sp("Peach Banquet of Heaven")
+def _(g, p, l):
+    for u in g.units(p): u.atk += 1; u.hp += 1; u.maxhp += 1; u.hp = u.maxhp
+    return True
+
+# sanity: every card and Blessing has a handler
+for g_ in D["gods"]:
+    for c in g_["cards"]:
+        if c["type"] != "Follower": assert c["name"] in SPELL, c["name"]
+    for b in g_["blessings"]: assert b["name"] in BLESS, b["name"]
+
+# ================================================================ runner
+def run(games_per_pair=40, seed=1):
+    names = list(GODS)
+    res = defaultdict(lambda: [0, 0]); pair = {}; p1w = 0; total = 0; lengths = []; timeouts = 0
+    divine_games = 0; divine_by = defaultdict(int); games_by = defaultdict(int); shrines_by = defaultdict(int)
+    for a, b in itertools.combinations(names, 2):
+        wa = 0
+        for i in range(games_per_pair):
+            first, second = (a, b) if i % 2 == 0 else (b, a)
+            g = Game(first, second, seed=hash((a, b, i, seed)) & 0xffffffff)
+            w = g.play()
+            total += 1; lengths.append(g.round)
+            if w is None:
+                timeouts += 1
+                w = 0 if g.godhp[0] > g.godhp[1] else 1 if g.godhp[1] > g.godhp[0] else (sum(g.shrine[0]) >= sum(g.shrine[1]) and 0 or 1)
+            if w == 0: p1w += 1
+            winner = g.gods[w]
+            if winner == a: wa += 1
+            for p in (0, 1):
+                n = g.gods[p]; res[n][0 if p == w else 1] += 1
+                divine_by[n] += g.stats["divine"][p]; games_by[n] += 1
+                shrines_by[n] += sum(1 for s in g.shrine[1 - p] if s == 0)
+            if sum(g.stats["divine"]): divine_games += 1
+        pair[(a, b)] = wa / games_per_pair
+    return dict(res=res, pair=pair, p1=p1w / total, total=total, avg_len=sum(lengths) / total,
+                timeouts=timeouts, divine_games=divine_games / total,
+                divine_by={k: divine_by[k] / games_by[k] for k in divine_by},
+                shrines_by={k: shrines_by[k] / games_by[k] for k in shrines_by})
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--games", type=int, default=40); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--ranged-penalty", type=int, default=0)
+    a = ap.parse_args()
+    RANGED_BACK_PENALTY = a.ranged_penalty
+    R = run(a.games, a.seed)
+    json.dump(dict(R, res={k: v for k, v in R["res"].items()}, pair={f"{k[0]}|{k[1]}": v for k, v in R["pair"].items()}),
+              open("results.json", "w"), ensure_ascii=False, indent=1)
+    print(f'{R["total"]} games · P1 {R["p1"]:.1%} · avg {R["avg_len"]:.1f} rounds · timeouts {R["timeouts"]} · Divine in {R["divine_games"]:.0%}')
+    for n, (w, l) in sorted(R["res"].items(), key=lambda kv: -kv[1][0] / sum(kv[1])):
+        print(f'{n:14} {GODS[n]["cls"]:26} {w / (w + l):6.1%}  {w}-{l}  div/g {R["divine_by"][n]:.2f}  shr/g {R["shrines_by"][n]:.2f}')
+    out = [(k, v) for k, v in R["pair"].items() if v < .25 or v > .75]
+    print("pairings outside 25–75%:", len(out))
+    for (a_, b_), v in sorted(out, key=lambda kv: abs(kv[1] - .5), reverse=True)[:15]: print(f"  {a_} vs {b_}: {v:.0%}")

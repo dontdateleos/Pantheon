@@ -1,0 +1,180 @@
+"""Pantheon smart bot (v1.0).
+
+Usage (same folder as sim.py and pantheon-v1.0-cards.json):
+    import sim, smartbot
+    smartbot.SMART = {0: True, 1: True}      # seat 0 / seat 1 use the smart bot
+    g = sim.Game("Shango", "Týr", seed=1); winner = g.play()
+About 0.3 s per game with both seats smart (2 rounds of look-ahead, 2 hidden-info samples per plan).
+
+
+Step 1 - look ahead: each turn the bot lists candidate plans (Ascension pick x Blessing to cast x how to
+spend Faith), plays each one out on a copy of the game to the end of the round (opponent's turn + clash)
+and one more round with default play, then scores the board and picks the best plan.
+Step 2 - board score: weighted sum of God health, Shrine health, broken Shrines, board strength, Devotion,
+cards in hand and Divine readiness. Weights are tuned by self-play (see tune_weights()).
+Step 3 - hidden information: the bot does NOT see your hand or face-down cards. Before each look-ahead it
+re-deals your hidden cards at random from your remaining pool (determinization), averaged over a few samples,
+so its guesses about face-down cards come from what you could plausibly have, not from peeking.
+"""
+import copy, random
+import sim
+from sim import LANES, E, BLESS
+
+W = dict(god=3.0, shrine=2.4, broken=5.0, board=0.45, dev=0.7, hand=0.9, divready=2.0, faith=0.0)
+SMART = {0: False, 1: False}     # which seats use the smart bot
+SAMPLES = 2                      # hidden-info samples per plan
+MODES = ["play", "gambit", "followers", ("focus", 0), ("focus", 1), ("focus", 2)]
+HORIZON = 2                      # rounds simulated (this one + next)
+WEIGHTS = {0: None, 1: None}     # per-seat weight overrides (for tuning)
+
+# ---------------------------------------------------------------- scoring
+def board_val(g, p):
+    return sum(u.atk + u.hp + (2 if u.shield else 0) for u in g.units(p))
+
+def divine_cost(g, p):
+    div = next(b for b in g.bl[p] if b["divine"])
+    return max(sim.DIV_MIN, div["cost"] - g.charges[p])
+
+def score(g, p, w=None):
+    w = w or W; e = E(p)
+    if g.winner is not None: return 1000 if g.winner == p else -1000
+    s = w["god"] * (g.godhp[p] - g.godhp[e])
+    s += w["shrine"] * (sum(max(0, x) for x in g.shrine[p]) - sum(max(0, x) for x in g.shrine[e]))
+    s += w["broken"] * (sum(x <= 0 for x in g.shrine[e]) - sum(x <= 0 for x in g.shrine[p]))
+    s += w["board"] * (board_val(g, p) - board_val(g, e))
+    s += w["dev"] * (g.dev[p] - g.dev[e])
+    s += w["hand"] * (len(g.hand[p]) - len(g.hand[e]))
+    s += w["divready"] * ((g.dev[p] >= divine_cost(g, p)) - (g.dev[e] >= divine_cost(g, e)))
+    return s
+
+# ---------------------------------------------------------------- plans
+def cast_blessing(g, p, i):
+    b = g.bl[p][i]
+    cost = divine_cost(g, p) if b["divine"] else b["cost"]
+    if g.dev[p] < cost or (b["divine"] and g.round < 5): return False
+    if not BLESS[b["name"]](g, p): return False
+    g.dev[p] -= cost; g.stats["blessings"][p] += 1
+    if b["divine"]: g.stats["divine"][p] += 1
+    elif sim.DIV_CHARGE: g.charges[p] += 1
+    return True
+
+def do_ascend(g, p, choice):
+    if not sim.ASCENSION or g.asc[p] or g.dev[p] < sim.ASC_AT: return
+    g.asc[p] = True
+    alt = sim.GODS[g.god(p)].get("ascension")
+    if alt and choice == "alt": g.bl[p][1] = alt
+    if sim.ASC_FREE_CAST and BLESS[g.bl[p][1]["name"]](g, p): g.stats["blessings"][p] += 1
+
+def play_cards(g, p, focus=None, no_spells=False):
+    g._skipbless = True; g._focus = (p, focus) if focus is not None else None; g._nospells = p if no_spells else None
+    try: g._bot_turn(p)
+    finally: g._skipbless = False; g._focus = None; g._nospells = None
+
+def exec_plan(g, p, plan):
+    asc, bl, mode = plan
+    if asc: do_ascend(g, p, asc)
+    if bl is not None: cast_blessing(g, p, bl)
+    if mode == "gambit":
+        g.gain_dev(p, g.faith[p] // sim.GAMBIT_RATE); g.faith[p] = 0
+        if sim.GAMBIT_COST: g.god_damage(p, sim.GAMBIT_COST)
+        g.gambits = getattr(g, "gambits", [0, 0]); g.gambits[p] += 1
+    else:
+        focus = mode[1] if isinstance(mode, tuple) and mode[0] == "focus" else None
+        play_cards(g, p, focus=focus, no_spells=(mode == "followers"))
+        g.gain_dev(p, min(sim.OFFER_CAP, g.faith[p] // 2)); g.faith[p] = 0
+
+def plans(g, p):
+    ascs = [None]
+    if sim.ASCENSION and not g.asc[p] and g.dev[p] >= sim.ASC_AT and sim.GODS[g.god(p)].get("ascension"):
+        ascs = ["core", "alt"]
+    out = []
+    for a in ascs:
+        for bl in (None, 0, 1, 2):
+            for mode in MODES:
+                if mode == "gambit" and (g.round < 3 or g.faith[p] < 4): continue
+                out.append((a, bl, mode))
+    return out
+
+# ---------------------------------------------------------------- hidden information
+def determinize(g, p, rng):
+    """Re-deal the opponent's hand and face-down cards from the cards they could still have."""
+    e = E(p)
+    hidden = list(g.hand[e]) + [g.fd[e][l]["card"] for l in LANES if g.fd[e][l]]
+    if not hidden: return
+    pool = list(g.deck[e]) + hidden
+    rng.shuffle(pool)
+    fd_lanes = [l for l in LANES if g.fd[e][l]]
+    spells = [c for c in pool if c["type"] in ("Boon", "Smite") and not c.get("untargeted")]
+    for l in fd_lanes:
+        c = spells.pop() if spells else None
+        if c is None: continue
+        pool.remove(c); g.fd[e][l]["card"] = c
+    n = len(g.hand[e]); g.hand[e] = pool[:n]; g.deck[e] = pool[n:]
+    rng.shuffle(g.deck[e])
+
+# ---------------------------------------------------------------- look-ahead
+def rollout(g, p, plan, order, acted, rng, w):
+    c = copy.deepcopy(g)
+    c._smart_off = True
+    determinize(c, p, rng)
+    c.r = random.Random(rng.random())
+    exec_plan(c, p, plan)
+    for q in order:
+        if q != p and q not in acted and c.winner is None: c.bot_turn(q)
+    if c.winner is None:
+        c.clash(order); c.end_round()
+    for _ in range(HORIZON - 1):
+        if c.winner is not None: break
+        c.round += 1; c.start_round()
+        o2 = (0, 1) if c.round % 2 == 1 else (1, 0)
+        for q in o2:
+            if c.winner is None: c.bot_turn(q)
+        if c.winner is None: c.clash(o2); c.end_round()
+    return score(c, p, w)
+
+def smart_turn(g, p):
+    rng = random.Random(hash((g.round, p, g.godhp[0], g.godhp[1], len(g.deck[0]), len(g.deck[1]))))
+    order = g._order; acted = set(g._acted)
+    w = WEIGHTS.get(p) or W
+    best, bv = None, -1e9
+    for pl in plans(g, p):
+        v = sum(rollout(g, p, pl, order, acted, rng, w) for _ in range(SAMPLES)) / SAMPLES
+        if v > bv: best, bv = pl, v
+    exec_plan(g, p, best)
+    g.smart_log = getattr(g, "smart_log", [[], []]); g.smart_log[p].append(best)
+
+# ---------------------------------------------------------------- hooks into the simulator
+_bot_turn0 = sim.Game.bot_turn
+_bless0 = sim.Game.bot_blessing
+def bot_turn(self, p):
+    if SMART.get(p) and not getattr(self, "_smart_off", False):
+        return smart_turn(self, p)
+    return _bot_turn0(self, p)
+_ls0 = sim.Game.lane_score
+def lane_score(self, p, l):
+    v = _ls0(self, p, l)
+    f = getattr(self, "_focus", None)
+    return v + 6 if f and f[0] == p and f[1] == l else v
+_spell0 = sim.Game.spell_lane
+def spell_lane(self, p, c):
+    if getattr(self, "_nospells", None) == p: return None
+    f = getattr(self, "_focus", None)
+    if f and f[0] == p and c["type"] in ("Boon", "Smite"):
+        l = f[1]
+        if not self.fd[p][l] and ((c["type"] == "Smite" and self.units(E(p), l)) or (c["type"] == "Boon" and self.units(p, l))): return l
+    return _spell0(self, p, c)
+def bot_blessing(self, p):
+    if getattr(self, "_skipbless", False): return
+    return _bless0(self, p)
+def play(self, max_rounds=25):
+    while self.winner is None and self.round < max_rounds:
+        self.round += 1; self.start_round()
+        order = (0, 1) if self.round % 2 == 1 else (1, 0)
+        self._order = order; self._acted = []
+        for p in order:
+            self.bot_turn(p); self._acted.append(p)
+        self.clash(order)
+        self.end_round()
+    return self.winner
+sim.Game.bot_turn = bot_turn; sim.Game.bot_blessing = bot_blessing; sim.Game.play = play
+sim.Game.lane_score = lane_score; sim.Game.spell_lane = spell_lane
