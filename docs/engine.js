@@ -109,10 +109,15 @@ class Game {
     this.dev = K.START_DEV.slice(); this.asc = [false, false];
     this.bl = [0, 1].map(q => GODS[this.gods[q]].blessings.slice());
     if (K.THREE_BLESS) this.bl = this.bl.map(x => x.length === 4 ? x.filter((b, i) => i !== 2) : x);
-    this.charges = [0, 0]; this.deck = []; this.hand = [[], []];
+    this.charges = [0, 0]; this.deck = []; this.hand = [[], []]; this.pathn = [0, 0]; this.noalt = (opts && opts.noalt) || [false, false];
     for (const p of [0, 1]) {
       const sw = opts && opts.alts && opts.alts[p] ? opts.alts[p] : null;   // the B sides this player chose to bring
-      const cards = []; for (const c of GODS[this.gods[p]].cards) { const cc = sw && sw.includes(c.name) && ALT[c.name] ? ALT[c.name] : c; const n = c.copies === undefined ? 2 : c.copies; for (let i = 0; i < n; i++) cards.push(cc); }
+      const sp = opts && opts.swap && opts.swap[p] ? opts.swap[p] : null;   // {base name: card to bring instead} (B side or Path card)
+      const cards = []; let pathn = 0;
+      for (const c of GODS[this.gods[p]].cards) { let cc = sw && sw.includes(c.name) && ALT[c.name] ? ALT[c.name] : c;
+        if (sp && sp[c.name] && CARD[sp[c.name]] && (CARD[sp[c.name]].alt_of === c.name || CARD[sp[c.name]].swap_for === c.name)) cc = CARD[sp[c.name]];
+        const n = c.copies === undefined ? 2 : c.copies; if (cc.path) pathn += 1; for (let i = 0; i < n; i++) cards.push(cc); }
+      this.pathn[p] = pathn;
       this.r.shuffle(cards); this.deck.push(cards);
       for (let i = 0; i < 5; i++) this.hand[p].push(this.deck[p].pop());
     }
@@ -466,7 +471,8 @@ class Game {
     this.asc[p] = true;
     const g = GODS[this.god(p)], alt = g.ascension;
     if (alt) { let pol = Array.isArray(K.ASC_POLICY) ? K.ASC_POLICY[p] : K.ASC_POLICY;
-      if (pol === 'auto') pol = g.cards.filter(c => c.path).length >= 3 ? 'alt' : 'core';
+      if (pol === 'auto') pol = this.pathn[p] >= 3 ? 'alt' : 'core';
+      if (this.noalt[p]) pol = 'core';
       if (pol === 'alt') this.bl[p][1] = alt; }
     if (K.ASC_FREE_CAST) { const b = this.bl[p][1]; if (truthy(BLESS[b.name](this, p))) this.stats.blessings[p] += 1; }
   }
@@ -824,7 +830,7 @@ bl('Sip of Kleren', (g, p) => { if (!g.fallen[p].length) return false; return ne
 bl('Cemetery Toll', (g, p) => { const u = dmg_best(g, p, 2); if (!u) return false; if (!u.alive) g.gain_dev(p, 2); return true; });
 bl('Night of the Ghede', (g, p) => { if (!g.fallen[p].length) return false;
   for (const x of sortBy(g.fallen[p], u => -u.cost).slice(0, 2)) { const u = g.revive(p, x, null, x.atk, x.maxhp, true); if (u) u.tkw.add('Quick'); } return true; });
-bl('Torchlight', (g, p) => { g.smite_discount[p] += 1; g.draw(p); return true; });
+bl('Torchlight', (g, p) => { g.smite_discount[p] += 2; g.draw(p); g.draw(p); const fs = LANES.map(l => g.front(E(p), l)).filter(Boolean); if (fs.length) g.damage(maxBy(fs, u => u.atk), 1, 'smite', p); return true; });
 bl('Triple Moon', (g, p) => { const f = LANES.filter(l => g.front(E(p), l)).map(l => g.front(E(p), l)); for (const u of f) g.damage(u, 1, 'effect', p); return f.length > 0; });
 bl('Crossroads Hex', (g, p) => { const e = E(p); const ls = LANES.filter(l => g.fd[e][l]); if (!ls.length) return false;
   const a = ls[0]; let b = LANES.find(l => l !== a && !g.units(p, l).length); if (b === undefined) b = (a + 1) % 3;
@@ -839,7 +845,7 @@ bl('Tall Tale', (g, p) => { const e = E(p); for (const l of LANES) if (g.fd[e][l
 bl('Keeper of All Stories', (g, p) => { for (const u of g.units(p)) { u.veiled = true; u.atk += 2; u.hp += 2; u.maxhp += 2; }
   const e = E(p); for (const l of LANES) { const f = g.fd[e][l]; if (f) { if (g.hand[e].length < 5 && (f.card.faith || 0) > 0) g.hand[e].push(f.card); g.fd[e][l] = null; } } return true; });
 bl('Winged Sandals', (g, p) => { const u = g.pick_ally(p); if (!u) return false; u.tkw.add('Quick'); u.tatk += 1; return true; });
-bl('Swift Exchange', (g, p) => { const n = regroup(g, p, 2); for (const u of sortBy(g.units(p), u => -u.a).slice(0, 2)) u.tkw.add('Quick'); return n > 0; });
+bl('Swift Exchange', (g, p) => { for (const u of sortBy(g.units(p), u => -u.a).slice(0, 2)) u.tkw.add('Quick'); g.draw(p); g.draw(p); g.gain_dev(p, 2); return true; });
 bl('Caduceus Rite', (g, p) => { const l = g.busiest_lane(p); for (const u of g.units(p, l)) u.tkw.add('Quick'); g.draw(p); return true; });
 bl("Psychopomp's Road", (g, p) => { regroup(g, p, 6); for (const u of g.units(p)) { u.tkw.add('Quick'); u.atk += 1; u.hp += 1; u.maxhp += 1; u.tatk += 1; } return g.units(p).length > 0; });
 bl('Sunpiercer Shot', (g, p) => { const l = minBy(LANES, l => g.shrine[E(p)][l] || 99); g.hit_shrine(E(p), l, 1, p); g.damage(g.back(E(p), l) || g.front(E(p), l), 2, 'effect', p); return true; });
@@ -918,8 +924,8 @@ bl('Breath of Plague', (g, p) => { const fs = LANES.filter(l => g.front(E(p), l)
 bl('Patience of Heaven', (g, p) => { const us = g.units(p).filter(u => u.survived); for (const u of us) u.atk += 1; return us.length > 0; });
 bl('Endless Revel', (g, p) => { for (const u of g.units(p)) u.atk += 1; return g.units(p).length > 0; });
 bl('Thief of Fire', (g, p) => { for (const l of LANES) g.hit_shrine(E(p), l, 1, p); return true; });
-bl('Rain of Feathers', (g, p) => { for (const u of g.units(p)) { g.heal(p, u, 2, false); u.hp += 1; u.maxhp += 1; } return g.units(p).length > 0; });
-bl('Rot of the Hut', (g, p) => { for (const u of g.units(E(p))) u.atk = Math.max(0, u.atk - 1); return g.units(E(p)).length > 0; });
+bl('Rain of Feathers', (g, p) => { for (const u of g.units(p)) { g.heal(p, u, 2, false); u.atk += 1; u.hp += 1; u.maxhp += 1; } return g.units(p).length > 0; });
+bl('Rot of the Hut', (g, p) => { const fs = LANES.map(l => g.front(E(p), l)).filter(Boolean); if (!fs.length) return false; const u = maxBy(fs, u => u.atk); u.atk = Math.max(0, u.atk - 1); return true; });
 bl('Hair Storm', (g, p) => { for (let i = 0; i < 2; i++) g.cloneUnit(p); return true; });
 // v0.4 Legendaries
 DEPLOY['Aganju, the Volcano'] = (g, p, u) => { for (const x of g.units(E(p), u.l).slice()) g.damage(x, 1, 'effect', p); };
@@ -994,7 +1000,7 @@ function cast_blessing(g, p, i) {   // bosses.py wrapper: Madame Moira's tax
 function do_ascend(g, p, choice) {
   if (!K.ASCENSION || g.asc[p] || g.dev[p] < K.ASC_AT) return;
   g.asc[p] = true; const alt = GODS[g.god(p)].ascension;
-  if (alt && choice === 'alt') g.bl[p][1] = alt;
+  if (alt && choice === 'alt' && !g.noalt[p]) g.bl[p][1] = alt;
   if (K.ASC_FREE_CAST && truthy(BLESS[g.bl[p][1].name](g, p))) g.stats.blessings[p] += 1;
 }
 function play_cards(g, p, focus = null, no_spells = false) {
@@ -1060,14 +1066,14 @@ function smart_turn(g, p) {
 }
 
 // ================================================================ init
-let ALT = {};
+let ALT = {}, CARD = {};
 function init(data) {
-  DATA = data; GODS = {}; ALT = {}; for (const g of data.gods) { GODS[g.god] = g; for (const a of g.bsides || []) ALT[a.alt_of] = a; }
+  DATA = data; GODS = {}; ALT = {}; for (const g of data.gods) { GODS[g.god] = g; for (const a of g.bsides || []) { ALT[a.alt_of] = a; CARD[a.name] = a; } for (const c of (g.path && g.path.cards) || []) CARD[c.name] = c; }
   for (const g of data.gods) { for (const c of g.cards) if (c.type !== 'Follower' && !SPELL[c.name] && !c.fx) throw new Error('no handler: ' + c.name);
     for (const b of g.blessings) if (!BLESS[b.name]) throw new Error('no blessing: ' + b.name); }
 }
 
-const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; }, get ALT() { return ALT; },
+const api = { PyRandom, Game, Unit, K, BK, SB, BOSSES, KINDS, LANES, E, DEPLOY, START_CLASH, SPELL, BLESS, init, get GODS() { return GODS; }, get ALT() { return ALT; }, get CARD() { return CARD; },
   STYLE, PERSONA, smart: { score, divine_cost, cast_blessing, do_ascend, exec_plan, plans, determinize, rollout, smart_turn, W }, util: { maxBy, minBy, sortBy, sum, truthy, cmp } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PANTHEON = api;
 })(typeof window !== 'undefined' ? window : globalThis);

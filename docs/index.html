@@ -346,6 +346,24 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 .pair .slot .lk button{height:38px;padding:0 12px;font-size:16px}
 .pair .tag{position:absolute;left:-6px;top:-10px;z-index:4;font-family:Anton,sans-serif;font-size:15px;letter-spacing:1px;padding:1px 7px;background:#231d29;color:var(--cream)}
 .pair .tag.b{background:var(--gold);color:var(--ink)}
+.pathp{margin:0 30px 12px;padding:12px 18px;background:#1a1520;border-left:6px solid var(--gold);display:flex;gap:22px;align-items:center}
+.pathp .pn{min-width:250px}
+.pathp .pn b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:28px;letter-spacing:2px}
+.pathp .pn span{color:var(--mute);font-size:15px;font-weight:600;line-height:1.3}
+.lad{display:flex;gap:6px;flex:1}
+.lad .n{flex:1;min-width:0;height:66px;background:#262030;padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;opacity:.5}
+.lad .n.on{opacity:1;background:#3a2f1c}
+.lad .n.next{opacity:.85;outline:2px dashed var(--gold)}
+.lad .n i{font-style:normal;font-family:Anton,sans-serif;font-size:18px;color:var(--gold)}
+.lad .n s{text-decoration:none;font-size:12px;font-weight:700;line-height:1.15;color:var(--cream);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pathp .cbtn{height:48px;font-size:18px;padding:0 14px}
+#colov .grid{grid-template-columns:repeat(3,1fr)}
+.pair .tag.p{background:#7c3aed;color:#fff}
+.gcard .mlvb{position:absolute;right:8px;top:8px;z-index:3;background:rgba(10,8,12,.85);color:var(--gold);font-family:Anton,sans-serif;font-size:16px;padding:1px 7px;letter-spacing:1px}
+.gcard.gilt{box-shadow:0 0 0 4px var(--gold),0 0 26px rgba(233,196,106,.55)}
+.gcard.gilt img{filter:sepia(.35) saturate(1.3) brightness(1.06)}
+.split.lockd{cursor:default}.split.lockd img{filter:grayscale(1) brightness(.3)!important}
+
 .rar{font-family:Anton,sans-serif;font-size:14px;letter-spacing:2px}
 .rarC{color:#cfc6b4}.rarR{color:#6fb4ff}.rarL{color:var(--gold)}
 .gild>div{filter:sepia(.6) saturate(1.6) brightness(1.08)}
@@ -372,7 +390,7 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 .ocard .res b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;letter-spacing:2px}
 .ocard .new{color:#7fe08a}.ocard .dup{color:#e9a35a}
 .ocard.up.gild .face>div{filter:sepia(.6) saturate(1.6) brightness(1.08)}
-.reward{margin:16px auto 0;display:flex;gap:16px;justify-content:center;align-items:center;font-weight:700;letter-spacing:1px}
+.reward{margin:16px auto 0;display:flex;flex-wrap:wrap;max-width:1300px;gap:10px 16px;justify-content:center;align-items:center;font-weight:700;letter-spacing:1px}
 .reward .rb{background:rgba(15,13,18,.85);padding:8px 16px;font-size:17px;color:var(--cream)}
 .reward .rb b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--gold)}
 #noteb{position:absolute;top:70px;right:16px;width:50px;height:50px;background:rgba(15,13,18,.9);border:2px solid var(--gold);color:var(--gold);font-size:22px}
@@ -645,6 +663,7 @@ async function boot(){
     ART['Hair Clone']=ART['Hair Clone']||ART['Hair-Pluck Clone']; ART['Reef Guardian']=ART['Reef Guardian']||ART['Taniwha Vanguard']; ART['Shade']=ART['Shade']||ART['Gatekeeper of the Crossroads'];
     CARDS=JSON.parse(demo.cards()); bar.style.width='100%';
     for(const a of Object.values(PANTHEON.ALT)){ART[a.name]=ART[a.alt_of];if(FIGS[a.alt_of])FIGS[a.name]=FIGS[a.alt_of];if(FIGS2[a.alt_of])FIGS2[a.name]=FIGS2[a.alt_of]}
+    for(const g of Object.values(PANTHEON.GODS))for(const c of (g.path&&g.path.cards)||[]){const b=c.swap_for;if(!ART[c.name]&&ART[b])ART[c.name]=ART[b];if(!FIGS[c.name]&&FIGS[b])FIGS[c.name]=FIGS[b];if(!FIGS2[c.name]&&FIGS2[b])FIGS2[c.name]=FIGS2[b]}
     colLoad(); refreshSeal();
     hide('loading'); show('menu'); noteCount(); sndButtons(); refreshMenu(); setBtns();
   }catch(e){$('lmsg').textContent='Could not load the engine: '+e}
@@ -675,7 +694,7 @@ function drawSelect(){
   const g=GODS[pickIdx], playable=['RANDOM'].concat(GODS.filter(x=>x.ok&&x.n!==g.n).map(x=>x.n));
   if(!playable.includes(foePick))foePick='RANDOM';
   const foe=foePick, fcol=foe==='RANDOM'?GOLD:G_(foe).c;
-  const cards=GODS.map((x,i)=>`<div class="gcard${i===pickIdx?' pick':''}${x.ok?' ok':''}" style="background:${i===pickIdx?x.c:'#2a2530'}" onclick="pickIdx=${i};drawSelect()">${x.img?`<img src="img/${x.img}" alt="${esc(x.n)}">`:'<div class="pending"></div>'}${x.ok?'':'<div class="soon">COMING SOON</div>'}<div class="gn" style="background:${x.c}">${esc(x.n.toUpperCase())}</div>${i===pickIdx?`<div style="position:absolute;left:16px;bottom:30px;font-size:15px;font-weight:700;letter-spacing:2px">${x.cls.toUpperCase()} · <span style="color:${x.c}">${'★'.repeat(x.st)}</span>${'<span style="color:#3a3440">★</span>'.repeat(3-x.st)}</div>`:''}</div>`).join('');
+  const cards=GODS.map((x,i)=>`<div class="gcard${i===pickIdx?' pick':''}${x.ok?' ok':''}${x.ok&&COL&&mlv(COL.mxp[x.n])>=PATHLV.gild?' gilt':''}" style="background:${i===pickIdx?x.c:'#2a2530'}" onclick="pickIdx=${i};drawSelect()">${x.img?`<img src="img/${x.img}" alt="${esc(x.n)}">`:'<div class="pending"></div>'}${x.ok?'':'<div class="soon">COMING SOON</div>'}<div class="gn" style="background:${x.c}">${x.ok&&COL&&mlv(COL.mxp[x.n])>=PATHLV.exalt?'EXALTED ':''}${esc(x.n.toUpperCase())}</div>${x.ok&&COL&&COL.mxp[x.n]?`<div class="mlvb">LV ${mlv(COL.mxp[x.n])}</div>`:''}${i===pickIdx?`<div style="position:absolute;left:16px;bottom:30px;font-size:15px;font-weight:700;letter-spacing:2px">${x.cls.toUpperCase()} · <span style="color:${x.c}">${'★'.repeat(x.st)}</span>${'<span style="color:#3a3440">★</span>'.repeat(3-x.st)}</div>`:''}</div>`).join('');
   $('select').innerHTML=`<div style="position:absolute;left:0;right:0;top:0;height:110px;background:repeating-linear-gradient(90deg,#1b1622 0 40px,#221b2a 40px 80px)"></div>
   <button class="cta alt" style="position:absolute;left:24px;top:26px;min-height:52px;font-size:20px" onclick="hide('select');show('menu')">‹ BACK</button>
   <div class="big" style="position:absolute;left:0;right:0;top:32px;text-align:center;font-size:44px;letter-spacing:10px;color:${GOLD}">TONIGHT'S LINE-UP</div>
@@ -741,7 +760,7 @@ async function startMatch(you,foe,smart,seed,boss){if(seed===undefined)TUTMATCH=
   hide('select');hide('menu');busy=true;await preloadMatch(you,foe);
   setSides(you,foe);lastArgs=[you,foe,smart,seed,boss];busy=true;sel=null;trainRound=0;
   const opts={smart:!!smart,you,foe,seed:seed!==undefined?seed:Math.floor(Math.random()*1073741824)};
-  if(seed===undefined){const mine=myAlts(you); opts.alts=[mine.length?mine:null, botAlts(foe)];}
+  if(seed===undefined){if(!COL)colLoad(); opts.swap=[mySwap(you), botSwap(foe)]; opts.noalt=[!ascOpen(you), false];}
   if(seed!==undefined){   // the tutorial keeps its fixed set-up: you go first
     if(boss)opts.boss=boss; S=call(`demo.new_game(${JSON.stringify(opts)})`);
     FEEDLOG=[];EVENTS=[];$('feed').innerHTML='';drawWorld();SAID={};STAND={0:false,1:false};drawGhosts();$('game').style.display='block';revealBoss();return;
@@ -1061,10 +1080,11 @@ async function runEvents(evs){
 function showAscend(){
   const [a,b]=S.you.asc_options;
   $('ascend').innerHTML=`<div class="split" style="left:0;background:#1d1430" onclick="pickAsc('core')"><img src="${gimg(YOU)}" alt=""><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,13,18,.1),rgba(15,13,18,.88))"></div><div class="t" style="left:50px"><div style="margin-bottom:14px">${ABIL.icon(a.name,YC,96)}</div><span style="font-size:15px;font-weight:700;letter-spacing:4px;color:${YC}">THE USUAL PATH · TAP TO CHOOSE</span><b>${esc(a.name.toUpperCase())}</b>${esc(a.effect)}</div></div>
-  <div class="split" style="right:0;background:#2a2112" onclick="pickAsc('alt')"><img src="${gimg(YOU)}" alt="" style="filter:sepia(.9) saturate(1.6) hue-rotate(-10deg);transform:scaleX(-1)"><div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,13,18,.1),rgba(15,13,18,.88))"></div><div class="t" style="right:50px;text-align:right"><div style="margin-bottom:14px;display:flex;justify-content:flex-end">${ABIL.icon(b.name,GOLD,96)}</div><span style="font-size:15px;font-weight:700;letter-spacing:4px;color:${GOLD}">ASCENSION PATH · TAP TO CHOOSE</span><b>${esc(b.name.toUpperCase())}</b>${esc(b.effect)}</div></div>
+  <div class="split${ascOpen(YOU)?'':' lockd'}" style="right:0;background:#2a2112" onclick="${ascOpen(YOU)?"pickAsc('alt')":"sfx('click')"}"><img src="${gimg(YOU)}" alt="" style="filter:sepia(.9) saturate(1.6) hue-rotate(-10deg);transform:scaleX(-1)"><div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,13,18,.1),rgba(15,13,18,.88))"></div><div class="t" style="right:50px;text-align:right"><div style="margin-bottom:14px;display:flex;justify-content:flex-end">${ABIL.icon(b.name,GOLD,96)}</div><span style="font-size:15px;font-weight:700;letter-spacing:4px;color:${GOLD}">ASCENSION PATH · TAP TO CHOOSE</span><b>${esc(b.name.toUpperCase())}</b>${esc(b.effect)}</div></div>
   <div style="position:absolute;left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%) skewX(-6deg);background:${CREAM}"></div>
   <div style="position:absolute;left:50%;top:50px;transform:translateX(-50%) rotate(-3deg);background:${CREAM};color:${INK};padding:6px 40px" class="big"><span style="font-size:50px">ASCENSION</span></div>
   <div style="position:absolute;left:50%;top:130px;transform:translateX(-50%);font-size:17px;font-weight:700;letter-spacing:1px;background:rgba(15,13,18,.85);padding:4px 14px;white-space:nowrap">3 Devotion reached. Pick your 3-Devotion Blessing for the game; it casts once, free, now.</div>`;
+  if(!ascOpen(YOU))$('ascend').insertAdjacentHTML('beforeend',`<div style="position:absolute;right:50px;top:250px;text-align:right;font-family:Anton,sans-serif;font-size:30px;background:rgba(15,13,18,.85);padding:10px 18px;letter-spacing:2px;color:${GOLD}">LOCKED · REACH ${esc(YOU.toUpperCase())} MASTERY ${PATHLV.asc}<div style="font-family:inherit;font-size:16px;color:var(--mute);letter-spacing:1px">Walk the Path to learn this Ascension</div></div>`);
   show('ascend');
 }
 function pickAsc(c){hide('ascend');const n=S.you.asc_options[c==='alt'?1:0];if(n)blessFlash(n.name,c==='alt'?GOLD:YC);say(0,'asc');act(`demo.ascend('${c}')`)}
@@ -1289,25 +1309,38 @@ function heraldStory(win){
 
 // ---------------------------------------------------------------- collection: alternates, Offerings, Ash, Mastery
 let COL=null; const COST={C:40,R:120,L:600}, BURN={C:5,R:20,L:100}, RARN={C:'COMMON',R:'RARE',L:'LEGENDARY'};
-function colLoad(){COL=ls('pantheon_col')||{};for(const[k,v]of Object.entries({ash:0,sealed:[],owned:{},gild:{},deck:{},mxp:{},embers:0,pity:{r:0,l:0},day:'',rec:{},opened:0}))if(COL[k]===undefined)COL[k]=v}
+function colLoad(){COL=ls('pantheon_col')||{};for(const[k,v]of Object.entries({ash:0,sealed:[],owned:{},gild:{},deck:{},pick:{},mxp:{},embers:0,pity:{r:0,l:0},day:'',rec:{},opened:0}))if(COL[k]===undefined)COL[k]=v;
+  for(const[g,l]of Object.entries(COL.deck)){COL.pick[g]=COL.pick[g]||{};for(const n of l)COL.pick[g][n]='B'} COL.deck={};}
+// ---- the Path: each god's Mastery ladder
+const PATHLV={card:[1,2,3,4,5],asc:6,gild:8,exalt:10};
+const PATH=g=>PANTHEON.GODS[g].path, ASCN=g=>PANTHEON.GODS[g].ascension;
+const pathOpen=(g,i)=>mlv((COL||{}).mxp?COL.mxp[g]:0)>=PATHLV.card[i];
+const pathFor=(g,base)=>{const P=PATH(g);if(!P)return null;const i=P.cards.findIndex(c=>c.swap_for===base);return i<0?null:{c:P.cards[i],i}};
+const ascOpen=g=>mlv(COL.mxp[g])>=PATHLV.asc;
+function ladder(g){const P=PATH(g),out=[];for(let L=1;L<=10;L++){let what='Offering of '+g;
+  const ci=PATHLV.card.indexOf(L); if(ci>=0&&P)what=P.cards[ci].name; else if(L===PATHLV.asc&&ASCN(g))what=ASCN(g).name+' (Ascension)'; else if(L===PATHLV.gild)what='Gilded portrait'; else if(L===PATHLV.exalt)what='Exalted title';
+  out.push({L,what,kind:ci>=0?'card':L===PATHLV.asc?'asc':L===PATHLV.gild?'gild':L===PATHLV.exalt?'exalt':'off'})}return out}
 function colSave(){ls('pantheon_col',COL)}
 const ALTS=()=>Object.values(PANTHEON.ALT).map(a=>Object.assign({god:CARDS[a.alt_of]?CARDS[a.alt_of].god:''},a));
 const rar=a=>a.legendary?'L':a.faith>=4?'R':'C';
 const mlv=x=>Math.min(10,Math.floor((x||0)/100));
-function myAlts(god){if(!COL)colLoad();return (COL.deck[god]||[]).filter(n=>COL.owned[n+' ✦'])}
-function botAlts(god){return PANTHEON.GODS[god].cards.map(c=>c.name).filter(()=>Math.random()<.35)}
+function mySwap(god){if(!COL)colLoad();const o={};for(const[b,v]of Object.entries(COL.pick[god]||{})){
+  if(v==='B'&&COL.owned[b+' ✦'])o[b]=b+' ✦'; else if(v==='P'){const p=pathFor(god,b);if(p&&pathOpen(god,p.i))o[b]=p.c.name}}return o}
+function botSwap(god){const o={};for(const c of PANTHEON.GODS[god].cards){const p=pathFor(god,c.name),x=Math.random();
+  if(p&&x<.25)o[c.name]=p.c.name; else if(x<.55&&PANTHEON.ALT[c.name])o[c.name]=PANTHEON.ALT[c.name].name}return o}
 function refreshSeal(){if(!COL)colLoad();const b=$('sealb');if(!b)return;const n=COL.sealed.length;b.textContent=n;b.style.display=n?'inline-flex':'none'}
 function grantRewards(win,wasTut){
   if(wasTut)return null; if(!COL)colLoad(); const g=YOU, r={offers:0,xp:10+(win?10:0),daily:false,level:0};
   const before=mlv(COL.mxp[g]); COL.mxp[g]=(COL.mxp[g]||0)+r.xp; const after=mlv(COL.mxp[g]);
   if(win){COL.sealed.push(g);r.offers++;const d=new Date().toISOString().slice(0,10);if(COL.day!==d){COL.day=d;COL.sealed.push(g);r.offers++;r.daily=true}}
   else{COL.embers++;if(COL.embers>=3){COL.embers-=3;COL.sealed.push(g);r.offers++}}
-  for(let L=before+1;L<=after;L++){COL.sealed.push(g+'*');r.offers++;r.level=L}
+  r.unl=[];for(let L=before+1;L<=after;L++){COL.sealed.push(g+'*');r.offers++;r.level=L;const x=ladder(g)[L-1];if(x.kind!=='off')r.unl.push(x)}
   COL.rec[g]=COL.rec[g]||[0,0];COL.rec[g][win?0:1]++; colSave(); refreshSeal(); r.embers=COL.embers; r.lv=after; r.xpin=(COL.mxp[g]||0)%100; return r;
 }
 function rewardHTML(r){if(!r)return'';const c=YC;
   return `<div class="reward"><div class="rb">MASTERY · ${esc(YOU.toUpperCase())} <b>LV ${r.lv}</b> <span style="display:inline-block;width:120px;height:8px;background:#2a2530;vertical-align:middle;margin-left:8px"><i style="display:block;height:100%;width:${r.lv>=10?100:r.xpin}%;background:${c}"></i></span> +${r.xp}</div>
   <div class="rb">${r.offers?`<b>+${r.offers}</b> OFFERING${r.offers>1?'S':''}${r.daily?' · FIRST WIN TODAY':''}${r.level?' · LEVEL '+r.level+' REACHED':''}`:`EMBERS <b>${r.embers}/3</b> · three make an Offering`}</div>
+  ${(r.unl||[]).map(x=>`<div class="rb" style="border:2px solid var(--gold)">PATH UNLOCKED · <b>${esc(x.what)}</b></div>`).join('')}
   ${COL.sealed.length?`<button class="cbtn" onclick="hide('over');openOffer()">OPEN OFFERINGS (${COL.sealed.length})</button>`:''}</div>`}
 function rollOffering(tag){
   const god=tag.replace('*',''), mine=tag.endsWith('*'), all=ALTS(), out=[];
@@ -1349,7 +1382,7 @@ function drawCol(){
   const g=COLGOD, d=PANTHEON.GODS[g], c=(G_(g)||{}).c||GOLD, xp=COL.mxp[g]||0, lv=mlv(xp), rec=COL.rec[g]||[0,0];
   const owned=ALTS().filter(a=>a.god===g&&COL.owned[a.name]).length, tot=d.bsides.length;
   const base=[];const seen=new Set();for(const x of d.cards)if(!seen.has(x.name)){seen.add(x.name);base.push(x)}
-  const pick=new Set(COL.deck[g]||[]);
+  const pk=COL.pick[g]||{}, P=PATH(g), lad=ladder(g), asc=ASCN(g);
   $('colov').innerHTML=`<div class="top"><h2>COLLECTION</h2><div class="ashc"><i></i>${COL.ash} ASH</div>
     <button class="cbtn" ${COL.sealed.length?'':'disabled'} onclick="openOffer()">OPEN OFFERINGS (${COL.sealed.length})</button>
     <span style="color:var(--mute);font-weight:700;letter-spacing:1px">EMBERS ${COL.embers}/3</span>
@@ -1357,14 +1390,23 @@ function drawCol(){
   <div class="tabs">${GODS.filter(x=>x.ok).map(x=>`<div class="tab${x.n===g?' on':''}" style="border-color:${x.c}" onclick="COLGOD='${x.n.replace(/'/g,"\\'")}';drawCol()"><img src="${gimg(x.n)}" alt="${esc(x.n)}"><b>${mlv(COL.mxp[x.n])}</b></div>`).join('')}</div>
   <div class="gbar"><span class="nm" style="color:${c}">${esc(g.toUpperCase())}</span><span>MASTERY LV ${lv}</span><div class="mx"><div style="width:${lv>=10?100:xp%100}%;background:${c}"></div></div>
     <span>${rec[0]}W · ${rec[1]}L</span><span>ALTERNATES ${owned}/${tot}</span><span style="margin-left:auto">TAP A CARD TO PUT IT IN YOUR DECK</span></div>
-  <div class="grid">${base.map(b=>{const a=PANTHEON.ALT[b.name], has=a&&COL.owned[a.name], R=a?rar(a):'C', usingB=has&&pick.has(b.name), gd=has&&COL.gild[a.name];
+  ${P?`<div class="pathp"><div class="pn"><b style="color:${c}">THE PATH · ${esc(P.name.toUpperCase())}</b><span>${esc(P.desc)}</span></div>
+    <div class="lad">${lad.map(x=>`<div class="n${lv>=x.L?' on':''}${lv+1===x.L?' next':''}"><i>${x.L}</i><s>${esc(x.what)}</s></div>`).join('')}</div>
+    <button class="cbtn" ${lv>=1?'':'disabled'} onclick="walkPath()">WALK THE PATH</button></div>`:''}
+  <div class="grid">${base.map(b=>{const a=PANTHEON.ALT[b.name], has=a&&COL.owned[a.name], R=a?rar(a):'C', bn=b.name.replace(/'/g,"\\'"), pf=pathFor(g,b.name), pOpen=pf&&pathOpen(g,pf.i);
+    let cur=pk[b.name]||'A'; if(cur==='B'&&!has)cur='A'; if(cur==='P'&&!pOpen)cur='A'; const gd=has&&COL.gild[a.name];
     return `<div class="pair"><div class="cs">
-      <div class="slot${!usingB?' pick':''}" onclick="setAlt('${b.name.replace(/'/g,"\\'")}',false)"><span class="tag">A</span><div>${cardHTML(b,c)}</div></div>
-      <div class="slot${usingB?' pick':''}${has?'':' lock'}${gd?' gild':''}" ${has?`onclick="setAlt('${b.name.replace(/'/g,"\\'")}',true)"`:''}><span class="tag b">B</span><div>${a?cardHTML(a,c):''}</div>
+      <div class="slot${cur==='A'?' pick':''}" onclick="setAlt('${bn}','A')"><span class="tag">A</span><div>${cardHTML(b,c)}</div></div>
+      <div class="slot${cur==='B'?' pick':''}${has?'':' lock'}${gd?' gild':''}" ${has?`onclick="setAlt('${bn}','B')"`:''}><span class="tag b">B</span><div>${a?cardHTML(a,c):''}</div>
         ${has?'':`<div class="lk">LOCKED<br><span class="rar rar${R}">${RARN[R]}</span><button class="cbtn" ${COL.ash>=COST[R]?'':'disabled'} onclick="event.stopPropagation();craft('${a.name.replace(/'/g,"\\'")}','${R}')">CRAFT · ${COST[R]} ASH</button></div>`}</div>
-    </div></div>`}).join('')}</div>`;
+      ${pf?`<div class="slot${cur==='P'?' pick':''}${pOpen?'':' lock'}" ${pOpen?`onclick="setAlt('${bn}','P')"`:''}><span class="tag p">PATH</span><div>${cardHTML(Object.assign({},CARDS[pf.c.name]||pf.c),c)}</div>
+        ${pOpen?'':`<div class="lk">THE PATH<br><span class="rar rarL">MASTERY ${PATHLV.card[pf.i]}</span></div>`}</div>`:''}
+    </div></div>`}).join('')}
+    ${asc?`<div class="pair" style="grid-column:1/-1;align-items:flex-start;padding:6px 0 0"><div style="font-family:Anton,sans-serif;font-size:22px;letter-spacing:2px;color:${ascOpen(g)?GOLD:'var(--mute)'}">PATH ASCENSION · ${esc(asc.name.toUpperCase())} ${ascOpen(g)?'· UNLOCKED':'· MASTERY '+PATHLV.asc}</div>
+      <div style="color:var(--mute);font-weight:600;font-size:16px;max-width:900px">${esc(asc.effect)} When you reach 3 Devotion in a match you choose this or ${esc(d.blessings[1].name)}.</div></div>`:''}</div>`;
 }
-function setAlt(name,b){const g=COLGOD, s=new Set(COL.deck[g]||[]); if(b)s.add(name); else s.delete(name); COL.deck[g]=[...s]; colSave(); sfx('click'); drawCol();}
+function setAlt(name,v){const g=COLGOD; COL.pick[g]=COL.pick[g]||{}; if(v==='A')delete COL.pick[g][name]; else COL.pick[g][name]=v; colSave(); sfx('click'); drawCol();}
+function walkPath(){const g=COLGOD,P=PATH(g); COL.pick[g]=COL.pick[g]||{}; P.cards.forEach((c,i)=>{if(pathOpen(g,i))COL.pick[g][c.swap_for]='P'}); colSave(); sfx('swell'); drawCol();}
 function craft(an,R){if(COL.ash<COST[R]||COL.owned[an])return; COL.ash-=COST[R]; COL.owned[an]=1; colSave(); sfx('swell'); buzz([30,30,90]); drawCol();}
 
 // ---------------------------------------------------------------- god voices

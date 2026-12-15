@@ -307,9 +307,9 @@
       "type": "Follower",
       "faith": 3,
       "atk": 2,
-      "hp": 3,
+      "hp": 2,
       "keywords": [],
-      "effect": "Whenever you cast a Smite in this lane, deal 1 damage to the enemy Front Follower here.",
+      "effect": "Whenever you cast a Smite in this lane, deal 1 damage to the enemy Front Follower in this lane.",
       "fx": [
        {
         "on": "cast_smite",
@@ -327,7 +327,7 @@
       "name": "Storm-Crowned Ọba",
       "type": "Follower",
       "faith": 4,
-      "atk": 3,
+      "atk": 4,
       "hp": 4,
       "keywords": [],
       "effect": "Whenever you cast a Smite in this lane, gain +1 Devotion.",
@@ -907,7 +907,7 @@
       "name": "Skald of the Fallen",
       "type": "Follower",
       "faith": 2,
-      "atk": 1,
+      "atk": 2,
       "hp": 3,
       "keywords": [],
       "effect": "Whenever another allied Follower in this lane dies, this gains +1/+1 permanently.",
@@ -971,11 +971,11 @@
       "name": "Fenrir's Jaws",
       "type": "Smite",
       "faith": 3,
-      "effect": "Deal 4 damage to the enemy Front Follower in this lane.",
+      "effect": "Deal 2 damage to the enemy Front Follower in this lane.",
       "fx": [
        {
         "do": "dmg_front",
-        "n": 4
+        "n": 2
        }
       ],
       "swap_for": "Gleipnir Snare",
@@ -1539,13 +1539,13 @@
       "name": "Graveyard Dirt",
       "type": "Boon",
       "faith": 2,
-      "effect": "Your Followers in this lane gain +1/+2 permanently.",
+      "effect": "Your Followers in this lane gain +1/+1 permanently.",
       "fx": [
        {
         "do": "buff_lane",
         "n": 1,
         "a": 1,
-        "h": 2
+        "h": 1
        }
       ],
       "swap_for": "Last Dance at the Crossroads",
@@ -1559,11 +1559,15 @@
       "name": "Bury the Living",
       "type": "Smite",
       "faith": 3,
-      "effect": "Deal 2 damage to every enemy Follower in this lane.",
+      "effect": "Deal 2 damage to every enemy Follower in this lane and gain +1 Devotion.",
       "fx": [
        {
         "do": "dmg_lane",
         "n": 2
+       },
+       {
+        "do": "dev",
+        "n": 1
        }
       ],
       "swap_for": "Six Feet Under",
@@ -2063,10 +2067,10 @@
       "name": "Stygian Acolyte",
       "type": "Follower",
       "faith": 2,
-      "atk": 2,
+      "atk": 3,
       "hp": 2,
       "keywords": [],
-      "effect": "Whenever you cast a Smite in this lane, this gains +1 Attack permanently.",
+      "effect": "Whenever you cast a Smite in this lane, this gains +1/+0 permanently.",
       "fx": [
        {
         "on": "cast_smite",
@@ -2085,7 +2089,7 @@
       "name": "Owl of the Crossroads",
       "type": "Follower",
       "faith": 3,
-      "atk": 2,
+      "atk": 3,
       "hp": 3,
       "keywords": [],
       "effect": "Whenever you cast a Smite in this lane, draw 1 card.",
@@ -2107,7 +2111,7 @@
       "type": "Follower",
       "faith": 4,
       "atk": 3,
-      "hp": 4,
+      "hp": 3,
       "keywords": [],
       "effect": "On deploy, deal 1 damage to every enemy Follower in this lane.",
       "fx": [
@@ -2127,11 +2131,11 @@
       "name": "Hex Needle",
       "type": "Smite",
       "faith": 1,
-      "effect": "Deal 1 damage to the enemy Front Follower in this lane (2 with Hecate's passive).",
+      "effect": "Deal 3 damage to the enemy Front Follower in this lane.",
       "fx": [
        {
         "do": "dmg_front",
-        "n": 1
+        "n": 3
        }
       ],
       "swap_for": "Moonlit Ward",
@@ -2164,7 +2168,7 @@
    "ascension": {
     "name": "Torchlight",
     "cost": 3,
-    "effect": "Your Smites cost 1 less this round. Draw 1 card.",
+    "effect": "Your Smites cost 2 less this round. Draw 2 cards. Deal 1 damage to the strongest enemy Front Follower.",
     "divine": false,
     "replaces": "Witch's Cauldron"
    },
@@ -3370,11 +3374,15 @@
       "name": "Lullaby of the Caduceus",
       "type": "Smite",
       "faith": 2,
-      "effect": "The enemy Front Follower in this lane loses 2 Attack permanently.",
+      "effect": "The enemy Front Follower in this lane loses 2 Attack permanently. Draw 1 card.",
       "fx": [
        {
         "do": "debuff_front",
         "n": 2
+       },
+       {
+        "do": "draw",
+        "n": 1
        }
       ],
       "swap_for": "Trickster's Detour",
@@ -3389,7 +3397,7 @@
    "ascension": {
     "name": "Swift Exchange",
     "cost": 3,
-    "effect": "Swap two allied Followers between any lanes; both gain Quick this round.",
+    "effect": "Draw 2 cards and gain +2 Devotion. Your two strongest Followers gain Quick this round.",
     "divine": false,
     "replaces": "Toll of Charon"
    },
@@ -3904,7 +3912,7 @@
       "name": "Wall Watchman",
       "type": "Follower",
       "faith": 2,
-      "atk": 1,
+      "atk": 2,
       "hp": 3,
       "keywords": [],
       "effect": "At the start of each clash, heal your Front Follower in this lane by 1.",
@@ -4529,10 +4537,10 @@
       "name": "Sand-Wind Priest",
       "type": "Follower",
       "faith": 2,
-      "atk": 1,
+      "atk": 2,
       "hp": 3,
       "keywords": [],
-      "effect": "On deploy, the enemy Front Follower in this lane loses 1 Attack permanently.",
+      "effect": "On deploy, the enemy Front Follower in this lane loses 1 Attack.",
       "fx": [
        {
         "on": "deploy",
@@ -4551,9 +4559,9 @@
       "type": "Follower",
       "faith": 5,
       "atk": 4,
-      "hp": 6,
+      "hp": 4,
       "keywords": [],
-      "effect": "When this destroys a Follower, it gains +1/+1 permanently.",
+      "effect": "When this destroys a Follower, this gains +1/+1 permanently.",
       "fx": [
        {
         "on": "kill",
@@ -5180,11 +5188,12 @@
       "name": "Rice Offering",
       "type": "Boon",
       "faith": 2,
-      "effect": "Your Followers in this lane gain +0/+2 permanently.",
+      "effect": "Your Followers in this lane gain +1/+2 permanently.",
       "fx": [
        {
         "do": "buff_lane",
         "n": 1,
+        "a": 1,
         "h": 2
        }
       ],
@@ -5199,14 +5208,10 @@
       "name": "Blinding Mirror",
       "type": "Smite",
       "faith": 3,
-      "effect": "Deal 2 damage to the enemy Front Follower in this lane; it loses 1 Attack permanently.",
+      "effect": "Deal 1 damage to the enemy Front Follower in this lane.",
       "fx": [
        {
         "do": "dmg_front",
-        "n": 2
-       },
-       {
-        "do": "debuff_front",
         "n": 1
        }
       ],
@@ -5779,12 +5784,13 @@
       "name": "One More Round",
       "type": "Boon",
       "faith": 2,
-      "effect": "Your Followers in this lane gain +2/+0 permanently.",
+      "effect": "Your Followers in this lane gain +2/+1 permanently.",
       "fx": [
        {
         "do": "buff_lane",
         "n": 1,
-        "a": 2
+        "a": 2,
+        "h": 1
        }
       ],
       "swap_for": "Open Tab",
@@ -6926,9 +6932,9 @@
       "type": "Follower",
       "faith": 3,
       "atk": 2,
-      "hp": 4,
+      "hp": 3,
       "keywords": [],
-      "effect": "Whenever you cast a Boon in this lane, heal your Followers here by 1.",
+      "effect": "Whenever you cast a Boon in this lane, heal your Followers in this lane by 1.",
       "fx": [
        {
         "on": "cast_boon",
@@ -6946,7 +6952,7 @@
       "name": "Herald of Ehecatl",
       "type": "Follower",
       "faith": 4,
-      "atk": 3,
+      "atk": 4,
       "hp": 5,
       "keywords": [],
       "effect": "Whenever you cast a Boon in this lane, gain +1 Devotion.",
@@ -6967,13 +6973,13 @@
       "name": "Feather Charm",
       "type": "Boon",
       "faith": 1,
-      "effect": "Your Followers in this lane gain +1/+1 permanently.",
+      "effect": "Your Followers in this lane gain +1/+0 permanently.",
       "fx": [
        {
         "do": "buff_lane",
         "n": 1,
         "a": 1,
-        "h": 1
+        "h": 0
        }
       ],
       "swap_for": "Cacao Offering",
@@ -7010,7 +7016,7 @@
    "ascension": {
     "name": "Rain of Feathers",
     "cost": 3,
-    "effect": "Heal all your Followers by 2. They gain +0/+1 permanently.",
+    "effect": "Heal all your Followers by 2. They gain +1/+1 permanently.",
     "divine": false,
     "replaces": "Jade Plume"
    },
@@ -7545,10 +7551,10 @@
       "name": "Servant of Koschei",
       "type": "Follower",
       "faith": 4,
-      "atk": 3,
+      "atk": 4,
       "hp": 5,
       "keywords": [],
-      "effect": "When this dies, every enemy Follower in this lane loses 1 Attack permanently.",
+      "effect": "When this dies, every enemy Follower in this lane loses 1 Attack.",
       "fx": [
        {
         "on": "death",
@@ -7615,7 +7621,7 @@
    "ascension": {
     "name": "Rot of the Hut",
     "cost": 3,
-    "effect": "Every enemy Follower loses 1 Attack permanently.",
+    "effect": "The strongest enemy Front Follower loses 1 Attack permanently.",
     "divine": false,
     "replaces": "Faustian Trade"
    },
@@ -8101,9 +8107,9 @@
       "type": "Follower",
       "faith": 2,
       "atk": 1,
-      "hp": 3,
+      "hp": 1,
       "keywords": [],
-      "effect": "On deploy, summon a Hair Clone (1/1, Quick).",
+      "effect": "On deploy, summon a Hair Clone in another lane.",
       "fx": [
        {
         "on": "deploy",
@@ -8143,10 +8149,10 @@
       "name": "Kings of Flower-Fruit Mountain",
       "type": "Follower",
       "faith": 4,
-      "atk": 3,
+      "atk": 4,
       "hp": 5,
       "keywords": [],
-      "effect": "When this survives a clash, summon a Hair Clone (1/1, Quick).",
+      "effect": "When this survives a clash, summon a Hair Clone in another lane.",
       "fx": [
        {
         "on": "survive",
@@ -8184,11 +8190,11 @@
       "name": "Ruyi Extends",
       "type": "Smite",
       "faith": 3,
-      "effect": "Deal 2 damage to the enemy Front Follower and 1 damage to the Follower behind it.",
+      "effect": "Deal 1 damage to the enemy Front Follower in this lane and deal 1 damage to the enemy Back Follower in this lane.",
       "fx": [
        {
         "do": "dmg_front",
-        "n": 2
+        "n": 1
        },
        {
         "do": "dmg_back",
