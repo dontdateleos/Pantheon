@@ -893,7 +893,7 @@ bl('Morning Star', (g, p) => { for (const u of g.units(p)) { u.tatk += 1; u.hp +
 bl('Return of the Plumed Serpent', (g, p) => { for (const u of g.units(E(p)).slice()) g.damage(u, 2, 'effect', p); for (const u of g.units(p)) { g.heal(p, u, 3, false); u.tatk += 1; } return true; });
 bl('Skull-Lantern Glare', (g, p) => { const e = E(p); for (const l of LANES) { const f = g.fd[e][l];
   if (f && f.card.type === 'Smite') { g.fd[e][l] = null; g.facedown_flipped(e); g.damage(g.front(e, l), 1, 'effect', p); return true; } } return false; });
-bl('Faustian Trade', (g, p) => { const c = g.units(p).filter(u => u.hp >= 2); if (!c.length) return false; const u = maxBy(c, u => u.hp); u.atk += 3; u.maxhp = Math.max(1, u.maxhp - 1); u.hp = Math.max(1, u.hp - 1); return true; });
+bl('Faustian Trade', (g, p) => { const c = g.units(p); if (!c.length) return false; const u = maxBy(c, u => u.atk + u.hp); u.atk += 3; u.hp += 1; u.maxhp += 1; g.god_damage(p, 1); return true; });
 bl('Chicken-Legged Pivot', (g, p) => { const a = maxBy(LANES, l => sum(g.units(p, l), u => u.a)); const b = minBy(LANES, l => g.shrine[E(p)][l] > 0 ? g.shrine[E(p)][l] : 99);
   if (a === b) return false; const t = g.board[p][a]; g.board[p][a] = g.board[p][b]; g.board[p][b] = t;
   for (const l of [a, b]) g.board[p][l].forEach((u, s) => { if (u) { u.l = l; u.s = s; } }); return true; });
@@ -916,7 +916,7 @@ bl("Ghede's Banquet", (g, p) => { g.draw(p, 2); g.gain_dev(p, 1); return true; }
 bl("Witch's Cauldron", (g, p) => { const fs = LANES.filter(l => g.front(E(p), l)).map(l => g.front(E(p), l)); if (fs.length) g.damage(maxBy(fs, u => u.atk), 2, 'smite', p);
   for (const u of g.units(p)) fire(g, u, 'cast_smite', p, u.l); return true; });
 bl("Weaver's Ledger", (g, p) => { const us = g.units(p).filter(u => u.kw.has('Veiled')); for (const u of us) { u.atk += 1; u.hp += 1; u.maxhp += 1; } return us.length > 0; });
-bl('Toll of Charon', (g, p) => { let ts = g.units(E(p)).filter(u => u.hp <= 2); if (!ts.length) ts = g.units(E(p)); if (!ts.length) return false;
+bl('Toll of Charon', (g, p) => { const ts = g.units(E(p)).filter(u => u.hp <= 2); if (!ts.length) return false;
   const t = maxBy(ts, u => u.atk); g.damage(t, 2, 'effect', p); return true; });
 bl('Jade Rampart', (g, p) => { const l = maxBy(LANES, l => g.units(p, l).length); if (!g.units(p, l).length) return false;
   for (const u of g.units(p, l)) { u.hp += 1; u.maxhp += 1; } if (g.front(p, l)) g.shieldUnit(p, g.front(p, l)); return true; });

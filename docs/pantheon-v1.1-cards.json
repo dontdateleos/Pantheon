@@ -3048,7 +3048,7 @@
     {
      "name": "Toll of Charon",
      "cost": 3,
-     "effect": "Deal 2 damage to an enemy Follower in any lane.",
+     "effect": "Deal 2 damage to an enemy Follower with 2 or less Health, in any lane.",
      "divine": false
     },
     {
@@ -7279,7 +7279,7 @@
     {
      "name": "Faustian Trade",
      "cost": 3,
-     "effect": "Give an allied Follower +3/-1 permanently (can't drop below 1 Health).",
+     "effect": "Give an allied Follower +3/+1 permanently. Your God takes 1 damage.",
      "divine": false
     },
     {
