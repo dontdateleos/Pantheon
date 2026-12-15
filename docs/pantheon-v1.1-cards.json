@@ -673,7 +673,7 @@
      "name": "Einherjar Recruit",
      "type": "Follower",
      "faith": 1,
-     "atk": 2,
+     "atk": 1,
      "hp": 1,
      "keywords": [],
      "effect": ""
@@ -682,7 +682,7 @@
      "name": "Shieldmaiden",
      "type": "Follower",
      "faith": 2,
-     "atk": 2,
+     "atk": 1,
      "hp": 1,
      "keywords": [
       "Shield"
@@ -1291,7 +1291,7 @@
      "name": "Candle-Keeper Mambo",
      "type": "Follower",
      "faith": 2,
-     "atk": 1,
+     "atk": 2,
      "hp": 3,
      "keywords": [],
      "effect": "Start of clash: heal your Front Follower in this lane for 1."
@@ -1317,7 +1317,7 @@
      "type": "Follower",
      "faith": 4,
      "atk": 3,
-     "hp": 3,
+     "hp": 4,
      "keywords": [
       "Veiled"
      ],
@@ -2450,7 +2450,7 @@
      "name": "Shadow Weaver",
      "type": "Follower",
      "faith": 1,
-     "atk": 2,
+     "atk": 1,
      "hp": 1,
      "keywords": [
       "Veiled"
@@ -2461,8 +2461,8 @@
      "name": "Web Lurker",
      "type": "Follower",
      "faith": 2,
-     "atk": 2,
-     "hp": 3,
+     "atk": 1,
+     "hp": 2,
      "keywords": [
       "Veiled"
      ],
@@ -3064,7 +3064,7 @@
      "type": "Follower",
      "faith": 5,
      "atk": 4,
-     "hp": 3,
+     "hp": 4,
      "keywords": [
       "Quick"
      ],
@@ -3093,7 +3093,7 @@
      "type": "Follower",
      "faith": 2,
      "atk": 2,
-     "hp": 2,
+     "hp": 3,
      "keywords": [],
      "effect": "On deploy, swap places with an allied Follower in an adjacent lane."
     },
@@ -3696,7 +3696,7 @@
      "type": "Follower",
      "faith": 2,
      "atk": 2,
-     "hp": 3,
+     "hp": 2,
      "keywords": [],
      "effect": ""
     },
@@ -3735,7 +3735,7 @@
      "type": "Follower",
      "faith": 3,
      "atk": 2,
-     "hp": 1,
+     "hp": 2,
      "keywords": [
       "Ranged"
      ],
@@ -3752,8 +3752,8 @@
      "name": "Jade Siege Crossbow",
      "type": "Follower",
      "faith": 4,
-     "atk": 2,
-     "hp": 2,
+     "atk": 3,
+     "hp": 3,
      "keywords": [
       "Ranged"
      ],
@@ -3764,7 +3764,7 @@
      "type": "Follower",
      "faith": 5,
      "atk": 4,
-     "hp": 3,
+     "hp": 4,
      "keywords": [
       "Ranged"
      ],
@@ -4311,7 +4311,7 @@
      "type": "Follower",
      "faith": 2,
      "atk": 2,
-     "hp": 2,
+     "hp": 3,
      "keywords": [],
      "effect": "On deploy, deal 1 damage to the enemy Back Follower in this lane.",
      "fx": [
@@ -4902,7 +4902,7 @@
      "type": "Follower",
      "faith": 1,
      "atk": 1,
-     "hp": 2,
+     "hp": 1,
      "keywords": [],
      "effect": ""
     },
@@ -5505,7 +5505,7 @@
      "name": "Speakeasy Busboy",
      "type": "Follower",
      "faith": 1,
-     "atk": 2,
+     "atk": 1,
      "hp": 1,
      "keywords": [],
      "effect": ""
@@ -5515,7 +5515,7 @@
      "type": "Follower",
      "faith": 2,
      "atk": 1,
-     "hp": 3,
+     "hp": 2,
      "keywords": [
       "Devout"
      ],
@@ -5570,7 +5570,7 @@
      "name": "Master of the Vintage",
      "type": "Follower",
      "faith": 4,
-     "atk": 3,
+     "atk": 4,
      "hp": 4,
      "keywords": [],
      "effect": "Start of clash: heal your Followers in this lane for 1 and give them +1/+0 this clash."
@@ -6692,7 +6692,7 @@
      "type": "Follower",
      "faith": 1,
      "atk": 1,
-     "hp": 2,
+     "hp": 1,
      "keywords": [],
      "effect": ""
     },
