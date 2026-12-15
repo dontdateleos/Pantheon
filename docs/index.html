@@ -32,6 +32,11 @@ button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:non
 .row{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--mute)}
 .plate .row .lab{width:96px;flex:none;color:#b9b0c2}
 .plate .row .num{font-family:Anton,sans-serif;font-size:18px;letter-spacing:0;margin-left:2px}
+.mys{display:inline-flex;gap:6px;margin-left:14px}
+.mys i{display:inline-flex;align-items:center;gap:3px;font-style:normal;background:#221d28;padding:2px 7px 2px 5px;color:#b9b0c2;font-size:13px}
+.mys i em{width:13px;height:13px;color:var(--yc)}.mys i em svg{width:100%;height:100%;display:block}
+.mys i b{font-family:Anton,sans-serif;font-weight:400;font-size:17px;color:var(--cream)}
+.mys i.out{background:#3a1418}.mys i.out b{color:#ff6b72}
 .ghp{display:flex;align-items:center;gap:8px}
 .ghp .hi{width:22px;height:22px;color:var(--red)}.ghp .hi svg{width:100%;height:100%}
 .ghp b{font-family:Anton,sans-serif;font-weight:400;font-size:30px;line-height:1;color:var(--cream);min-width:30px}
@@ -362,6 +367,12 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(8,6,10,.88);z-index:50}
 .ov.show{display:flex}
 .slip{background:var(--cream);color:#1a1620;padding:30px 36px 26px;clip-path:polygon(0 8px,10% 0,30% 7px,50% 1px,70% 8px,90% 0,100% 6px,100% 100%,0 100%)}
+#loading{justify-content:flex-start;padding-top:64px;background:#0f0d12}
+#loading>*{position:relative}
+#loading .lart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;filter:brightness(.95)}
+#loading:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,8,12,.85) 0,rgba(10,8,12,.35) 34%,transparent 55%)}
+#loading>:not(.lart){z-index:2}
+#loading .logo{text-shadow:0 4px 18px rgba(0,0,0,.8)}
 #loading .bar{width:420px;height:8px;background:#2a2530;margin-top:20px}#loading .bar div{height:100%;width:5%;background:var(--yc);transition:width .4s}
 #rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--ink);z-index:99;text-align:center;padding:30px}
 @media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
@@ -452,7 +463,7 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 <div id="coach"><div class="slip"><div class="k" id="coachk">LEARN TO PLAY</div><div class="m" id="coachm"></div><div style="margin-top:12px;display:flex;gap:10px;justify-content:flex-end"><button class="cta" id="coachnext" style="min-height:46px;font-size:18px;padding:0 20px" onclick="coachNext()">GOT IT</button></div></div></div>
 </div>
 
-<div class="ov show" id="loading"><div class="logo">PANTHEON</div><div style="margin-top:14px;font-size:18px;font-weight:700;letter-spacing:6px;color:var(--gold)">THE GODS' GAME</div><div class="bar"><div id="lbar"></div></div><div id="lmsg" style="margin-top:10px;color:var(--mute);font-weight:600">Loading the rules engine…</div></div>
+<div class="ov show" id="loading"><img class="lart" src="img/loading.jpg" alt=""><div class="logo">PANTHEON</div><div style="margin-top:14px;font-size:18px;font-weight:700;letter-spacing:6px;color:var(--gold)">THE GODS' GAME</div><div class="bar"><div id="lbar"></div></div><div id="lmsg" style="margin-top:10px;color:var(--cream);font-weight:700;letter-spacing:1px;text-shadow:0 2px 6px #000">Loading the rules engine…</div></div>
 
 <div class="ov" id="menu"><div class="shade"></div>
 <div class="col"><div><div class="logo">PANTHEON</div></div><div style="font-size:20px;font-weight:700;letter-spacing:8px;color:var(--gold);margin:6px 0 26px">THE GODS' GAME</div>
@@ -641,9 +652,26 @@ function deckCard(i){const c=DECK.cards[i],col=c.legendary?GOLD:c.type==='Smite'
   show('info')}
 function foeStep(d){const g=GODS[pickIdx],pl=['RANDOM'].concat(GODS.filter(x=>x.ok&&x.n!==g.n).map(x=>x.n));let i=pl.indexOf(foePick);foePick=pl[(i+d+pl.length)%pl.length];drawSelect()}
 function setSides(you,foe){YOU=you;FOE=foe;YC=G_(you).c;FC=G_(foe).c;document.documentElement.style.setProperty('--yc',YC);document.documentElement.style.setProperty('--fc',FC)}
-function startMatch(you,foe,smart,seed,boss){if(seed===undefined)TUTMATCH=false;LOG=[];
+function matchArt(you,foe){   // every picture the two gods' match will need
+  const u=new Set(), add=x=>{if(x&&typeof x==='string')u.add(x)};
+  for(const g of [you,foe]){const d=PANTHEON.GODS[g]; if(!d)continue; add(gimg(g));
+    for(const c of d.cards){add(ART[c.name]); add(FIGS[c.name]); const f=FIGS2[c.name]; if(f){add(f.f);add(f.b)}}}
+  if(SHRINE_ART[you])add(`img/shrines/b_${SHRINE_ART[you]}.webp`); if(SHRINE_ART[foe])add(`img/shrines/f_${SHRINE_ART[foe]}.webp`);
+  if(LOOM[foe])add(`img/loom/g_${LOOM[foe]}.webp`); add('img/loom/clouds.webp');
+  return [...u];
+}
+const LOADED=new Set();
+function preloadMatch(you,foe){
+  const list=matchArt(you,foe).filter(s=>!LOADED.has(s)); if(!list.length)return Promise.resolve();
+  show('loading'); $('lmsg').textContent='Setting up the street…'; $('lbar').style.width='5%';
+  let done=0; const tick=()=>{done++; $('lbar').style.width=Math.round(5+95*done/list.length)+'%'};
+  const one=s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{LOADED.add(s);tick();r()};i.src=s});
+  return Promise.race([Promise.all(list.map(one)),new Promise(r=>setTimeout(r,12000))]).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>hide('loading'));
+}
+async function startMatch(you,foe,smart,seed,boss){if(seed===undefined)TUTMATCH=false;LOG=[];
   if(foe==='RANDOM'){const o=GODS.filter(x=>x.ok&&x.n!==you);foe=o[Math.floor(Math.random()*o.length)].n}
-  setSides(you,foe);lastArgs=[you,foe,smart,seed,boss];hide('select');hide('menu');busy=true;sel=null;trainRound=0;
+  hide('select');hide('menu');busy=true;await preloadMatch(you,foe);
+  setSides(you,foe);lastArgs=[you,foe,smart,seed,boss];busy=true;sel=null;trainRound=0;
   const opts={smart:!!smart,you,foe,seed:seed!==undefined?seed:Math.floor(Math.random()*1073741824)};
   if(seed!==undefined){   // the tutorial keeps its fixed set-up: you go first
     if(boss)opts.boss=boss; S=call(`demo.new_game(${JSON.stringify(opts)})`);
@@ -724,7 +752,7 @@ function renderBoard(v){
   for(const p of [1,0]) for(const l of [0,1,2]) for(const s of [1,0]){const u=v.board[p][l][s]; if(u) h+=tokHTML(u,p,l,s)}
   for(const p of [0,1]) for(const l of [0,1,2]) if(v.fd[p][l]){const [x,y]=FD[p][l];const name=p===0&&S.you.fd[l]?S.you.fd[l]:'';
     h+=`<div class="fdm" data-hold="fd:${p}:${l}" style="left:${x-22}px;top:${y-62}px;border-color:${p?FC:YC};transform:rotate(${p?8:-8}deg)"></div><div class="fdl" style="left:${x}px;top:${y+4}px;color:${p?FC:YC}">${p?'FACE-DOWN ?':esc((name||'YOURS').toUpperCase())}</div>`}
-  for(const p of [0,1]) for(const l of [0,1,2]){const [x,y]=SHR[p][l],hp=v.shrine[p][l],c=p?FC:YC;
+  for(const p of [0,1]) for(const l of [0,1,2]){const [x,y0]=SHR[p][l],hp=v.shrine[p][l],c=p?FC:YC, y=y0;
     h+=`<div class="shr" data-hold="shr:${p}:${l}" style="left:${x}px;top:${y}px">${hp?`<span class="ti" style="color:${c}"><svg viewBox="0 0 24 24"><path d="M5 22V9l2-2V3h2v2h2V3h2v2h2V3h2v4l2 2v13z" fill="currentColor"/></svg></span><span style="color:var(--cream)">${hp}</span><div style="display:flex;gap:3px">${[0,1,2,3,4].map(i=>`<i style="background:${i<hp?c:'#2a2530'}"></i>`).join('')}</div>`:`<span style="color:${RED}">BROKEN</span>`}</div>`}
   for(const l of [0,1,2]) for(const s of [0,1]){const [x,y]=SQ[l][s];h+=`<div class="sq" id="q${l}${s}" style="left:${x}px;top:${y}px" onclick="tapSquare(${l},${s})"></div>`}
   for(const l of [0,1,2]){const [x,y]=LANEBTN[l];h+=`<button class="lanebtn" id="lb${l}" style="left:${x}px;top:${y}px" onclick="tapLane(${l})">${LANE[l].toUpperCase()} LANE</button>`}
@@ -742,7 +770,7 @@ function plate(pos,img,name,acc,hp,dev,faith,maxf,extra,hold){
   <div style="display:flex;align-items:baseline;gap:10px"><span class="pname" style="color:${acc}">${name}</span><span class="row">${extra}</span></div>
   <div class="ghp${hp<=3?' low':''}"><span class="hi"><svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.5 2 5.5 4.3 3 7.2 3c2 0 3.6 1.1 4.8 2.8C13.2 4.1 14.8 3 16.8 3 19.7 3 22 5.5 22 8.5c0 4-3 7.5-10 12.5z" fill="currentColor"/></svg></span><b>${hp}</b><div class="hpbar">${[...Array(10)].map((_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</div></div>
   <div class="row"><span class="lab">DEVOTION</span><div style="display:flex;gap:7px">${[...Array(7)].map((_,i)=>`<div class="dia" style="border-color:${acc};background:${i<dev?acc:'transparent'}"></div>`).join('')}</div><span class="num" style="color:${acc}">${dev}</span></div>
-  ${faith!==null?`<div class="row"><span class="lab">FAITH</span><div style="display:flex;gap:6px">${[...Array(maxf)].map((_,i)=>`<div class="coin" style="background:${i<faith?GOLD:'transparent'}"></div>`).join('')}</div><span class="num" style="color:${GOLD}">${faith}/${maxf}</span></div>`:''}</div></div>`;
+  ${faith!==null?`<div class="row"><span class="lab">FAITH</span><div style="display:flex;gap:6px">${[...Array(maxf)].map((_,i)=>`<div class="coin" style="background:${i<faith?GOLD:'transparent'}"></div>`).join('')}</div><span class="num" style="color:${GOLD}">${faith}/${maxf}</span></div>`:''}${hold==='god:0'?`<div class="row"><span class="lab">STATUES</span><span class="mys" style="margin-left:0">${['L','C','R'].map((n,l)=>{const v=S.you.shrine[l];return `<i class="${v?'':'out'}" title="${LANE[l]} statue"><em><svg viewBox="0 0 24 24"><path d="M5 22V9l2-2V3h2v2h2V3h2v2h2V3h2v4l2 2v13z" fill="currentColor"/></svg></em>${n} <b>${v||'✕'}</b></i>`}).join('')}</span></div>`:''}</div></div>`;
 }
 function render(){
   if(!S)return;
@@ -750,7 +778,7 @@ function render(){
   const y=S.you,b=S.bot, mine=S.phase==='human'&&!busy;
   let ui=plate('left:0;top:16px',gimg(FOE),FOE.toUpperCase(),FC,b.hp,b.dev,null,0,`HAND ${b.handn} · DECK ${b.deck}`,'god:1');
   $('deckn').textContent=y.deck;
-  ui+=plate('left:0;bottom:18px',gimg(YOU),YOU.toUpperCase(),YC,y.hp,y.dev,y.faith,Math.max(y.maxfaith,y.faith),`${y.asc?'ASCENDED · ':''}DECK ${y.deck}`,'god:0');
+  ui+=plate('left:0;bottom:18px',gimg(YOU),YOU.toUpperCase(),YC,y.hp,y.dev,y.faith,Math.max(y.maxfaith,y.faith),`${y.asc?'ASCENDED · ':''}DECK ${y.deck}`,'god:0');   // your statues, always readable even when the hand covers them
   ui+=`<div class="bless" style="left:372px;top:16px">${b.bl.map((x,i)=>`<div class="bl small" data-hold="bl:1:${i}"><div class="d" style="border-color:${FC};background:${b.dev>=x.cost?FC:'rgba(15,13,18,.92)'}"><span>${ABIL.icon(x.name,b.dev>=x.cost?INK:FC,20,b.dev>=x.cost?FC:'#0f0d12')}</span></div><b class="c" style="border-color:${FC};color:${FC}">${x.cost}</b><div class="n">${esc(x.name.toUpperCase())}</div></div>`).join('')}</div>`;
   ui+=`<div class="bless" style="left:372px;bottom:18px">${y.bl.map((x,i)=>`<button class="bl${x.ok&&mine?' glow':''}${blSel===i?' bsel':''}" id="bl${i}" data-hold="bl:0:${i}" onclick="bless(${i})"><div class="d" style="border-color:${x.ok?YC:'#4a4352'};background:${x.ok?YC:'rgba(15,13,18,.92)'}"><span>${ABIL.icon(x.name,x.ok?INK:'#8a8494',30,x.ok?YC:'#0f0d12')}</span></div><b class="c" style="border-color:${x.ok?YC:'#4a4352'};color:${x.ok?YC:'#8a8494'}">${x.cost}</b><div class="n" style="color:${x.ok?CREAM:'#8a8494'}">${esc(x.name.toUpperCase())}</div><div class="x" style="color:${YC}">${x.divine?(S.round<5?'DIVINE · ROUND 5+':'DIVINE'):''}${y.tax?' · CURSED +1':''}</div></button>`).join('')}</div>`;
   $('ui').innerHTML=ui;
