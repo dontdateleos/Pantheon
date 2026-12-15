@@ -15,6 +15,8 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--cream);font-fam
 #banner,#pauseb,#logb,#noteb,#deckb,#ticker,#toast,#fcnote,#feed,#inspect,#coach,#ui>[style*="top:"]{translate:0 var(--ct,0px)}
 #endturn,#gambitb,#undob,#spare,#skip,#hand,#hint,#ui>[style*="bottom:"]{translate:0 calc(-1*var(--cb,0px))}
 #stage>.ov{top:var(--ct,0px);bottom:var(--cb,0px)}
+#hand,#ui>[style*="bottom:"]{transition:translate .25s ease,opacity .25s}
+#stage.aim #hand,#stage.aim #ui>[style*="bottom:"]{translate:0 calc(250px - var(--cb,0px));opacity:.12;pointer-events:none}
 #stage{position:relative;width:1672px;height:941px;flex:none;overflow:hidden;background:var(--bg)}
 #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 button{font-family:Anton,sans-serif;letter-spacing:1px;cursor:pointer;border:none;color:inherit}
@@ -776,6 +778,7 @@ function render(){
   if(!S)return;
   renderBoard({board:S.board,fd:[S.you.fd.map(Boolean),S.bot.fd],shrine:[S.you.shrine,S.bot.shrine],god:[S.you.hp,S.bot.hp],boss:S.boss.up?S.boss.hp:null});
   const y=S.you,b=S.bot, mine=S.phase==='human'&&!busy;
+  stage.classList.toggle('aim',sel!==null&&S.phase==='human');   // choosing where to play: the hand and your panel step aside so every square is reachable
   let ui=plate('left:0;top:16px',gimg(FOE),FOE.toUpperCase(),FC,b.hp,b.dev,null,0,`HAND ${b.handn} · DECK ${b.deck}`,'god:1');
   $('deckn').textContent=y.deck;
   ui+=plate('left:0;bottom:18px',gimg(YOU),YOU.toUpperCase(),YC,y.hp,y.dev,y.faith,Math.max(y.maxfaith,y.faith),`${y.asc?'ASCENDED · ':''}DECK ${y.deck}`,'god:0');   // your statues, always readable even when the hand covers them
