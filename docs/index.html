@@ -1205,7 +1205,7 @@ async function runEvents(evs){
         for(const s of broke){const [x,y]=SHR[s.p][L.lane];stamp('STATUE BROKEN',x,y+(s.p?60:80));sfx('stone');say(1-s.p,'brk');EVENTS.push({t:'break',p:s.p,lane:LANE[L.lane],r:S.round});if(s.p===1)voice(0,2)}
         if(L.boss&&!L.boss.after)EVENTS.push({t:'boss',p:L.hits.some(h=>h.p===1)?1:0,r:S.round});
         if(!L.god.length&&(L.died.length||broke.length))shake(true);
-        if(L.god.length){const tp=L.god[0].p,[sx,sy]=SHRS[tp][L.lane];if(hasHand(1-tp,'strike'))await handTo(1-tp,'strike',sx,sy-(tp?20:60),{inMs:220,hold:200,scale:.75});shake();const f=document.createElement('div');f.className='redflash';$('fx').appendChild(f);setTimeout(()=>f.remove(),520)}
+        if(L.god.length){shake();const f=document.createElement('div');f.className='redflash';$('fx').appendChild(f);setTimeout(()=>f.remove(),520)}
         if(L.died.some(d=>d.p===1))say(0,'kill'); if(L.died.some(d=>d.p===0))say(1,'kill');
         await sleep(big?1500:any?1000:240);renderBoard(L.view);
         if(big&&!skipping){camera(0,0,1);await sleep(200)}}
@@ -1664,7 +1664,7 @@ function zapTo(x0,y0,x1,y1,col){return new Promise(r=>{if(skipping){r();return}c
   requestAnimationFrame(()=>requestAnimationFrame(()=>{z.style.left=x1+'px';z.style.top=y1+'px'}));setTimeout(()=>{z.remove();r()},360)})}
 async function blessHits(e,mine){   // the Blessing's effect travels to each thing it touched
   const col=mine?YC:FC; let x0=520, y0=mine?760:150; const tg=[];
-  if(hasHand(mine?0:1,'cast')){x0=mine?530:600;y0=mine?560:250;await handTo(mine?0:1,'cast',x0,y0,{hold:420,scale:.85});}
+  
   for(const h of e.hits||[])if(h.d)tg.push(['u',h]);
   for(const s of e.shrine||[])tg.push(['s',s]);
   if(!tg.length)return false;
