@@ -7875,12 +7875,12 @@
    "pantheon": "Chinese",
    "cls": "Wildcard",
    "status": "v0.3 new",
-   "passive": "72 Tricks: The first time each round you Combine a Follower or summon a Hair Clone, gain +1 Devotion.",
+   "passive": "72 Tricks: The first time each round you summon a Hair Clone, gain +1 Devotion.",
    "blessings": [
     {
      "name": "Pluck a Hair",
      "cost": 2,
-     "effect": "Summon a Hair Clone (1/1, Quick) into any empty slot.",
+     "effect": "Summon a Hair Clone (2/2, Quick) into any empty slot.",
      "divine": false
     },
     {
@@ -7892,7 +7892,7 @@
     {
      "name": "Army of the Great Sage",
      "cost": 7,
-     "effect": "Fill up to 3 empty allied slots with Hair Clones that get +1/+1 (2/2, Quick), and give all your Followers +1/+0 this round.",
+     "effect": "Fill up to 3 empty allied slots with Hair Clones that get +1/+1 (3/3, Quick), and give all your Followers +1/+0 this round.",
      "divine": true
     }
    ],
@@ -7946,7 +7946,7 @@
      "keywords": [
       "Overwhelm"
      ],
-     "effect": "On deploy, summon a Hair Clone (1/1, Quick) in an open slot.",
+     "effect": "On deploy, summon a Hair Clone (2/2, Quick) in an open slot.",
      "fx": [
       {
        "on": "deploy",
@@ -7964,7 +7964,7 @@
      "keywords": [
       "Shield"
      ],
-     "effect": "When this survives a clash, summon a Hair Clone (1/1, Quick) in an open slot in another lane."
+     "effect": "When this survives a clash, summon a Hair Clone (2/2, Quick) in an open slot in another lane."
     },
     {
      "name": "Peaches of Immortality",
@@ -7999,7 +7999,7 @@
      "atk": 6,
      "hp": 6,
      "keywords": [],
-     "effect": "On deploy, summon two Hair Clones (1/1, Quick) in open slots.",
+     "effect": "On deploy, summon two Hair Clones (2/2, Quick) in open slots.",
      "copies": 1,
      "legendary": true,
      "budget": 15,
@@ -8062,7 +8062,7 @@
      "name": "Peach Pit Sprouts",
      "type": "Boon",
      "faith": 2,
-     "effect": "Summon 2 Hair Clones (1/1, Quick) in this lane.",
+     "effect": "Summon 2 Hair Clones (2/2, Quick) in this lane.",
      "fx": [
       {
        "do": "clone",
@@ -8084,7 +8084,7 @@
      "keywords": [
       "Shield"
      ],
-     "effect": "When this survives a clash, summon a Hair Clone (1/1, Quick).",
+     "effect": "When this survives a clash, summon a Hair Clone (2/2, Quick).",
      "fx": [
       {
        "on": "survive",
@@ -8213,7 +8213,7 @@
    "ascension": {
     "name": "Hair Storm",
     "cost": 3,
-    "effect": "Summon 2 Hair Clones (1/1, Quick) in open slots.",
+    "effect": "Summon 2 Hair Clones (2/2, Quick) in open slots.",
     "divine": false,
     "replaces": "Somersault Cloud"
    },
@@ -8221,7 +8221,7 @@
     "Ruyi Staff Smash"
    ],
    "difficulty": 3,
-   "difficulty_note": "Clones, transformations, Combine and mobility all at once.",
+   "difficulty_note": "Clones, transformations and mobility all at once.",
    "difficulty_stats": {
     "complexity": 6,
     "tracking": {

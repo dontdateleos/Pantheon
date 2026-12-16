@@ -402,6 +402,7 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 #feed.hide{opacity:0}
 .fe{background:linear-gradient(90deg,rgba(14,11,16,.93),rgba(14,11,16,.82));padding:7px 12px 8px;font-family:'Libre Baskerville',Georgia,serif;font-size:19px;line-height:1.3;color:#e2d8c3;border-left:3px solid rgba(239,231,214,.25);animation:fein .45s ease-out;transition:opacity .8s,transform .8s}
 .fe.gone{opacity:0;transform:translateX(-20px)}
+.fe.clip{max-height:150px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .fe b{font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:18px;letter-spacing:1.5px}
 .fe .ck{font-family:'Libre Baskerville',Georgia,serif;font-size:17px;color:#9a907e}
 .fe.narr{font-style:italic;color:#c9bfab;border-left-color:rgba(216,179,106,.5)}
@@ -479,27 +480,54 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 .gild>div{filter:sepia(.6) saturate(1.6) brightness(1.08)}
 .gild:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,236,170,.55) 45%,transparent 60%);background-size:250% 100%;animation:shine 2.6s linear infinite;mix-blend-mode:screen}
 @keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
-#offov{background:radial-gradient(ellipse at 50% 40%,#2a1f2e,#0b080d 70%)}
-.env{position:relative;width:520px;height:340px;background:linear-gradient(160deg,#e6dcc4,#cbbd9c);box-shadow:0 30px 60px rgba(0,0,0,.7);cursor:pointer;transition:transform .5s,opacity .5s}
-.env:before{content:'';position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(160deg,#d9cdb1,#c2b28f);clip-path:polygon(0 0,100% 0,50% 100%)}
-.env .seal{position:absolute;left:50%;top:58%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.4)}
+#offov{background:radial-gradient(ellipse at 50% 42%,#33243a,#0b080d 72%);overflow:hidden}
+#offov .rays{position:absolute;left:50%;top:44%;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;pointer-events:none;opacity:.22;background:repeating-conic-gradient(from 0deg,rgba(255,220,150,.5) 0 4deg,transparent 4deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);animation:rays 40s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+#offov .mote{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(255,214,150,.75);pointer-events:none;animation:mote linear infinite}
+@keyframes mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}100%{transform:translate(var(--mx),-520px);opacity:0}}
+#offov .ashc2{position:absolute;right:30px;top:26px;font-family:Anton,sans-serif;font-size:26px;letter-spacing:2px;color:#e9a35a;display:flex;align-items:center;gap:10px}
+#offov .ashc2 i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffcf8a,#b4541c 70%);box-shadow:0 0 12px #e9822c}
+.env{position:relative;width:520px;height:340px;background:linear-gradient(160deg,#e6dcc4,#cbbd9c);box-shadow:0 30px 60px rgba(0,0,0,.7);cursor:pointer;animation:envin .8s cubic-bezier(.2,1.3,.4,1) both, envbob 3.2s ease-in-out .8s infinite}
+@keyframes envin{0%{transform:translateY(-700px) rotate(-14deg)}100%{transform:none}}
+@keyframes envbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(.6deg)}}
+.env .back2{position:absolute;inset:0;background:linear-gradient(160deg,#d8ccae,#bfae8b)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(160deg,#ddd1b5,#c2b28f);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;z-index:2;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.env .pocket{position:absolute;inset:0;background:linear-gradient(160deg,#e6dcc4,#cbbd9c);clip-path:polygon(0 30%,50% 64%,100% 30%,100% 100%,0 100%);z-index:3}
+.env .seal{position:absolute;left:50%;top:58%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.4)}
+.env .seal:after{content:'';position:absolute;inset:-14px;border-radius:50%;box-shadow:0 0 30px 8px var(--hint);opacity:.0;animation:hint 1.6s ease-in-out infinite}
+.env.hR .seal:after,.env.hL .seal:after{opacity:1}
+@keyframes hint{0%,100%{transform:scale(.9);opacity:.35}50%{transform:scale(1.08);opacity:1}}
 .env .seal img{width:70px;height:70px;border-radius:50%;object-fit:cover;object-position:50% 15%;filter:sepia(1) contrast(1.4) brightness(.6);mix-blend-mode:multiply}
-.env .from{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-family:'Libre Baskerville',Georgia,serif;font-style:italic;font-size:22px;color:#3b2f26}
-.env.crack .seal{animation:crack .5s forwards}.env.gone{transform:translateY(500px) rotate(8deg);opacity:0}
-@keyframes crack{40%{transform:scale(1.25) rotate(-10deg)}100%{transform:scale(0) rotate(40deg);opacity:0}}
-.offrow{position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;gap:50px}
+.env .from{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-family:'Libre Baskerville',Georgia,serif;font-style:italic;font-size:22px;color:#3b2f26;z-index:4}
+.env.open{animation:none}
+.wax{position:absolute;border-radius:40% 60% 50% 30%;pointer-events:none;z-index:8}
+.oburst{position:absolute;left:50%;top:44%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,240,200,.95),rgba(255,200,120,.35) 30%,transparent 62%)}
+.offrow{position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;gap:50px;z-index:5}
 .ocard{position:relative;width:240px;height:400px;perspective:1200px;cursor:pointer}
-.ocard .in{position:absolute;left:0;top:0;width:240px;height:336px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.ocard .in{position:absolute;left:0;top:0;width:240px;height:336px;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+.ocard.idle .in{animation:ofloat 2.8s ease-in-out infinite}
+.ocard:nth-child(2).idle .in{animation-delay:-.9s}.ocard:nth-child(3).idle .in{animation-delay:-1.8s}
+@keyframes ofloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
 .ocard.up .in{transform:rotateY(180deg)}
-.ocard .face,.ocard .back{position:absolute;inset:0;backface-visibility:hidden}
+.ocard .face,.ocard .back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .ocard .face{transform:rotateY(180deg)}
-.ocard .back{background:repeating-linear-gradient(45deg,#1a1420 0 10px,#211a28 10px 20px);border:5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:30px;letter-spacing:4px;color:var(--gold)}
-.ocard.R .back{box-shadow:0 0 34px #4a8fe0}.ocard.L .back{box-shadow:0 0 50px var(--gold)}
+.ocard .back{border-radius:6px;border:5px solid var(--gold);outline:2px solid #6a5420;outline-offset:-14px;background:radial-gradient(circle at 50% 50%,#3b2a4a 0,#1a1222 70%);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.ocard .back:before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(212,169,74,.22) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,transparent 46px,#000 48px,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 46px,#000 48px,#000 70%,transparent 72%)}
+.ocard .back b{position:relative;width:86px;height:86px;border-radius:50%;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:40px;color:var(--gold);background:#1a1222;box-shadow:0 0 0 6px #1a1222,0 0 0 8px #6a5420}
+.ocard.R .back{box-shadow:0 0 34px #4a8fe0}.ocard.L .back{box-shadow:0 0 50px var(--gold);animation:lglow 1.4s ease-in-out infinite}
+@keyframes lglow{0%,100%{box-shadow:0 0 30px var(--gold)}50%{box-shadow:0 0 70px var(--gold),0 0 120px rgba(255,200,90,.5)}}
 .ocard .res{position:absolute;left:0;right:0;top:346px;text-align:center;opacity:0;transition:opacity .4s .5s}
 .ocard.up .res{opacity:1}
 .ocard .res b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;letter-spacing:2px}
 .ocard .new{color:#7fe08a}.ocard .dup{color:#e9a35a}
 .ocard.up.gild .face>div{filter:sepia(.6) saturate(1.6) brightness(1.08)}
+/* a filter on the flipping wrapper would flatten the 3D flip, so the gilded tint sits on the face only, and the shine only shows once it's turned */
+.ocard.gild>div{filter:none}.ocard.gild:after{display:none}.ocard.gild.up:after{display:block;bottom:auto;height:336px;border-radius:6px}
+.oring{position:absolute;left:120px;top:168px;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:5px solid var(--rc);pointer-events:none;z-index:7}
+.ostamp{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-family:Anton,sans-serif;font-size:22px;letter-spacing:3px;padding:2px 12px;color:#0f0d12;z-index:8;pointer-events:none;white-space:nowrap}
+.ospark{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:7}
+
+
 .reward{margin:16px auto 0;display:flex;flex-wrap:wrap;max-width:1300px;gap:10px 16px;justify-content:center;align-items:center;font-weight:700;letter-spacing:1px}
 .reward .rb{background:rgba(15,13,18,.85);padding:8px 16px;font-size:17px;color:var(--cream)}
 .reward .rb b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--gold)}
@@ -711,7 +739,7 @@ body.bigtext .ibox .txt{font-size:1.15em} body.bigtext .herald p{font-size:21px}
 <div style="display:flex;justify-content:space-between;align-items:center"><div class="big" style="font-size:44px">HOW TO PLAY</div><button class="cta" onclick="hide('rules')" style="min-height:50px;font-size:20px">CLOSE</button></div>
 <h2>WIN</h2><p>Bring the rival god's health from 10 to 0. Each lane has a statue (5 health). Break the statue in a lane and damage in that lane goes into the god.</p>
 <h2>A ROUND</h2><ol><li>You get Faith (the gold coins): 2 in Round 1, one more each round, up to 8.</li><li>Both players take a turn. Play cards by spending Faith. Turn order swaps every round.</li><li><b>The clash:</b> each lane fights, left to right. Face-down cards flip, Followers trade blows, and leftover damage hits the statue.</li></ol>
-<h2>CARDS</h2><div class="g2"><p><b>Followers</b> stand in a square. Two squares per lane: the front square fights; the back square is protected behind it. Damage stays between rounds.</p><p><b>Smites</b> are traps. Set one face-down in a lane; it flips in the clash. One face-down Smite per lane.</p><p><b>Boons</b> help your side and take effect the moment you play them on a lane with your Followers.</p><p><b>Blessings</b> are aimed: tap one, then tap the Follower or lane it should hit. Each Blessing once per round.</p><p><b>Last Word:</b> after both turns, the face-down cards are shown. You may cast one Blessing before the clash.</p><p><b>Combine:</b> play a Follower onto one of yours that survived a clash: it costs 1 less, gains +1/+1 and keeps up to 2 keywords.</p></div>
+<h2>CARDS</h2><div class="g2"><p><b>Followers</b> stand in a square. Two squares per lane: the front square fights; the back square is protected behind it. Damage stays between rounds.</p><p><b>Smites</b> are traps. Set one face-down in a lane; it flips in the clash. One face-down Smite per lane.</p><p><b>Boons</b> help your side and take effect the moment you play them on a lane with your Followers.</p><p><b>Blessings</b> are aimed: tap one, then tap the Follower or lane it should hit. Each Blessing once per round.</p><p><b>Last Word:</b> after both turns, the face-down cards are shown. You may cast one Blessing before the clash.</p><p><b>One per square:</b> a Follower needs an empty square. When a lane fills up, make room by winning fights.</p></div>
 <h2>DEVOTION & BLESSINGS</h2><p>Devotion (the diamonds) comes from kills, your god's passive, and spare Faith: end your turn with 2 or more unspent and you gain +1. Spend it on your god's three Blessings. Each small Blessing you cast makes your Divine 1 cheaper (down to 5). Divines unlock in Round 5.</p>
 <p><b>Ascension:</b> the first time you reach 3 Devotion, pick one of two 3-Devotion Blessings for the rest of the game. It casts once, free.</p>
 <p><b>The Gambit:</b> play no cards and every 2 unspent Faith becomes +1 Devotion, but your god takes 2 damage. A rush for your Divine.</p>
@@ -810,6 +838,7 @@ function drawSelect(){
   const cards=GODS.map((x,i)=>`<div class="gcard${i===pickIdx?' pick':''}${x.ok?' ok':''}${x.ok&&COL&&mlv(COL.mxp[x.n])>=PATHLV.gild?' gilt':''}" style="background:${i===pickIdx?x.c:'#2a2530'}" onclick="pickIdx=${i};drawSelect()">${x.img?`<img src="img/${x.img}" alt="${esc(x.n)}">`:'<div class="pending"></div>'}${x.ok?'':'<div class="soon">COMING SOON</div>'}<div class="gn" style="background:${x.c}">${x.ok&&COL&&mlv(COL.mxp[x.n])>=PATHLV.exalt?'EXALTED ':''}${esc(x.n.toUpperCase())}</div>${x.ok&&COL&&COL.mxp[x.n]?`<div class="mlvb">LV ${mlv(COL.mxp[x.n])}</div>`:''}${i===pickIdx?`<div style="position:absolute;left:16px;bottom:30px;font-size:15px;font-weight:700;letter-spacing:2px">${x.cls.toUpperCase()} · <span style="color:${x.c}">${'★'.repeat(x.st)}</span>${'<span style="color:#3a3440">★</span>'.repeat(3-x.st)}</div>`:''}</div>`).join('');
   $('select').innerHTML=`<div style="position:absolute;left:0;right:0;top:0;height:110px;background:repeating-linear-gradient(90deg,#1b1622 0 40px,#221b2a 40px 80px)"></div>
   <button class="cta alt" style="position:absolute;left:24px;top:26px;min-height:52px;font-size:20px" onclick="hide('select');show('menu')">‹ BACK</button>
+  <button class="cta alt" id="rollbtn" style="position:absolute;right:24px;top:26px;min-height:52px;font-size:20px" onclick="rollYou()">ROLL A GOD ⚄</button>
   <div class="big" style="position:absolute;left:0;right:0;top:32px;text-align:center;font-size:44px;letter-spacing:10px;color:${GOLD}">TONIGHT'S LINE-UP</div>
   <div class="lineup">${cards}</div>
   <div style="position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;align-items:center;gap:18px">
@@ -850,6 +879,12 @@ function deckCard(i){const c=DECK.cards[i],col=c.legendary?GOLD:c.type==='Smite'
   const meta=c.type==='Follower'?`Follower · ${c.cost} Faith · ${c.atk} Attack · ${c.hp} Health`:`${c.type} · ${c.cost} Faith · ${c.type==='Boon'||c.untargeted?'instant':'set face-down, flips in the clash'}`;
   $('info').innerHTML=`<div class="ibox"><div style="position:relative;width:240px;height:336px;transform:scale(1.3);transform-origin:100% 50%">${cardHTML(c,G_(DECK.name).c)}</div><div class="txt"><h3 style="color:${col}">${esc(c.name.toUpperCase())}</h3><div>${meta}${c.legendary?' · Legendary':''}</div><div class="kw" style="border-left-color:${col}">${esc(c.effect||'No special ability: it just fights.')}</div>${(c.keywords||[]).filter(k=>KW[k]).map(k=>`<div class="kw"><b>${k}</b> · ${KW[k]}</div>`).join('')}<div style="margin-top:16px;font-size:14px;color:var(--mute);letter-spacing:2px">TAP ANYWHERE TO CLOSE</div></div></div>`;
   show('info')}
+// roll a random god for you: tap as often as you like; it flickers through the line-up and lands
+let ROLLING=false;
+function rollYou(){if(ROLLING)return;ROLLING=true;const ok=GODS.map((x,i)=>x.ok?i:-1).filter(i=>i>=0);let k=0;const N=9+Math.floor(Math.random()*4);
+  const step=()=>{let n;do{n=ok[Math.floor(Math.random()*ok.length)]}while(n===pickIdx&&ok.length>1);pickIdx=n;drawSelect();sfx(k<N-1?'click':'place');
+    const card=document.querySelectorAll('#select .gcard')[pickIdx];if(card&&k===N-1){card.scrollIntoView&&card.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});card.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+    k++;if(k<N)setTimeout(step,50+k*k*4);else ROLLING=false};step()}
 function foeStep(d){const g=GODS[pickIdx],pl=['RANDOM'].concat(GODS.filter(x=>x.ok&&x.n!==g.n).map(x=>x.n));let i=pl.indexOf(foePick);foePick=pl[(i+d+pl.length)%pl.length];drawSelect()}
 function setSides(you,foe){YOU=you;FOE=foe;YC=G_(you).c;FC=G_(foe).c;document.documentElement.style.setProperty('--yc',YC);document.documentElement.style.setProperty('--fc',FC)}
 function matchArt(you,foe){   // every picture the two gods' match will need
@@ -869,10 +904,10 @@ function preloadMatch(you,foe){
   const one=s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{LOADED.add(s);tick();r()};i.src=s});
   return Promise.race([Promise.all(list.map(one)),new Promise(r=>setTimeout(r,12000))]).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>hide('loading'));
 }
-async function startMatch(you,foe,smart,seed,boss){if(seed===undefined)TUTMATCH=false;LOG=[];
+async function startMatch(you,foe,smart,seed,boss){if(seed===undefined)TUTMATCH=false;LOG=[];const foeArg=foe;
   if(foe==='RANDOM'){const o=GODS.filter(x=>x.ok&&x.n!==you);foe=o[Math.floor(Math.random()*o.length)].n}
   hide('select');hide('menu');busy=true;await preloadMatch(you,foe);autoFx();
-  setSides(you,foe);lastArgs=[you,foe,smart,seed,boss];LASTDECK='start';RSTING=0;setMusic(foe);busy=true;sel=null;trainRound=0;
+  setSides(you,foe);lastArgs=[you,foeArg,smart,seed,boss];LASTDECK='start';RSTING=0;setMusic(foe);busy=true;sel=null;trainRound=0;
   const opts={smart:!!smart,you,foe,seed:seed!==undefined?seed:Math.floor(Math.random()*1073741824)};
   if(seed===undefined){if(!COL)colLoad(); opts.swap=[mySwap(you), botSwap(foe)]; opts.noalt=[!ascOpen(you), false];}
   if(seed!==undefined){   // the tutorial keeps its fixed set-up: you go first
@@ -1053,7 +1088,7 @@ function showTargets(){
   if(t===null)how=`Not enough Faith yet (you have ${S.you.faith}).`;
   else if(t==='now'){how='Takes effect straight away.';go=`<button class="go" onclick="tapCard(${sel})">PLAY</button>`}
   else if(c.type==='Follower'){t.forEach(([l,s])=>{const e=$(`q${l}${s}`);e.classList.add('on');if(S.board[0][l][s])e.classList.add('comb')});
-    how=`Tap a glowing square. Front squares fight; back squares are safe.${t.some(([l,s])=>S.board[0][l][s])?' Gold squares Combine onto your Follower: 1 Faith cheaper and +1/+1.':''}`}
+    how=`Tap a glowing square. Front squares fight; back squares are safe.`}
   else{t.forEach(l=>$(`lb${l}`).classList.add('on'));how=c.type==='Boon'?(t.length?'Tap a lane: it takes effect on your Followers there straight away.':'Needs one of your Followers on the board first.'):'Tap a lane to set it face-down there.'}
   ins.style.borderLeftColor=col;
   ins.innerHTML=`<div class="mini"><div>${cardHTML(c,YC)}</div></div><div class="body"><h2 style="color:${col}">${esc(c.name.toUpperCase())}</h2>
@@ -1422,6 +1457,7 @@ function feedAdd(html,cls){
   if(!VOICES)return;
   const f=$('feed'),d=document.createElement('div');d.className='fe '+(cls||'');d.innerHTML=html;f.appendChild(d);
   while(f.children.length>2)f.firstChild.remove();
+  if(d.scrollHeight>160)d.classList.add('clip');   // long clash write-ups are cut short here; the full text is in the log (the quote button)
   setTimeout(()=>{d.classList.add('gone');setTimeout(()=>d.remove(),820)},skipping?2000:(cls==='narr'?7000:5500));
 }
 function voice(p,i,ctx){const a=(ASPECT[p?FOE:YOU]||[])[i];if(!a)return;
@@ -1535,26 +1571,62 @@ function rollOffering(tag){
   COL.opened++; colSave(); return out;
 }
 let OFFER=null;
+const RCOL={C:'#cfc6b4',R:'#6fb4ff',L:'#f0c75e'};
+function offBackdrop(){const m=[];for(let i=0;i<(FX==='lite'?8:18);i++)m.push(`<i class="mote" style="left:${Math.random()*100}%;top:${60+Math.random()*45}%;--mx:${Math.round(Math.random()*120-60)}px;animation-duration:${6+Math.random()*7}s;animation-delay:${-Math.random()*10}s"></i>`);
+  return `<div class="rays"></div>${m.join('')}<div class="ashc2"><i></i><span id="ashn">${COL.ash}</span> ASH</div>`}
 function openOffer(){if(!COL)colLoad(); if(!COL.sealed.length){openCol();return}
   const tag=COL.sealed[0], god=tag.replace('*',''), c=(G_(god)||{}).c||GOLD;
-  $('offov').innerHTML=`<div class="env" id="env" onclick="breakSeal()"><div class="seal" style="background:radial-gradient(circle at 35% 30%,${c},#3a0d10 85%)"><img src="${gimg(god)}" alt=""></div>
+  $('offov').innerHTML=offBackdrop()+`<div class="env" id="env" onclick="breakSeal()"><div class="back2"></div><div class="flap"></div><div class="pocket"></div><div class="seal" style="background:radial-gradient(circle at 35% 30%,${c},#3a0d10 85%)"><img src="${gimg(god)}" alt=""></div>
   <div class="from">An Offering from ${esc(god)}${tag.endsWith('*')?' · Mastery':''}</div></div>
   <div id="offhint" style="position:absolute;bottom:40px;left:0;right:0;text-align:center;color:var(--mute);font-weight:700;letter-spacing:3px">TAP THE SEAL · ${COL.sealed.length} SEALED</div>`;
-  show('offov'); sfx('click');
+  show('offov'); sfx('whoosh'); setTimeout(()=>sfx('land'),600);
 }
-function breakSeal(){const e=$('env'); if(!e||e.classList.contains('crack'))return; e.classList.add('crack'); sfx('stone'); const oh=$('offhint'); if(oh)oh.remove(); buzz([20,40,60]);
-  const tag=COL.sealed.shift(); OFFER=rollOffering(tag); refreshSeal();
-  setTimeout(()=>{e.classList.add('gone');
-    const god=tag.replace('*','');
-    $('offov').insertAdjacentHTML('beforeend',`<div class="offrow">${OFFER.map((o,i)=>`<div class="ocard ${o.R}${o.gild?' gild':''}" id="oc${i}" onclick="flipOff(${i})"><div class="in"><div class="back">✦</div><div class="face">${cardHTML(o.a,(G_(o.a.god)||{}).c||GOLD)}</div></div>
-      <div class="res"><span class="rar rar${o.R}">${RARN[o.R]}${o.gild?' · GILDED':''}</span><b class="${o.dup?'dup':'new'}">${o.dup?'+'+o.ash+' ASH':'NEW'}</b><span style="color:var(--mute);font-size:14px;font-weight:700">${esc(o.a.god)} · alternate of ${esc(o.a.alt_of)}</span></div></div>`).join('')}</div>
-      <div style="position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:16px"><button class="cbtn dark" onclick="flipAll()">REVEAL ALL</button>
-      <button class="cbtn" id="offnext" onclick="${COL.sealed.length?'openOffer()':"hide('offov');openCol()"}">${COL.sealed.length?'NEXT OFFERING ('+COL.sealed.length+')':'TO THE COLLECTION'}</button></div>`);
-  },480);
+function waxBurst(x,y,col){for(let i=0;i<14;i++){const w=document.createElement('div');w.className='wax';const s=8+Math.random()*16;w.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s*.8}px;background:radial-gradient(circle at 35% 30%,${col},#3a0d10 90%)`;$('offov').appendChild(w);
+  const a=Math.random()*Math.PI*2,r=120+Math.random()*200;w.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r+160}px)) rotate(${Math.random()*720-360}deg)`,opacity:0}],{duration:800+Math.random()*400,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'}).onfinish=()=>w.remove()}}
+async function breakSeal(){const e=$('env'); if(!e||e.classList.contains('crack'))return; e.classList.add('crack','open'); const oh=$('offhint'); if(oh)oh.remove();
+  const tag=COL.sealed.shift(), god=tag.replace('*',''), gc=(G_(god)||{}).c||GOLD; OFFER=rollOffering(tag); refreshSeal();
+  const best=OFFER.some(o=>o.R==='L')?'L':OFFER.some(o=>o.R==='R')?'R':'C';
+  // the tease: the seal glows the colour of the best card inside, and the envelope shakes harder for it
+  if(best!=='C'){e.style.setProperty('--hint',RCOL[best]);e.classList.add('h'+best)}
+  const n=best==='L'?3:best==='R'?2:1;
+  for(let k=0;k<n;k++){sfx('click');buzz([15]);await e.animate([{transform:'rotate(0)'},{transform:`rotate(${-2-k*1.5}deg) translateX(-6px)`},{transform:`rotate(${2+k*1.5}deg) translateX(6px)`},{transform:'rotate(0)'}],{duration:260-k*30}).finished;await sleep(120)}
+  // crack: wax flies, the flap folds open, light pours out
+  const sr=e.querySelector('.seal').getBoundingClientRect(),ov=$('offov').getBoundingClientRect(),k=ov.width/1672;
+  waxBurst((sr.left+sr.width/2-ov.left)/k,(sr.top+sr.height/2-ov.top)/k,gc); e.querySelector('.seal').animate([{transform:'scale(1)'},{transform:'scale(1.3) rotate(-10deg)',offset:.4},{transform:'scale(0) rotate(40deg)',opacity:0}],{duration:420,fill:'forwards'});
+  sfx('stone'); buzz([20,40,60]);
+  e.querySelector('.flap').animate([{transform:'rotateX(0)'},{transform:'rotateX(-180deg)',filter:'brightness(.7)'}],{duration:500,delay:180,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  await sleep(450);
+  const b=document.createElement('div');b.className='oburst';$('offov').appendChild(b);sfx(best==='L'?'swell':'chime');
+  b.animate([{transform:'scale(.1)',opacity:1},{transform:'scale(1.2)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'}).onfinish=()=>b.remove();
+  e.animate([{transform:'none',opacity:1},{transform:'translateY(520px) rotate(8deg)',opacity:0}],{duration:650,delay:250,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});
+  $('offov').insertAdjacentHTML('beforeend',`<div class="offrow">${OFFER.map((o,i)=>`<div class="ocard ${o.R}${o.gild?' gild':''}" id="oc${i}" onclick="flipOff(${i})" style="--rc:${RCOL[o.R]}"><div class="in"><div class="back"><b>✦</b></div><div class="face">${cardHTML(o.a,(G_(o.a.god)||{}).c||GOLD)}</div></div>
+    <div class="res"><span class="rar rar${o.R}">${RARN[o.R]}${o.gild?' · GILDED':''}</span><b class="${o.dup?'dup':'new'}">${o.dup?'+'+o.ash+' ASH':'NEW'}</b><span style="color:var(--mute);font-size:14px;font-weight:700">${esc(o.a.god)} · alternate of ${esc(o.a.alt_of)}</span></div></div>`).join('')}</div>
+    <div id="offbtns" style="position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:16px;opacity:0"><button class="cbtn dark" onclick="flipAll()">REVEAL ALL</button>
+    <button class="cbtn" id="offnext" onclick="${COL.sealed.length?'openOffer()':"hide('offov');openCol()"}">${COL.sealed.length?'NEXT OFFERING ('+COL.sealed.length+')':'TO THE COLLECTION'}</button></div>`);
+  // the three cards rise out of the envelope and fan into place
+  const row=$('offov').querySelector('.offrow');
+  [...row.children].forEach((c,i)=>{const dx=(1-i)*290;c.animate([{transform:`translate(${dx}px,260px) scale(.35) rotate(${(i-1)*-12}deg)`,opacity:0},{transform:`translate(${dx*.5}px,-60px) scale(.85) rotate(${(i-1)*6}deg)`,opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:700,delay:300+i*110,easing:'cubic-bezier(.25,.7,.3,1)',fill:'backwards'}).onfinish=()=>c.classList.add('idle');setTimeout(()=>sfx('deal'),300+i*110)});
+  setTimeout(()=>{const bt=$('offbtns');if(bt)bt.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:400,fill:'forwards'})},1100);
 }
-function flipOff(i){const c=$('oc'+i); if(!c||c.classList.contains('up'))return; c.classList.add('up'); const o=OFFER[i];
-  sfx(o.R==='L'?'swell':o.R==='R'?'murmur':'click'); if(o.R!=='C')buzz(o.R==='L'?[40,40,120]:[30]);}
-function flipAll(){OFFER.forEach((_,i)=>setTimeout(()=>flipOff(i),i*220))}
+const FLIPPING=new Set();
+async function flipOff(i){const c=$('oc'+i); if(!c||c.classList.contains('up')||FLIPPING.has(i))return; FLIPPING.add(i); const o=OFFER[i]; c.classList.remove('idle');
+  const inn=c.querySelector('.in');
+  // the build-up: a rare card trembles, a Legendary lifts and shakes with light leaking out
+  if(o.R!=='C'){const L=o.R==='L';sfx('murmur');
+    await inn.animate([{transform:'translateY(0)'},{transform:`translateY(${L?-40:-18}px) rotate(-2deg)`,offset:.25},{transform:`translateY(${L?-40:-18}px) rotate(2deg)`,offset:.5},{transform:`translateY(${L?-40:-18}px) rotate(-2deg)`,offset:.75},{transform:`translateY(${L?-40:-18}px)`}],{duration:L?900:500}).finished}
+  c.classList.add('up'); sfx('whoosh'); FLIPPING.delete(i);
+  setTimeout(()=>{sfx(o.R==='L'?'swell':o.R==='R'?'chime':'click'); if(o.R!=='C')buzz(o.R==='L'?[40,40,120]:[30]);
+    const n=o.R==='L'?3:o.R==='R'?2:1;for(let r=0;r<n;r++){const ring=document.createElement('div');ring.className='oring';c.appendChild(ring);ring.animate([{transform:'scale(1)',opacity:1},{transform:`scale(${8+r*3})`,opacity:0}],{duration:700+r*200,delay:r*120,easing:'ease-out',fill:'forwards'}).onfinish=()=>ring.remove()}
+    const sp=o.R==='L'?(FX==='lite'?12:24):o.R==='R'?8:0;for(let s=0;s<sp;s++){const d=document.createElement('div');d.className='ospark';d.style.cssText=`left:120px;top:168px;background:${RCOL[o.R]};box-shadow:0 0 8px ${RCOL[o.R]}`;c.appendChild(d);
+      const a=Math.random()*Math.PI*2,r=90+Math.random()*130;d.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r}px))`,opacity:0}],{duration:600+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=()=>d.remove()}
+    inn.animate([{scale:1},{scale:1.08},{scale:1}],{duration:380,easing:'cubic-bezier(.3,1.6,.5,1)'});
+    const st=document.createElement('div');st.className='ostamp';st.textContent=o.dup?`+${o.ash} ASH`:'NEW';st.style.background=o.dup?'#e9a35a':'#7fe08a';c.appendChild(st);
+    st.animate([{transform:'translateX(-50%) scale(2.2) rotate(-8deg)',opacity:0},{transform:'translateX(-50%) scale(1) rotate(-4deg)',opacity:1}],{duration:320,delay:200,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'});
+    if(o.dup){const an=$('ashn');if(an){const from=+an.textContent,to=from+o.ash;let k=0;const tk=setInterval(()=>{k++;an.textContent=Math.round(from+(to-from)*k/10);if(k>=10)clearInterval(tk)},45)}}
+  },380);
+}
+function flipAll(){OFFER.forEach((o,i)=>setTimeout(()=>flipOff(i),i*300))}
+
 let COLGOD=null;
 function openCol(god){if(!COL)colLoad(); COLGOD=god||COLGOD||YOU||'Shango'; drawCol(); show('colov'); hide('menu');}
 function closeCol(){hide('colov'); show('menu'); refreshSeal();}

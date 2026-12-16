@@ -123,7 +123,7 @@ function finish_round() {
 
 // ---------------------------------------------------------------- human actions
 const cost = c => G.cost(HUMAN, c);
-const combine_ok = (c, u) => u !== null && u !== undefined && u.p === HUMAN && u.survived && !u.combined && (u.clone || u.cost < c.faith);
+const combine_ok = (c, u) => K.COMBINE && u !== null && u !== undefined && u.p === HUMAN && u.survived && !u.combined && (u.clone || u.cost < c.faith);
 function save() { UNDO.push([quietCopy(G), Object.assign({}, CTX)]); }
 function undo() {
   if (CTX.phase !== 'human' || !UNDO.length) return out('Nothing to undo.');

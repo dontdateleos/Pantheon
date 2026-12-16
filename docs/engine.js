@@ -71,7 +71,7 @@ const truthy = x => !(x === false || x === null || x === undefined || x === 0 ||
 
 // ================================================================ knobs (sim.py v1.1)
 const K = {
-  SHRINE_HP: 5, GOD_HP: 10, ONCE_PER_ROUND: true, SMART_AIM: true, INSTANT_BOONS: true, CATCHUP: true, CATCHUP_AT: 1, FAITH_START_BONUS: 1, OFFER_AUTO: true, OFFERING: false, BANK: false, CREEPS: false, WIN_SHRINES: null,
+  COMBINE: false, CLONE_FADE: false, CLONE_A: 2, CLONE_H: 2, SHRINE_HP: 5, GOD_HP: 10, ONCE_PER_ROUND: true, SMART_AIM: true, INSTANT_BOONS: true, CATCHUP: true, CATCHUP_AT: 1, FAITH_START_BONUS: 1, OFFER_AUTO: true, OFFERING: false, BANK: false, CREEPS: false, WIN_SHRINES: null,
   OFFER_CAP: 1, GAMBIT_RATE: 2, GAMBIT_COST: 2, BANK_SIDES: [0, 1], QUETZ_HP: 1, QUETZ_DEV_FROM: 1,
   HERMES_ATK: 0, HOU_RANGED_HP: 0, HECATE_SMITE_DMG: 0, TYR_ATK: 0, HECATE_GATE: false, HOU_SHRINE: 2, DIGGER_DEV: false,
   START_DEV: [0, 0], ASCENSION: true, ASC_FREE_CAST: true, ASC_POLICY: 'auto', ASC_AT: 3,
@@ -265,7 +265,7 @@ class Game {
     if (this.god(p) === 'Sun Wukong' && u.clone && this.once(p, '72')) this.gain_dev(p, 1); return u; }
   cloneUnit(p, lanes = LANES, big = false) {
     const sl = this.open_slots(p, lanes); if (!sl.length) return null;
-    const [l, s] = sl[0]; const u = new Unit('Hair Clone', 0, big ? 2 : 1, big ? 2 : 1, ['Quick'], p); u.clone = true;
+    const [l, s] = sl[0]; const u = new Unit('Hair Clone', 0, K.CLONE_A + (big ? 1 : 0), K.CLONE_H + (big ? 1 : 0), ['Quick'], p); u.clone = true;
     return this.summon(p, l, s, u);
   }
   revive(p, unit, l = null, atk = 1, hp = 1, keep_kw = true) {
@@ -431,6 +431,7 @@ class Game {
     }
   }
   combine_target(p, c) {
+    if (!K.COMBINE) return null;
     const t = this.units(p).filter(u => u.survived && !u.combined && !u.clone && u.cost < c.faith)
       .concat(this.units(p).filter(u => u.clone && u.survived && !u.combined));
     return t.length ? minBy(t, u => u.a + u.hp) : null;
@@ -580,6 +581,8 @@ class Game {
       if (!u.survived && u.deploy_round < this.round + 1) { u.survived = true; if (u.name === 'Stone-Born Avatar') this.cloneUnit(p, LANES.filter(x => x !== u.l)); }
       else if (u.name === 'Stone-Born Avatar') this.cloneUnit(p, LANES.filter(x => x !== u.l));
     }
+    // Hair Clones are only hairs: the wind takes them once a clash is over, so they never clog your squares
+    if (K.CLONE_FADE) for (const p of [0, 1]) for (const u of this.units(p).filter(x => x.clone)) { this.remove(u); u.alive = false; }
   }
   lane_clash(l, order) { return Game.hooks.lane_clash ? Game.hooks.lane_clash(this, l, order) : this._lane_clash(l, order); }
   _lane_clash(l, order) {
