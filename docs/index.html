@@ -231,6 +231,11 @@ body.lite .tok.born .pc{animation:popup .55s cubic-bezier(.3,1.5,.5,1) calc(var(
 body.lite .tok.pcs.charge .pc{animation:pclunge .75s cubic-bezier(.5,0,.3,1) calc(var(--i)*55ms) both!important}
 body.lite .tok.pcs.hitfx .pc{animation:knock .45s ease-out calc(var(--i)*40ms) both!important}
 body.lite .tok.pcs .pc.fall{animation:pcfall .75s ease-in calc(var(--i)*90ms) forwards!important}
+
+/* ---------- the gods' hands */
+.ghand{position:absolute;z-index:30;pointer-events:none;filter:drop-shadow(0 18px 22px rgba(0,0,0,.65))}
+.ghand.p{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 24%);mask-image:linear-gradient(to top,transparent 0,#000 24%)}
+.ghand.r{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%);mask-image:linear-gradient(to bottom,transparent 0,#000 24%)}
 #endturn.pulse{animation:etp 1.1s ease-in-out infinite}
 @keyframes etp{50%{filter:brightness(1.35) drop-shadow(0 0 12px var(--gold));transform:scale(1.04)}}
 #gambitb{position:absolute;right:16px;bottom:94px;width:250px;height:46px;background:rgba(15,13,18,.9);color:var(--red);border:2px solid var(--red);font-size:18px;letter-spacing:2px}
@@ -747,7 +752,7 @@ async function boot(){
     const bar=$('lbar');
     const data=await (await fetch('pantheon-v1.1-cards.json')).json(); bar.style.width='60%';
     PANTHEON.init(data);
-    ART=await (await fetch('art.json')).json(); FIGS=await (await fetch('figs.json')).json(); try{FIGS2=await (await fetch('figs2.json')).json()}catch(e){FIGS2={}} BOSS=await (await fetch('bossart.json')).json();
+    ART=await (await fetch('art.json')).json(); FIGS=await (await fetch('figs.json')).json(); try{FIGS2=await (await fetch('figs2.json')).json()}catch(e){FIGS2={}} try{HANDS=await (await fetch('hands.json')).json()}catch(e){HANDS={}} BOSS=await (await fetch('bossart.json')).json();
     ART['Hair Clone']=ART['Hair Clone']||ART['Hair-Pluck Clone']; ART['Reef Guardian']=ART['Reef Guardian']||ART['Taniwha Vanguard']; ART['Shade']=ART['Shade']||ART['Gatekeeper of the Crossroads'];
     CARDS=JSON.parse(demo.cards()); bar.style.width='100%';
     for(const a of Object.values(PANTHEON.ALT)){ART[a.name]=ART[a.alt_of];if(FIGS[a.alt_of])FIGS[a.name]=FIGS[a.alt_of];if(FIGS2[a.alt_of])FIGS2[a.name]=FIGS2[a.alt_of]}
@@ -833,6 +838,7 @@ function matchArt(you,foe){   // every picture the two gods' match will need
     for(const c of d.cards){add(ART[c.name]); add(FIGS[c.name]); const f=FIGS2[c.name]; if(f){add(f.f);add(f.b)}}}
   if(SHRINE_ART[you])add(`img/shrines/b_${SHRINE_ART[you]}.webp`); if(SHRINE_ART[foe])add(`img/shrines/f_${SHRINE_ART[foe]}.webp`);
   if(LOOM[foe])add(`img/loom/g_${LOOM[foe]}.webp`); add('img/loom/clouds.webp');
+  for(const g of [you,foe])for(const h of Object.values(HANDS[g]||{}))add(h.src);
   return [...u];
 }
 const LOADED=new Set();
@@ -889,7 +895,7 @@ function cardHTML(c,acc,live){
   ${t==='F'?`<div class="tg a"><svg viewBox="0 0 24 24"><path d="M12 1 15 4V14H18V16H13V21H11V16H6V14H9V4Z" fill="currentColor"/></svg>${a}</div><div class="tg h${live&&live.hp<live.max?' hurt':''}"><svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z" fill="currentColor"/></svg>${h}</div>`:''}</div>`;
 }
 const ICON={Shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',Quick:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',Ranged:'<path d="M4 20 20 4M20 4h-8M20 4v8"/>',Overwhelm:'<path d="m5 6 7 6-7 6M12 6l7 6-7 6"/>',Devout:'<circle cx="12" cy="12" r="4"/>',Veiled:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/>'};
-let FIGS2={};
+let FIGS2={}, HANDS={};
 const FORM=[[-4,9],[28,5],[-34,3],[12,-11],[-20,-13],[42,-11]];   // squad formation, front ranks first
 function tokHTML(u,p,l,s){
   const [x,y]=sq(p,l,s), acc=p===0?YC:FC, card=CARDS[u.name]||{}, fig=FIGS[u.name], far=p===1, H=far?64:76;
@@ -1082,12 +1088,12 @@ function tapCard(i){if(PEEKED){PEEKED=false;return}if(busy||S.phase!=='human')re
   if(sel===i){const c=S.you.hand[i];if(c.targets==='now'){act(`demo.play(${i})`);return}sel=null}else{sel=i;if(S.you.hand[i].type==='Boon'&&S.you.hand[i].targets!=='now')tip('boon')}render()}
 async function tapSquare(l,s){if(sel===null||busy)return;const c=S.you.hand[sel],i=sel;
   if(c.type==='Follower'&&Array.isArray(c.targets)&&c.targets.some(t=>t[0]===l&&t[1]===s)){busy=true;$('inspect').style.display='none';document.querySelectorAll('.sq').forEach(e=>e.classList.remove('on','comb'));
-    const [x,y]=SQ[l][s];await flyCard(i,x,y,false);busy=false;await act(`demo.play(${i},${l},${s})`);landed(0,l,s)}
+    const [x,y]=SQ[l][s];if(hasHand(0,'place')){const hc=$('hc'+i);if(hc)hc.style.visibility='hidden';await handTo(0,'place',x,y-20,{hold:110})}else await flyCard(i,x,y,false);busy=false;await act(`demo.play(${i},${l},${s})`);landed(0,l,s)}
   else if(c.type!=='Follower'&&Array.isArray(c.targets)&&c.targets.includes(l)){tapLane(l)}}
 async function tapLane(l){if(sel===null||busy)return;const i=sel,c=S.you.hand[i];
   if(!(Array.isArray(c.targets)&&c.targets.includes(l)))return;
   busy=true;$('inspect').style.display='none';document.querySelectorAll('.lanebtn').forEach(e=>e.classList.remove('on'));
-  const [x,y]=FD[0][l];await flyCard(i,x,y,true);busy=false;act(`demo.play(${i},${l})`)}
+  const [x,y]=FD[0][l];if(hasHand(0,'place')){const hc=$('hc'+i);if(hc)hc.style.visibility='hidden';await handTo(0,'place',x,y,{hold:110})}else await flyCard(i,x,y,true);busy=false;act(`demo.play(${i},${l})`)}
 function bless(i){if(busy||(S.phase!=='human'&&S.phase!=='respond'))return;sfx('click');const b=S.you.bl[i];if(TGT){const same=TGT.i===i;cancelAim();if(same)return}
   if(blSel!==i){blSel=i;sel=null;render();return}
   if(b.used){toast('Each Blessing once per round.');return}
@@ -1180,7 +1186,8 @@ async function runEvents(evs){
       ticker(n.length?`<b>LAST WORD</b> · ${FOE}'s face-down: ${n.join(', ')}`:`<b>LAST WORD</b> · ${FOE} set no Smites`,GOLD);await sleep(1200)}
     else if(e.t==='you_bless'){ticker(`${e.ascend?'Ascension! ':''}${YOU} casts <b style="color:${YC}">${esc(e.name)}</b>${e.divine?' (Divine)':''}`,YC);await sleep(380);const hit=await blessHits(e,true);popDiff(e);await sleep(hit?650:300);renderBoard(e.view);await sleep(350)}
     else if(e.t==='bot'){narr(`${FOE} ${e.acts.join(', ')}.`);let cast=false;for(const a of e.acts)if(/^(cast|answered with) /.test(a)){blessFlash(a.replace(/^(cast|answered with) /,''),FC,true);cast=true;await sleep(380)}
-      if(cast&&await blessHits(e,false)){popDiff(e);await sleep(500)}$('banner').textContent=`ROUND ${S.round} · ${FOE.toUpperCase()}'S TURN`;ticker(`${FOE} ${e.acts.map(esc).join(', ')}`);logLine(`${FOE} ${e.acts.join(', ')}`);sfx((e.born||[]).length?'place':'snap');renderBoard(e.view);
+      if(cast&&await blessHits(e,false)){popDiff(e);await sleep(500)}$('banner').textContent=`ROUND ${S.round} · ${FOE.toUpperCase()}'S TURN`;ticker(`${FOE} ${e.acts.map(esc).join(', ')}`);logLine(`${FOE} ${e.acts.join(', ')}`);if((e.born||[]).length&&hasHand(1,'place')){const b=e.born[0],[bx,by]=sq(b.p,b.l,b.s);await handTo(1,'place',bx,by-20,{hold:110})}
+      sfx((e.born||[]).length?'place':'snap');renderBoard(e.view);
       (e.born||[]).forEach(b=>landed(b.p,b.l,b.s));popDiff(e);await sleep(1500)}
     else if(e.t==='clash'){ticker('<b>THE CLASH</b>',GOLD);$('banner').textContent='THE CLASH';await sleep(700);
       for(const L of e.lanes){lightLane(L.lane);sfx('buzz');ticker(`${LANE[L.lane].toUpperCase()} LANE`,GOLD);await sleep(450);
@@ -1198,7 +1205,7 @@ async function runEvents(evs){
         for(const s of broke){const [x,y]=SHR[s.p][L.lane];stamp('STATUE BROKEN',x,y+(s.p?60:80));sfx('stone');say(1-s.p,'brk');EVENTS.push({t:'break',p:s.p,lane:LANE[L.lane],r:S.round});if(s.p===1)voice(0,2)}
         if(L.boss&&!L.boss.after)EVENTS.push({t:'boss',p:L.hits.some(h=>h.p===1)?1:0,r:S.round});
         if(!L.god.length&&(L.died.length||broke.length))shake(true);
-        if(L.god.length){shake();const f=document.createElement('div');f.className='redflash';$('fx').appendChild(f);setTimeout(()=>f.remove(),520)}
+        if(L.god.length){const tp=L.god[0].p,[sx,sy]=SHRS[tp][L.lane];if(hasHand(1-tp,'strike'))await handTo(1-tp,'strike',sx,sy-(tp?20:60),{inMs:220,hold:200,scale:.75});shake();const f=document.createElement('div');f.className='redflash';$('fx').appendChild(f);setTimeout(()=>f.remove(),520)}
         if(L.died.some(d=>d.p===1))say(0,'kill'); if(L.died.some(d=>d.p===0))say(1,'kill');
         await sleep(big?1500:any?1000:240);renderBoard(L.view);
         if(big&&!skipping){camera(0,0,1);await sleep(200)}}
@@ -1639,10 +1646,25 @@ function landed(p,l,s){const t=$(`t${p}${l}${s}`);if(!t)return;t.classList.remov
 function volley(p,l,s){if(skipping)return;const [x0,y0]=unitPos(p,l,s);const tgt=p===0?SQE[l][0]:SQ[l][0];const [x1,y1]=[tgt[0],tgt[1]-60];
   for(let i=0;i<3;i++)setTimeout(()=>{const a=document.createElement('div');a.className='arrow';const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;a.style.left=(x0+(i-1)*14)+'px';a.style.top=(y0-20)+'px';a.style.transform=`rotate(${ang}deg)`;a.style.transition='left .32s linear,top .32s cubic-bezier(.3,-.5,.7,1)';$('fx').appendChild(a);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.left=(x1+(i-1)*10)+'px';a.style.top=y1+'px'}));setTimeout(()=>a.remove(),360)},120+i*70)}
+// a god's hand reaches onto the board: yours from the bottom, the rival's from the top. Resolves when it arrives.
+const hasHand=(side,pose)=>{const H=HANDS[side?FOE:YOU];return !!(H&&H[(side?'r_':'p_')+pose])};
+function handTo(side,pose,x,y,o={}){return new Promise(res=>{
+  const H=HANDS[side?FOE:YOU], h=H&&H[(side?'r_':'p_')+pose]; if(skipping||!h){res(false);return}
+  const s=o.scale||.95, w=h.w*s, hh=h.h*s, left=x-h.ax*w, top=y-h.ay*hh, inMs=o.inMs||300, hold=o.hold||160, outMs=o.outMs||280, tot=inMs+hold+outMs;
+  const el=document.createElement('img');el.className='ghand '+(side?'r':'p');el.src=h.src;el.alt='';el.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${hh}px`;$('fx').appendChild(el);
+  const off=side?-(top+hh+60):(941-top+60), tilt=side?-7:7, slam=pose==='strike';
+  const kf=[{transform:`translateY(${off}px) rotate(${tilt}deg)`,offset:0},
+    {transform:slam?'translateY(14px) scale(1.06,.94)':'translateY(0) rotate(0deg)',offset:inMs/tot},
+    {transform:'translateY(0) rotate(0deg)',offset:(inMs+Math.min(90,hold))/tot},
+    {transform:'translateY(0) rotate(0deg)',offset:(inMs+hold)/tot},
+    {transform:`translateY(${off}px) rotate(${-tilt}deg)`,offset:1}];
+  el.animate(kf,{duration:tot,easing:'cubic-bezier(.45,0,.35,1)',fill:'forwards'}).onfinish=()=>el.remove();
+  setTimeout(()=>res(true),inMs)})}
 function zapTo(x0,y0,x1,y1,col){return new Promise(r=>{if(skipping){r();return}const z=document.createElement('div');z.className='zap';z.style.setProperty('--zc',col);z.style.left=x0+'px';z.style.top=y0+'px';$('fx').appendChild(z);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{z.style.left=x1+'px';z.style.top=y1+'px'}));setTimeout(()=>{z.remove();r()},360)})}
 async function blessHits(e,mine){   // the Blessing's effect travels to each thing it touched
-  const col=mine?YC:FC, x0=mine?520:520, y0=mine?760:150, tg=[];
+  const col=mine?YC:FC; let x0=520, y0=mine?760:150; const tg=[];
+  if(hasHand(mine?0:1,'cast')){x0=mine?530:600;y0=mine?560:250;await handTo(mine?0:1,'cast',x0,y0,{hold:420,scale:.85});}
   for(const h of e.hits||[])if(h.d)tg.push(['u',h]);
   for(const s of e.shrine||[])tg.push(['s',s]);
   if(!tg.length)return false;

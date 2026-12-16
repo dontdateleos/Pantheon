@@ -1,0 +1,60 @@
+{
+"Shango": {
+"r_place": {
+"src": "img/hands/shango_r_place.webp",
+"w": 235,
+"h": 330,
+"ax": 0.511,
+"ay": 0.997
+},
+"r_cast": {
+"src": "img/hands/shango_r_cast.webp",
+"w": 271,
+"h": 330,
+"ax": 0.382,
+"ay": 0.997
+},
+"r_strike": {
+"src": "img/hands/shango_r_strike.webp",
+"w": 271,
+"h": 330,
+"ax": 0.273,
+"ay": 0.994
+},
+"r_idle": {
+"src": "img/hands/shango_r_idle.webp",
+"w": 263,
+"h": 330,
+"ax": 0.416,
+"ay": 0.997
+},
+"p_place": {
+"src": "img/hands/shango_p_place.webp",
+"w": 241,
+"h": 330,
+"ax": 0.712,
+"ay": 0.0
+},
+"p_cast": {
+"src": "img/hands/shango_p_cast.webp",
+"w": 268,
+"h": 330,
+"ax": 0.519,
+"ay": 0.0
+},
+"p_strike": {
+"src": "img/hands/shango_p_strike.webp",
+"w": 240,
+"h": 330,
+"ax": 0.54,
+"ay": 0.0
+},
+"p_idle": {
+"src": "img/hands/shango_p_idle.webp",
+"w": 241,
+"h": 330,
+"ax": 0.635,
+"ay": 0.0
+}
+}
+}
